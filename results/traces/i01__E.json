@@ -1,0 +1,626 @@
+{
+ "task_id": "i01",
+ "arm": "E",
+ "title": "\u267b\ufe0f Refactor query, header, and form parameter extraction (#16779)",
+ "kind": "invariant",
+ "events": [
+  {
+   "turn": 1,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "I need to find where query, header, and form parameter extraction happens. Let me locate the relevant code first.",
+   "t": 2.313,
+   "cost_usd_cum": 0.000121
+  },
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "tool": "zerogrep_locate",
+   "category": "RETRIEVAL",
+   "summary": "zerogrep_locate(task='Refactor query, header, and form parameter extraction to a single linear pass ov')",
+   "t": 2.313,
+   "cost_usd_cum": 0.000121
+  },
+  {
+   "turn": 1,
+   "type": "tool_result",
+   "tool": "zerogrep_locate",
+   "category": "RETRIEVAL",
+   "summary": "# ZeroGrep locate (fast)\n\n**Task:** Refactor query, header, and form parameter extraction to a single linear pass over received items, handling Pydantic model fields, aliases, extra fields, repeated keys, WebSocket params, form unions, Uplo",
+   "t": 13.642,
+   "cost_usd_cum": 0.022308
+  },
+  {
+   "turn": 2,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "I need to see the full file region and the Starlette Headers/FormData data structures to understand where the quadratic behavior comes from.",
+   "t": 20.042,
+   "cost_usd_cum": 0.023191
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/dependencies/utils.py')",
+   "t": 20.042,
+   "cost_usd_cum": 0.023191
+  },
+  {
+   "turn": 2,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py (lines 840-1239 of 1503)\n840|             return value, []\n841|     return field.validate(value, values, loc=loc)\n842| \n843| \n844| def _is_json_field(field: ModelField) -> bool:\n845|     return any(type(item) i",
+   "t": 20.046,
+   "cost_usd_cum": 0.023191
+  },
+  {
+   "turn": 3,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me see the rest of the form extraction code and the Starlette multidict implementation to understand the complexity.",
+   "t": 22.4,
+   "cost_usd_cum": 0.023665
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/dependencies/utils.py')",
+   "t": 22.4,
+   "cost_usd_cum": 0.023665
+  },
+  {
+   "turn": 3,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py (lines 1105-1200 of 1503)\n1105| def _extract_form_items(\n1106|     body_fields: list[ModelField],\n1107|     received_body: FormData,\n1108| ) -> Iterator[tuple[str, Any, ModelField | None]]:\n1109|     field_alia",
+   "t": 22.401,
+   "cost_usd_cum": 0.023665
+  },
+  {
+   "turn": 4,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "I need to understand the cost of operations on Headers/QueryParams/FormData in this Starlette version.",
+   "t": 32.679,
+   "cost_usd_cum": 0.024175
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='class (Headers|ImmutableMultiDict|QueryParams|FormData|MultiDict)', path='starlette/starlette/datastructures.py')",
+   "t": 32.679,
+   "cost_usd_cum": 0.024175
+  },
+  {
+   "turn": 4,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "253:class ImmutableMultiDict(Mapping[_KeyType, _CovariantValueType]):\n322:class MultiDict(ImmutableMultiDict[Any, Any]):\n378:class QueryParams(ImmutableMultiDict[str, str]):\n482:class FormData(ImmutableMultiDict[str, UploadFile | str]):\n500",
+   "t": 32.709,
+   "cost_usd_cum": 0.024175
+  },
+  {
+   "turn": 5,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me read the multidict and Headers implementations to see which operations are linear vs quadratic.",
+   "t": 34.905,
+   "cost_usd_cum": 0.024354
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='starlette/starlette/datastructures.py')",
+   "t": 34.905,
+   "cost_usd_cum": 0.024354
+  },
+  {
+   "turn": 5,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "starlette/starlette/datastructures.py (lines 253-600 of 705)\n253| class ImmutableMultiDict(Mapping[_KeyType, _CovariantValueType]):\n254|     _dict: dict[_KeyType, _CovariantValueType]\n255| \n256|     def __init__(\n257|         self,\n258|    ",
+   "t": 34.908,
+   "cost_usd_cum": 0.024354
+  },
+  {
+   "turn": 6,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "I need to see `_get_param_aliases`, `get_validation_alias`, and the remaining Headers code to preserve exact alias semantics.",
+   "t": 67.787,
+   "cost_usd_cum": 0.025994
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/dependencies/utils.py')",
+   "t": 67.787,
+   "cost_usd_cum": 0.025994
+  },
+  {
+   "turn": 6,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py (lines 1460-1503 of 1503)\n1460|         field_info=BodyFieldInfo(**BodyFieldInfo_kwargs),\n1461|     )\n1462|     return final_field\n1463| \n1464| \n1465| def get_validation_alias(field: ModelField) -> str:\n1466|  ",
+   "t": 67.793,
+   "cost_usd_cum": 0.025994
+  },
+  {
+   "turn": 7,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "I need the rest of the Headers class to preserve its first-match get semantics and iteration behavior.",
+   "t": 82.117,
+   "cost_usd_cum": 0.026706
+  },
+  {
+   "turn": 7,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='starlette/starlette/datastructures.py')",
+   "t": 82.117,
+   "cost_usd_cum": 0.026706
+  },
+  {
+   "turn": 7,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "starlette/starlette/datastructures.py (lines 550-600 of 705)\n550| \n551|     def __contains__(self, key: Any) -> bool:\n552|         get_header_key = key.lower().encode(\"latin-1\")\n553|         for header_key, header_value in self._list:\n554| ",
+   "t": 82.13,
+   "cost_usd_cum": 0.026706
+  },
+  {
+   "turn": 8,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "I need to find all call sites of these extraction helpers to know what interfaces I can change.",
+   "t": 98.018,
+   "cost_usd_cum": 0.027419
+  },
+  {
+   "turn": 8,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='_request_param_model_to_args|request_params_to_args|_extract_form_items|_extract', path='fastapi')",
+   "t": 98.018,
+   "cost_usd_cum": 0.027419
+  },
+  {
+   "turn": 8,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py:776:    path_values, path_errors = request_params_to_args(\nfastapi/dependencies/utils.py:779:    query_values, query_errors = request_params_to_args(\nfastapi/dependencies/utils.py:783:    header_values, header_",
+   "t": 98.056,
+   "cost_usd_cum": 0.027419
+  },
+  {
+   "turn": 9,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now I understand the structure. The quadratic cost comes from repeated `getlist`/`__contains__` scans over the whole multidict for every field alias. I'll add an indexed view built once per extraction and use it everywhere, preserving exact semantics (Headers first-value/case-insensitive, multidict ",
+   "t": 231.317,
+   "cost_usd_cum": 0.033258
+  },
+  {
+   "turn": 9,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/dependencies/utils.py')",
+   "t": 231.317,
+   "cost_usd_cum": 0.033258
+  },
+  {
+   "turn": 9,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/dependencies/utils.py",
+   "t": 231.322,
+   "cost_usd_cum": 0.033258
+  },
+  {
+   "turn": 10,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now I'll update the parameter-model extraction to use the indexed view, preserving header vs multidict distinctions.",
+   "t": 249.161,
+   "cost_usd_cum": 0.034442
+  },
+  {
+   "turn": 10,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/dependencies/utils.py')",
+   "t": 249.161,
+   "cost_usd_cum": 0.034442
+  },
+  {
+   "turn": 10,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/dependencies/utils.py",
+   "t": 249.165,
+   "cost_usd_cum": 0.034442
+  },
+  {
+   "turn": 11,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now update `request_params_to_args` to build the indexed view once and pass it down.",
+   "t": 262.132,
+   "cost_usd_cum": 0.035238
+  },
+  {
+   "turn": 11,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/dependencies/utils.py')",
+   "t": 262.132,
+   "cost_usd_cum": 0.035238
+  },
+  {
+   "turn": 11,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/dependencies/utils.py",
+   "t": 262.136,
+   "cost_usd_cum": 0.035238
+  },
+  {
+   "turn": 12,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me verify the edited functions are coherent and fix any remaining uses of the raw mapping.",
+   "t": 266.66,
+   "cost_usd_cum": 0.035589
+  },
+  {
+   "turn": 12,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/dependencies/utils.py')",
+   "t": 266.66,
+   "cost_usd_cum": 0.035589
+  },
+  {
+   "turn": 12,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py (lines 850-1060 of 1547)\n850|     return isinstance(value, UploadFile) and value.filename == \"\" and value.size == 0\n851| \n852| \n853| class _ReceivedItems:\n854|     \"\"\"Indexed view of the received items, to look",
+   "t": 266.662,
+   "cost_usd_cum": 0.035589
+  },
+  {
+   "turn": 13,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now refactor the form extraction path to share one indexed view across all model extractions.",
+   "t": 281.525,
+   "cost_usd_cum": 0.036739
+  },
+  {
+   "turn": 13,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/dependencies/utils.py')",
+   "t": 281.525,
+   "cost_usd_cum": 0.036739
+  },
+  {
+   "turn": 13,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/dependencies/utils.py",
+   "t": 281.531,
+   "cost_usd_cum": 0.036739
+  },
+  {
+   "turn": 14,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now share one indexed view across form model extraction in `request_body_to_args`.",
+   "t": 288.302,
+   "cost_usd_cum": 0.037258
+  },
+  {
+   "turn": 14,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/dependencies/utils.py')",
+   "t": 288.302,
+   "cost_usd_cum": 0.037258
+  },
+  {
+   "turn": 14,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/dependencies/utils.py",
+   "t": 288.304,
+   "cost_usd_cum": 0.037258
+  },
+  {
+   "turn": 15,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now update `_is_form_model_supplied` and `_extract_form_model` to accept the shared indexed view.",
+   "t": 295.22,
+   "cost_usd_cum": 0.037781
+  },
+  {
+   "turn": 16,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now update `_is_form_model_supplied` and `_extract_form_model` to accept the shared indexed view.",
+   "t": 300.929,
+   "cost_usd_cum": 0.038359
+  },
+  {
+   "turn": 16,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/dependencies/utils.py')",
+   "t": 300.929,
+   "cost_usd_cum": 0.038359
+  },
+  {
+   "turn": 16,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/dependencies/utils.py",
+   "t": 300.931,
+   "cost_usd_cum": 0.038359
+  },
+  {
+   "turn": 17,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now update `request_body_to_args` to build the indexed view once and pass it to both form extraction paths.",
+   "t": 305.187,
+   "cost_usd_cum": 0.038835
+  },
+  {
+   "turn": 17,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/dependencies/utils.py')",
+   "t": 305.187,
+   "cost_usd_cum": 0.038835
+  },
+  {
+   "turn": 17,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/dependencies/utils.py",
+   "t": 305.188,
+   "cost_usd_cum": 0.038835
+  },
+  {
+   "turn": 18,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now pass the shared view to `_extract_form_model` at its call site.",
+   "t": 309.104,
+   "cost_usd_cum": 0.03923
+  },
+  {
+   "turn": 18,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/dependencies/utils.py')",
+   "t": 309.104,
+   "cost_usd_cum": 0.03923
+  },
+  {
+   "turn": 18,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/dependencies/utils.py",
+   "t": 309.105,
+   "cost_usd_cum": 0.03923
+  },
+  {
+   "turn": 19,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now run the relevant test suites to check behavior.",
+   "t": 315.982,
+   "cost_usd_cum": 0.039725
+  },
+  {
+   "turn": 19,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_multiple_parameter_models.py')",
+   "t": 315.982,
+   "cost_usd_cum": 0.039725
+  },
+  {
+   "turn": 19,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n.........................                                                [100%]\n25 passed in 0.42s",
+   "t": 317.528,
+   "cost_usd_cum": 0.039725
+  },
+  {
+   "turn": 20,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now run the other affected test areas: forms, upload files, unions, and request params.",
+   "t": 318.948,
+   "cost_usd_cum": 0.040033
+  },
+  {
+   "turn": 20,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_request_params tests/test_upload_file_read_position.py tests/test_uni')",
+   "t": 318.948,
+   "cost_usd_cum": 0.040033
+  },
+  {
+   "turn": 20,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [  5%]\n........................................................................ [ 10%]\n........................................................................ ",
+   "t": 323.017,
+   "cost_usd_cum": 0.040033
+  },
+  {
+   "turn": 21,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "All affected areas pass. Let me run the full test suite to be safe.",
+   "t": 326.637,
+   "cost_usd_cum": 0.040346
+  },
+  {
+   "turn": 21,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest()",
+   "t": 326.637,
+   "cost_usd_cum": 0.040346
+  },
+  {
+   "turn": 21,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=1\n................................sss..................................... [ 40%]\n........................................................................ [ 41%]\n........................................................................ ",
+   "t": 371.42,
+   "cost_usd_cum": 0.040346
+  },
+  {
+   "turn": 22,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "All tests pass except an unrelated telemetry test that fails because FastAPIInstrumentor can't find an installed FastAPI version in this environment. Let me verify no leftover callers still pass raw mappings to the changed helpers.",
+   "t": 383.208,
+   "cost_usd_cum": 0.041162
+  },
+  {
+   "turn": 22,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='_get_multidict_value|_extract_form_items|_extract_form_body|_extract_form_model|', path='fastapi/dependencies/utils.py')",
+   "t": 383.208,
+   "cost_usd_cum": 0.041162
+  },
+  {
+   "turn": 22,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "896:def _get_multidict_value(\n927:def _request_param_model_to_args(\n956:        value = _get_multidict_value(field, received_params, alias=request_alias)\n1018:            v_, errors_ = _request_param_model_to_args(field, model, received_ite",
+   "t": 383.241,
+   "cost_usd_cum": 0.041162
+  },
+  {
+   "turn": 23,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Everything is consistent: all extraction helpers now share a single `_ReceivedItems` index built once per request, giving constant-time alias lookups instead of rescanning the whole multidict per field. The only full-suite failure is an unrelated telemetry test failing due to the environment's insta",
+   "t": 396.561,
+   "cost_usd_cum": 0.041938
+  },
+  {
+   "turn": 23,
+   "type": "final",
+   "tool": "finish",
+   "category": "-",
+   "summary": "{\"summary\": \"Refactored query/header/form extraction to a single linear pass. Added an indexed `_ReceivedItems` view (built once per call) that preserves Headers first-value/case-insensitive semantics and multidict last-value/multi-item semantics, and threaded it through `_request_param_model_to_arg",
+   "t": 396.561,
+   "cost_usd_cum": 0.041938
+  },
+  {
+   "t": 396.561,
+   "turn": 23,
+   "type": "pytest",
+   "tool": "pytest",
+   "category": "-",
+   "summary": "hidden tests: F2P 34/34, P2P 4984/4984",
+   "cost_usd_cum": 0.041938,
+   "passed": true
+  }
+ ],
+ "briefs": [
+  {
+   "primitive": "locate",
+   "markdown": "# ZeroGrep locate (fast)\n\n**Task:** Refactor query, header, and form parameter extraction to a single linear pass over received items, handling Pydantic model fields, aliases, extra fields, repeated keys, WebSocket params, form unions, UploadFile\n\nSwept the 1500 likeliest of 1722 files (the task's own words chose them; the other 222 were not read) in 5.5s for $0.0199 (1572 Snap questions).\n\n## Files to change\n\n- `fastapi/dependencies/utils.py` - score 1.00 (snap)\n  - `_extract_form_items` (L1105-L1125): `def _extract_form_items( body_fields: list[ModelField], received_body: FormData, ) -> Iterator[tuple[str, Any, ModelF...`\n  - `request_params_to_args` (L964-L993): `def request_params_to_args( fields: Sequence[ModelField], received_params: Mapping[str, Any] | QueryParams | Headers,...`\n  - `_extract_form_body` (L1137-L1158): `async def _extract_form_body( body_fields: list[ModelField], received_body: FormData, ) -> AsyncIterator[tuple[str, A...`\n  - `_is_form_model_supplied` (L1161-L1174): `def _is_form_model_supplied( model: type[BaseModel], received_body: FormData, ) -> bool:`\n  - `_request_param_model_to_args` (L884-L961): `def _request_param_model_to_args( model_field: ModelField, model: type[BaseModel], received_params: Mapping[str, Any],`\n  - `_extract_form_model` (L1177-L1191): `async def _extract_form_model( field: ModelField, models: list[type[BaseModel]], received_body: FormData,`\n- `tests/test_request_params/test_field_metadata.py` - score 0.45 (snap)\n  - `read_query` (L138-L163): `def read_query( preserved: Annotated[Count, Query()],`\n  - `test_query_alias_overrides` (L214-L219): `def test_query_alias_overrides():`\n  - `test_inferred_query_alias_is_preserved` (L230-L241): `def test_inferred_query_alias_is_preserved():`\n  - `test_field_alias_is_preserved` (L16-L38): `def test_field_alias_is_preserved(parameter, metadata):`\n  - `test_inferred_body_aliases_are_preserved` (L54-L69): `def test_inferred_body_aliases_are_preserved():`\n  - `test_inferred_file_alias_is_preserved.read_file` (L76-L77): `async def read_file(value: Annotated[UploadFile, Field(alias=\"upload\")]):`\n- `tests/test_multiple_parameter_models.py` - score 0.39 (snap)\n  - `test_explicit_json_model_stays_a_single_parameter` (L433-L458): `def test_explicit_json_model_stays_a_single_parameter(marker, location):`\n  - `test_header_conversion_is_per_model_and_does_not_mutate_cached_fields` (L183-L230): `def test_header_conversion_is_per_model_and_does_not_mutate_cached_fields():`\n  - `test_nested_dependencies_and_websocket_parameter_models.read` (L476-L481): `async def read( websocket: WebSocket, data: Annotated[Model, Depends(nested)], limit: int = 10`\n  - `test_nested_dependencies_and_websocket_parameter_models` (L461-L484): `def test_nested_dependencies_and_websocket_parameter_models():`\n  - `test_parameter_shapes_and_aliases_are_independent` (L157-L180): `def test_parameter_shapes_and_aliases_are_independent():`\n  - `test_header_conversion_is_per_model_and_does_not_mutate_cached_fields.read_query` (L198-L199): `def read_query(data: Annotated[Headers, Query()]):`\n- `tests/test_request_params/test_field_options.py` - score 0.26 (snap)\n- `tests/test_upload_file_read_position.py` - score 0.21 (snap)\n\n## Next-ranked (not selected)\n`starlette/starlette/datastructures.py` 0.19, `tests/test_union_form_normalization.py` 0.16, `tests/test_union_forms.py` 0.14, `tests/test_forms_multiple_unions.py` 0.14, `starlette/starlette/formparsers.py` 0.11, `starlette/starlette/requests.py` 0.08, `tests/test_tutorial/test_header_param_models/test_tutorial002.py` 0.08, `tests/test_tutorial/test_request_form_models/test_tutorial002.py` 0.08\n\n## Top matched functions (verbatim from disk \u2014 edit directly without re-reading)\n\n### `fastapi/dependencies/utils.py:1105-1125` `_extract_form_items` (score 0.91)\n```\n1105| def _extract_form_items(\n1106|     body_fields: list[ModelField],\n1107|     received_body: FormData,\n1108| ) -> Iterator[tuple[str, Any, ModelField | None]]:\n1109|     field_aliases: set[str] = set()\n1110| \n1111|     for field in body_fields:\n1112|         for alias, _ in _get_param_aliases(field):\n1113|             field_aliases.add(alias)\n1114|             value = _get_multidict_value(field, received_body, alias=alias)\n1115|             if value is not Undefined:\n1116|                 yield alias, value, field\n1117|                 # Leave later aliases unchanged for other fields or extra validation.\n1118|                 break\n1119|     for key in received_body.keys():\n1120|         if key not in field_aliases:\n1121|             param_values = received_body.getlist(key)\n1122|             if len(param_values) == 1:\n1123|                 yield key, param_values[0], None\n1124|             else:\n1125|                 yield key, param_values, None\n```\n### `fastapi/dependencies/utils.py:964-993` `request_params_to_args` (score 0.90)\n```\n964| def request_params_to_args(\n965|     fields: Sequence[ModelField],\n966|     received_params: Mapping[str, Any] | QueryParams | Headers,\n967| ) -> tuple[dict[str, Any], list[Any]]:\n968|     values: dict[str, Any] = {}\n969|     errors: list[Any] = []\n970|     if not fields:\n971|         return values, errors\n972|     for field in fields:\n973|         if (model := _get_param_model(field)) is not None:\n974|             v_, errors_ = _request_param_model_to_args(field, model, received_params)\n975|         else:\n976|             aliases = _get_param_aliases(field)\n977|             _, alias = next(\n978|                 (pair for pair in aliases if pair[1] in received_params), aliases[0]\n979|             )\n980|             value = _get_multidict_value(field, received_params, alias=alias)\n981|             field_info = field.field_info\n982|             assert isinstance(field_info, params.Param), (\n983|                 \"Params must be subclasses of Param\"\n984|             )\n985|             loc = (field_info.in_.value, alias)\n986|             v_, errors_ = _validate_value_with_model_field(\n987|                 field=field, value=value, values=values, loc=loc\n988|             )\n989|         if errors_:\n990|             errors.extend(errors_)\n991|         else:\n992|             values[field.name] = v_\n993|     return values, errors\n```\n### `fastapi/dependencies/utils.py:884-961` `_request_param_model_to_args` (score 0.89)\n```\n884| def _request_param_model_to_args(\n885|     model_field: ModelField,\n886|     model: type[BaseModel],\n887|     received_params: Mapping[str, Any],\n888| ) -> tuple[Any, list[Any]]:\n889|     fields_to_extract = get_cached_model_fields(model)\n890|     default_convert_underscores = getattr(\n891|         model_field.field_info, \"convert_underscores\", True\n892|     )\n893|     params_to_process: dict[str, Any] = {}\n894|     header_aliases: dict[str, str] = {}\n895| \n896|     processed_keys = set()\n897|     own_names: set[str] = set()\n898| \n899|     for field in fields_to_extract:\n900|         convert_underscores = isinstance(received_params, Headers) and getattr(\n901|             field.field_info, \"convert_underscores\", default_convert_underscores\n902|         )\n903|         aliases = _get_param_aliases(field, convert_underscores=convert_underscores)\n904|         own_names.update(\n905|             name.lower() if isinstance(received_params, Headers) else name\n906|             for _, name in aliases\n907|         )\n908|         alias, request_alias = next(\n909|             (pair for pair in aliases if pair[1] in received_params), aliases[0]\n910|         )\n911|         # Only reshape the selected alias. Unused choices can be extra fields\n912|         # or aliases used by other fields with different types.\n913|         value = _get_multidict_value(field, received_params, alias=request_alias)\n914|         if value is not Undefined:\n915|             params_to_process[alias] = value\n916|         if isinstance(received_params, Headers):\n917|             processed_keys.add(request_alias.lower())\n918|             for validation_alias, header_alias in aliases:\n919|                 if validation_alias != header_alias:\n920|                     # Do not accept an unconverted field name as an extra header.\n921|                     processed_keys.add(validation_alias.lower())\n922|             if alias != request_alias:\n923|                 header_aliases[field.name] = request_alias\n924|         else:\n925|             processed_keys.add(request_alias)\n926| \n927|     # Let each model apply its extra policy to all remaining inputs.\n928|     for key in received_params.keys():\n929|         if key not in processed_keys:\n930|             if isinstance(received_params, (ImmutableMultiDict, Headers)):\n931|                 value = received_params.getlist(key)\n932|                 if isinstance(value, list) and (len(value) == 1):\n933|                     params_to_process[key] = value[0]\n934|                 else:\n935|                     params_to_process[key] = value\n936|             else:\n937|                 params_to_process[key] = received_params.get(key)\n938| \n939|     field_info = model_field.field_info\n940|     assert isinstance(field_info, params.Param), \"Params must be subclasses of Param\"\n941|     loc: tuple[str, ...] = (field_info.in_.value,)\n942|     value = params_to_process\n943|     if field_info.annotation is not model and not (\n944|         own_names.intersection(received_params)\n945|         or (model.model_config.get(\"extra\") in (\"allow\", \"forbid\") and value)\n946|     ):\n947|         value = Undefined\n948|     v_, errors_ = _validate_value_with_model_field(\n949|         field=model_field, value=value, values={}, loc=loc\n950|     )\n951|     if header_aliases and model.model_config.get(\"loc_by_alias\", True):\n952|         # Report the header names without changing model aliases or schema.\n953|         for error in errors_:\n954|             error_loc = error[\"loc\"]\n955|             if len(error_loc) > 1 and error_loc[1] in header_aliases:\n956|                 error[\"loc\"] = (\n957|                     error_loc[0],\n958|                     header_aliases[error_loc[1]],\n959|                     *error_loc[2:],\n960|                 )\n961|     return v_, errors_\n```\n### `fastapi/dependencies/utils.py:1194-1266` `request_body_to_args` (score 0.73)\n```\n1194| async def request_body_to_args(\n1195|     body_fields: list[ModelField],\n1196|     received_body: Any,\n1197|     embed_body_fields: bool,\n1198| ) -> tuple[dict[str, Any], list[dict[str, Any]]]:\n1199|     values: dict[str, Any] = {}\n1200|     errors: list[dict[str, Any]] = []\n1201|     assert body_fields, \"request_body_to_args() should be called with fields\"\n1202|     single_not_embedded_field = (\n1203|         len(body_fields) == 1\n1204|         and not embed_body_fields\n1205|         and not _should_embed_body_fields(body_fields)\n1206|         and not _get_form_models(body_fields[0])\n1207|     )\n1208|     first_field = body_fields[0]\n1209|     body_to_process = received_body\n1210|     form_values: dict[str, tuple[str, Any]] = {}\n1211| \n1212|     if isinstance(received_body, FormData):\n1213|         fields_to_extract = [\n1214|             field for field in body_fields if not _get_form_models(field)\n1215|         ]\n1216|         body_to_process = {}\n1217|         async for alias, value, field in _extract_form_body(\n1218|             fields_to_extract,\n1219|             received_body,\n1220|         ):\n1221|             body_to_process[alias] = value\n1222|             if field is not None:\n1223|                 # Keep each parameter's selected alias and scalar/list shape.\n1224|                 form_values[field.name] = (alias, value)\n1225| \n1226|     if single_not_embedded_field:\n1227|         loc: tuple[str, ...] = (\"body\",)\n1228|         v_, errors_ = _validate_value_with_model_field(\n1229|             field=first_field,\n1230|             value=body_to_process,\n1231|             values=values,\n1232|             loc=loc,\n1233|         )\n1234|         return {first_field.name: v_}, errors_\n1235|     for field in body_fields:\n1236|         aliases = [alias for alias, _ in _get_param_aliases(field)]\n1237|         loc = (\"body\", aliases[0])\n1238|         value = Undefined\n1239|         if isinstance(received_body, FormData) and (models := _get_form_models(field)):\n1240|             # Extract each model independently from the original form values.\n1241|             value = await _extract_form_model(field, models, received_body)\n1242|             loc = (\"body\",)\n1243|         elif isinstance(received_body, FormData):\n1244|             alias, value = form_values.get(field.name, (aliases[0], Undefined))\n1245|             loc = (\"body\", alias)\n1246|         elif body_to_process is not Undefined and not isinstance(\n1247|             body_to_process, bytes\n1248|         ):\n1249|             try:\n1250|                 for alias in aliases:\n1251|                     value = body_to_process.get(alias, Undefined)\n1252|                     if value is not Undefined:\n1253|                         loc = (\"body\", alias)\n1254|                         break\n1255|             # Embedded fields require an object, not a list, scalar, or null.\n1256|             except AttributeError:\n1257|                 errors.append(get_missing_field_error(loc))\n1258|                 continue\n1259|         v_, errors_ = _validate_value_with_model_field(\n1260|             field=field, value=value, values=values, loc=loc\n1261|         )\n1262|         if errors_:\n1263|             errors.extend(errors_)\n1264|         else:\n1265|             values[field.name] = v_\n1266|     return values, errors\n```\n### `fastapi/dependencies/utils.py:853-881` `_get_multidict_value` (score 0.70)\n```\n853| def _get_multidict_value(\n854|     field: ModelField, values: Mapping[str, Any], alias: str\n855| ) -> Any:\n856|     if (\n857|         (not _is_json_field(field))\n858|         and field_annotation_is_sequence(field.field_info.annotation)\n859|         and isinstance(values, (ImmutableMultiDict, Headers))\n860|     ):\n861|         value = values.getlist(alias)\n862|         if isinstance(values, FormData):\n863|             value = [item for item in value if not _is_empty_file_input(item)]\n864|     else:\n865|         value = values.get(alias, None)\n866|     if (\n867|         value is None\n868|         or (\n869|             isinstance(values, FormData)\n870|             and (\n871|                 (isinstance(value, str) and value == \"\") or _is_empty_file_input(value)\n872|             )\n873|         )\n874|         or (\n875|             field_annotation_is_sequence(field.field_info.annotation)\n876|             and len(value) == 0\n877|         )\n878|     ):\n879|         # Apply defaults during validation, not while extracting request data.\n880|         return Undefined\n881|     return value\n```\n### `fastapi/dependencies/utils.py:1177-1191` `_extract_form_model` (score 0.60)\n```\n1177| async def _extract_form_model(\n1178|     field: ModelField,\n1179|     models: list[type[BaseModel]],\n1180|     received_body: FormData,\n1181| ) -> Any:\n1182|     if type(None) in get_args(field.field_info.annotation) and not any(\n1183|         _is_form_model_supplied(model, received_body) for model in models\n1184|     ):\n1185|         return Undefined\n1186|     # Union validators normalize each branch from the original form values.\n1187|     model_fields = get_cached_model_fields(models[0]) if len(models) == 1 else []\n1188|     return {\n1189|         alias: item\n1190|         async for alias, item, _ in _extract_form_body(model_fields, received_body)\n1191|     }\n```\n### `fastapi/dependencies/utils.py:1137-1158` `_extract_form_body` (score 0.45)\n```\n1137| async def _extract_form_body(\n1138|     body_fields: list[ModelField],\n1139|     received_body: FormData,\n1140| ) -> AsyncIterator[tuple[str, Any, ModelField | None]]:\n1141|     for alias, value, field in _extract_form_items(body_fields, received_body):\n1142|         if field is not None and isinstance(field.field_info, params.File):\n1143|             if is_bytes_or_nonable_bytes_annotation(\n1144|                 field.field_info.annotation\n1145|             ) and isinstance(value, UploadFile):\n1146|                 value = await _read_file_bytes(value)\n1147|             elif is_bytes_sequence_annotation(\n1148|                 field.field_info.annotation\n1149|             ) and value_is_sequence(value):\n1150|                 assert isinstance(value, sequence_types)\n1151|                 results: list[bytes | str] = []\n1152|                 for sub_value in value:\n1153|                     if isinstance(sub_value, UploadFile):\n1154|                         results.append(await _read_file_bytes(sub_value))\n1155|                     else:\n1156|                         results.append(sub_value)\n1157|                 value = serialize_sequence_value(field=field, value=results)\n1158|         yield alias, value, field\n```\n### `fastapi/dependencies/utils.py:671-829` `solve_dependencies` (score 0.29)\n```\n671| async def solve_dependencies(\n672|     *,\n673|     request: Request | WebSocket,\n674|     dependant: Dependant,\n675|     body: Any = Undefined,\n676|     background_tasks: StarletteBackgroundTasks | None = None,\n677|     response: Response | None = None,\n678|     dependency_overrides_provider: Any | None = None,\n679|     dependency_cache: dict[DependencyCacheKey, Any] | None = None,\n680|     # TODO: remove this parameter later, no longer used, not removing it yet as some\n681|     # people might be monkey patching this function (although that's not supported)\n682|     async_exit_stack: AsyncExitStack,\n683|     embed_body_fields: bool,\n684|     _uses_scopes_cache: _UsesScopesCache | None = None,\n685| ) -> SolvedDependency:\n686|     request_astack = request.scope.get(\"fastapi_inner_astack\")\n687|     assert isinstance(request_astack, AsyncExitStack), (\n688|         \"fastapi_inner_astack not found in request scope\"\n689|     )\n690|     function_astack = request.scope.get(\"fastapi_function_astack\")\n691|     assert isinstance(function_astack, AsyncExitStack), (\n692|         \"fastapi_function_astack not found in request scope\"\n693|     )\n694|     values: dict[str, Any] = {}\n695|     errors: list[Any] = []\n696|     if response is None:\n697|         response = Response()\n698|         del response.headers[\"content-length\"]\n699|         response.status_code = None  # type: ignore\n700|     if dependency_cache is None:\n701|         dependency_cache = {}\n702|     if _uses_scopes_cache is None:\n703|         _uses_scopes_cache = {}\n704|     for sub_dependant in dependant.dependencies:\n705|         sub_dependant.call = cast(Callable[..., Any], sub_dependant.call)\n706|         call = sub_dependant.call\n707|         use_sub_dependant = sub_dependant\n708|         if (\n709|             dependency_overrides_provider\n710|             and dependency_overrides_provider.dependency_overrides\n711|         ):\n712|             original_call = sub_dependant.call\n713|             call = getattr(\n714|                 dependency_overrides_provider, \"dependency_overrides\", {}\n715|             ).get(original_call, original_call)\n716|             use_path: str = sub_dependant.path  # type: ignore\n717|             use_sub_dependant = get_dependant(\n718|                 path=use_path,\n719|                 call=call,\n720|                 name=sub_dependant.name,\n721|                 parent_oauth_scopes=_get_oauth_scopes(dependant=sub_dependant),\n722|                 scope=sub_dependant.scope,\n723|                 concurrency=sub_dependant.concurrency,\n724|             )\n725| \n726|         solved_result = await solve_dependencies(\n727|             request=request,\n728|             dependant=use_sub_dependant,\n729|             body=body,\n730|             background_tasks=background_tasks,\n731|             response=response,\n732|             dependency_overrides_provider=dependency_overrides_provider,\n733|             dependency_cache=dependency_cache,\n734|             async_exit_stack=async_exit_stack,\n735|             embed_body_fields=embed_body_fields,\n736|             _uses_scopes_cache=_uses_scopes_cache,\n737|         )\n738|         background_tasks = solved_result.background_tasks\n739|         if solved_result.errors:\n740|             errors.extend(solved_result.errors)\n741|             continue\n742|         sub_dependant_cache_key = _get_cache_key(\n743|             dependant=sub_dependant,\n744|             uses_scopes_cache=_uses_scopes_cache,\n745|         )\n746|         if sub_dependant.use_cache and sub_dependant_cache_key in dependency_cache:\n747|             solved = dependency_cache[sub_dependant_cache_key]\n748|         elif _is_gen_callable(use_sub_dependant.call) or _is_async_gen_callable(\n749|             use_sub_dependant.call\n750|         ):\n751|             use_astack = request_astack\n752|             if sub_dependant.scope == \"function\":\n753|                 use_astack = function_astack\n754|             solved = await _solve_generator(\n755|                 request=request,\n756|                 dependant=use_sub_dependant,\n757|                 stack=use_astack,\n758|                 sub_values=solved_result.values,\n759|             )\n760|         elif _is_coroutine_callable(use_sub_dependant.call):\n761|             if use_sub_dependant.concurrency is None:\n762|                 solved = await call(**solved_result.values)\n763|             else:\n764|                 async with use_sub_dependant.concurrency.get_semaphore():\n765|                     solved = await call(**solved_result.values)\n766|         else:\n767|             if use_sub_dependant.concurrency is None:\n768|                 solved = await run_in_threadpool(call, **solved_result.values)\n769|             else:\n770|                 async with use_sub_dependant.concurrency.get_semaphore():\n771|                     solved = await run_in_threadpool(call, **solved_result.values)\n772|         if sub_dependant.name is not None:\n773|             values[sub_dependant.name] = solved\n774|         if sub_dependant_cache_key not in dependency_cache:\n775|             dependency_cache[sub_dependant_cache_key] = solved\n776|     path_values, path_errors = request_params_to_args(\n777|         dependant.path_params, request.path_params\n778|     )\n779|     query_values, query_errors = request_params_to_args(\n780|         dependant.query_params,\n781|         request.query_params,\n782|     )\n783|     header_values, header_errors = request_params_to_args(\n784|         dependant.header_params,\n785|         request.headers,\n786|     )\n787|     cookie_values, cookie_errors = request_params_to_args(\n788|         dependant.cookie_params,\n789|         request.cookies,\n790|     )\n# \u2026 (39 more lines in `solve_dependencies`, ends at L829)\n```\n\n## Next-ranked functions in located files\n- `fastapi/dependencies/utils.py:832-841` `_validate_value_with_model_field` (score 0.28): `def _validate_value_with_model_field( *, field: ModelField, value: Any, values: dict[str, Any], loc: tuple[str, ...] ...`\n- `fastapi/dependencies/utils.py:1470-1502` `_get_param_aliases` (score 0.28): `def _get_param_aliases( field: ModelField, *, convert_underscores: bool = False ) -> list[tuple[str, str]]:`\n- `fastapi/dependencies/utils.py:1161-1174` `_is_form_model_supplied` (score 0.21): `def _is_form_model_supplied( model: type[BaseModel], received_body: FormData, ) -> bool:`\n- `fastapi/dependencies/utils.py:1032-1053` `_normalize_form_model` (score 0.20): `def _normalize_form_model(value: Any, *, model: type[BaseModel]) -> Any:`\n- `fastapi/dependencies/utils.py:1465-1467` `get_validation_alias` (score 0.18): `def get_validation_alias(field: ModelField) -> str:`\n- `fastapi/dependencies/utils.py:844-845` `_is_json_field` (score 0.16): `def _is_json_field(field: ModelField) -> bool:`\n- `fastapi/dependencies/utils.py:848-850` `_is_empty_file_input` (score 0.15): `def _is_empty_file_input(value: Any) -> bool:`\n- `fastapi/dependencies/utils.py:1056-1066` `_get_form_models` (score 0.15): `def _get_form_models(field: ModelField) -> list[type[BaseModel]]:`\n- `fastapi/dependencies/utils.py:996-1009` `_get_form_union_models` (score 0.14): `def _get_form_union_models(annotation: Any) -> list[type[BaseModel]]:`\n- `fastapi/dependencies/utils.py:203-229` `get_flat_params` (score 0.13): `def get_flat_params(dependant: Dependant) -> list[ModelField]:`\n- `fastapi/dependencies/utils.py:1128-1134` `_read_file_bytes` (score 0.12): `async def _read_file_bytes(file: UploadFile) -> bytes:`\n- `fastapi/dependencies/utils.py:193-200` `_get_flat_fields_from_params` (score 0.10): `def _get_flat_fields_from_params(fields: Sequence[ModelField]) -> list[ModelField]:`\n- `fastapi/dependencies/utils.py:1069-1071` `_get_form_model` (score 0.10): `def _get_form_model(field: ModelField) -> type[BaseModel] | None:`\n- `fastapi/dependencies/utils.py:1012-1029` `_add_form_union_validators` (score 0.09): `def _add_form_union_validators(annotation: Any) -> Any:`\n\n## Existing tests to run\n- `tests/test_telemetry/test_native_integrations.py::test_logfire_native_spans_and_exception_logs`\n- `tests/test_telemetry/test_native_integrations.py::test_sentry_standard_log_processor`\n- `tests/test_multiple_parameter_models.py::test_composed_parameter_models_allow_extras`\n- `tests/test_multiple_parameter_models.py::test_composed_parameter_models_forbid_extras`\n- `tests/test_multiple_parameter_models.py::test_dependency_overrides_and_router_parameters`\n- `tests/test_request_params/test_field_metadata.py::test_body_alias_overrides`\n- `tests/test_request_params/test_field_metadata.py::test_field_alias_is_preserved`\n- `tests/test_request_params/test_field_metadata.py::test_field_discriminator_is_preserved`\n- `tests/test_request_params/test_field_options.py::test_body_options`\n- `tests/test_request_params/test_field_options.py::test_compiled_pattern`\n\n_Workflow: inspect the hydrated functions above, edit directly (avoid re-reading lines already shown), and run the listed existing tests before finishing._\n"
+  }
+ ],
+ "final_diff": "diff --git a/fastapi/dependencies/utils.py b/fastapi/dependencies/utils.py\nindex 090a34bfe..2f367f8f9 100644\n--- a/fastapi/dependencies/utils.py\n+++ b/fastapi/dependencies/utils.py\n@@ -850,23 +850,66 @@ def _is_empty_file_input(value: Any) -> bool:\n     return isinstance(value, UploadFile) and value.filename == \"\" and value.size == 0\n \n \n+class _ReceivedItems:\n+    \"\"\"Indexed view of the received items, to look up aliases in constant time.\"\"\"\n+\n+    def __init__(self, values: Mapping[str, Any] | QueryParams | Headers) -> None:\n+        self.values = values\n+        self.is_headers = isinstance(values, Headers)\n+        self.is_multidict = isinstance(values, ImmutableMultiDict)\n+        self.is_form = isinstance(values, FormData)\n+        self._lists: dict[str, list[Any]] = {}\n+        if self.is_headers:\n+            for key, value in values.items():  # type: ignore[union-attr]\n+                self._lists.setdefault(key.lower(), []).append(value)\n+        elif self.is_multidict:\n+            for key, value in values.multi_items():  # type: ignore[union-attr]\n+                self._lists.setdefault(key, []).append(value)\n+        else:\n+            for key, value in values.items():\n+                self._lists[key] = [value]\n+        # Keep the original iteration order and duplicates for extra values.\n+        self._keys = list(values.keys())\n+\n+    def __iter__(self) -> Iterator[str]:\n+        return iter(self._keys)\n+\n+    def __len__(self) -> int:\n+        return len(self.values)\n+\n+    def __contains__(self, key: Any) -> bool:\n+        if self.is_headers:\n+            return key.lower() in self._lists\n+        return key in self._lists\n+\n+    def get(self, key: str, default: Any = None) -> Any:\n+        items = self._lists.get(key.lower() if self.is_headers else key)\n+        if not items:\n+            return default\n+        # Headers return the first value, multidicts the last one.\n+        return items[0] if self.is_headers else items[-1]\n+\n+    def getlist(self, key: str) -> list[Any]:\n+        return list(self._lists.get(key.lower() if self.is_headers else key, []))\n+\n+\n def _get_multidict_value(\n-    field: ModelField, values: Mapping[str, Any], alias: str\n+    field: ModelField, values: _ReceivedItems, alias: str\n ) -> Any:\n     if (\n         (not _is_json_field(field))\n         and field_annotation_is_sequence(field.field_info.annotation)\n-        and isinstance(values, (ImmutableMultiDict, Headers))\n+        and (values.is_multidict or values.is_headers)\n     ):\n         value = values.getlist(alias)\n-        if isinstance(values, FormData):\n+        if values.is_form:\n             value = [item for item in value if not _is_empty_file_input(item)]\n     else:\n         value = values.get(alias, None)\n     if (\n         value is None\n         or (\n-            isinstance(values, FormData)\n+            values.is_form\n             and (\n                 (isinstance(value, str) and value == \"\") or _is_empty_file_input(value)\n             )\n@@ -884,7 +927,7 @@ def _get_multidict_value(\n def _request_param_model_to_args(\n     model_field: ModelField,\n     model: type[BaseModel],\n-    received_params: Mapping[str, Any],\n+    received_params: _ReceivedItems,\n ) -> tuple[Any, list[Any]]:\n     fields_to_extract = get_cached_model_fields(model)\n     default_convert_underscores = getattr(\n@@ -895,15 +938,15 @@ def _request_param_model_to_args(\n \n     processed_keys = set()\n     own_names: set[str] = set()\n+    is_headers = received_params.is_headers\n \n     for field in fields_to_extract:\n-        convert_underscores = isinstance(received_params, Headers) and getattr(\n+        convert_underscores = is_headers and getattr(\n             field.field_info, \"convert_underscores\", default_convert_underscores\n         )\n         aliases = _get_param_aliases(field, convert_underscores=convert_underscores)\n         own_names.update(\n-            name.lower() if isinstance(received_params, Headers) else name\n-            for _, name in aliases\n+            name.lower() if is_headers else name for _, name in aliases\n         )\n         alias, request_alias = next(\n             (pair for pair in aliases if pair[1] in received_params), aliases[0]\n@@ -913,7 +956,7 @@ def _request_param_model_to_args(\n         value = _get_multidict_value(field, received_params, alias=request_alias)\n         if value is not Undefined:\n             params_to_process[alias] = value\n-        if isinstance(received_params, Headers):\n+        if is_headers:\n             processed_keys.add(request_alias.lower())\n             for validation_alias, header_alias in aliases:\n                 if validation_alias != header_alias:\n@@ -925,9 +968,9 @@ def _request_param_model_to_args(\n             processed_keys.add(request_alias)\n \n     # Let each model apply its extra policy to all remaining inputs.\n-    for key in received_params.keys():\n+    for key in received_params:\n         if key not in processed_keys:\n-            if isinstance(received_params, (ImmutableMultiDict, Headers)):\n+            if received_params.is_multidict or is_headers:\n                 value = received_params.getlist(key)\n                 if isinstance(value, list) and (len(value) == 1):\n                     params_to_process[key] = value[0]\n@@ -969,15 +1012,16 @@ def request_params_to_args(\n     errors: list[Any] = []\n     if not fields:\n         return values, errors\n+    received_items = _ReceivedItems(received_params)\n     for field in fields:\n         if (model := _get_param_model(field)) is not None:\n-            v_, errors_ = _request_param_model_to_args(field, model, received_params)\n+            v_, errors_ = _request_param_model_to_args(field, model, received_items)\n         else:\n             aliases = _get_param_aliases(field)\n             _, alias = next(\n-                (pair for pair in aliases if pair[1] in received_params), aliases[0]\n+                (pair for pair in aliases if pair[1] in received_items), aliases[0]\n             )\n-            value = _get_multidict_value(field, received_params, alias=alias)\n+            value = _get_multidict_value(field, received_items, alias=alias)\n             field_info = field.field_info\n             assert isinstance(field_info, params.Param), (\n                 \"Params must be subclasses of Param\"\n@@ -1104,21 +1148,26 @@ def _should_embed_body_fields(fields: list[ModelField]) -> bool:\n \n def _extract_form_items(\n     body_fields: list[ModelField],\n-    received_body: FormData,\n+    received_body: FormData | _ReceivedItems,\n ) -> Iterator[tuple[str, Any, ModelField | None]]:\n+    received_items = (\n+        received_body\n+        if isinstance(received_body, _ReceivedItems)\n+        else _ReceivedItems(received_body)\n+    )\n     field_aliases: set[str] = set()\n \n     for field in body_fields:\n         for alias, _ in _get_param_aliases(field):\n             field_aliases.add(alias)\n-            value = _get_multidict_value(field, received_body, alias=alias)\n+            value = _get_multidict_value(field, received_items, alias=alias)\n             if value is not Undefined:\n                 yield alias, value, field\n                 # Leave later aliases unchanged for other fields or extra validation.\n                 break\n-    for key in received_body.keys():\n+    for key in received_items:\n         if key not in field_aliases:\n-            param_values = received_body.getlist(key)\n+            param_values = received_items.getlist(key)\n             if len(param_values) == 1:\n                 yield key, param_values[0], None\n             else:\n@@ -1136,7 +1185,7 @@ async def _read_file_bytes(file: UploadFile) -> bytes:\n \n async def _extract_form_body(\n     body_fields: list[ModelField],\n-    received_body: FormData,\n+    received_body: FormData | _ReceivedItems,\n ) -> AsyncIterator[tuple[str, Any, ModelField | None]]:\n     for alias, value, field in _extract_form_items(body_fields, received_body):\n         if field is not None and isinstance(field.field_info, params.File):\n@@ -1160,8 +1209,13 @@ async def _extract_form_body(\n \n def _is_form_model_supplied(\n     model: type[BaseModel],\n-    received_body: FormData,\n+    received_body: FormData | _ReceivedItems,\n ) -> bool:\n+    received_items = (\n+        received_body\n+        if isinstance(received_body, _ReceivedItems)\n+        else _ReceivedItems(received_body)\n+    )\n     # Check raw keys before empty fields are removed.\n     own_names = {\n         alias\n@@ -1169,15 +1223,18 @@ def _is_form_model_supplied(\n         for alias, _ in _get_param_aliases(item)\n     }\n     return bool(\n-        own_names.intersection(received_body)\n-        or (model.model_config.get(\"extra\") in (\"allow\", \"forbid\") and received_body)\n+        own_names.intersection(received_items)\n+        or (\n+            model.model_config.get(\"extra\") in (\"allow\", \"forbid\")\n+            and len(received_items)\n+        )\n     )\n \n \n async def _extract_form_model(\n     field: ModelField,\n     models: list[type[BaseModel]],\n-    received_body: FormData,\n+    received_body: FormData | _ReceivedItems,\n ) -> Any:\n     if type(None) in get_args(field.field_info.annotation) and not any(\n         _is_form_model_supplied(model, received_body) for model in models\n@@ -1209,14 +1266,16 @@ async def request_body_to_args(\n     body_to_process = received_body\n     form_values: dict[str, tuple[str, Any]] = {}\n \n+    received_form_items: _ReceivedItems | None = None\n     if isinstance(received_body, FormData):\n+        received_form_items = _ReceivedItems(received_body)\n         fields_to_extract = [\n             field for field in body_fields if not _get_form_models(field)\n         ]\n         body_to_process = {}\n         async for alias, value, field in _extract_form_body(\n             fields_to_extract,\n-            received_body,\n+            received_form_items,\n         ):\n             body_to_process[alias] = value\n             if field is not None:\n@@ -1236,9 +1295,11 @@ async def request_body_to_args(\n         aliases = [alias for alias, _ in _get_param_aliases(field)]\n         loc = (\"body\", aliases[0])\n         value = Undefined\n-        if isinstance(received_body, FormData) and (models := _get_form_models(field)):\n+        if received_form_items is not None and (\n+            models := _get_form_models(field)\n+        ):\n             # Extract each model independently from the original form values.\n-            value = await _extract_form_model(field, models, received_body)\n+            value = await _extract_form_model(field, models, received_form_items)\n             loc = (\"body\",)\n         elif isinstance(received_body, FormData):\n             alias, value = form_values.get(field.name, (aliases[0], Undefined))\n",
+ "final": {
+  "passed": true,
+  "f2p_pass": true,
+  "p2p_pass": true,
+  "wall_clock_s": 396.56,
+  "total_cost_usd": 0.041938
+ }
+}

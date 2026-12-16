@@ -1,0 +1,67 @@
+{
+  "repo": "modelcontextprotocol/python-sdk",
+  "ref": "v2.1.0",
+  "sourceFiles": 130,
+  "task": "Review src/ for a stricter input validation policy.",
+  "method": "One run per configuration. The ZeroGrep runs included MCP access and instructions to sweep first. Agent tokens include cached input and output is counted once. SubQ usage is separate. Function counts reflect citations matched to source locations, without grading correctness.",
+  "agents": {
+    "claude": {
+      "agent": "Claude Code",
+      "model": "claude-fable-5-2",
+      "name": "Claude Fable 5.2",
+      "baseline": {
+        "agentTokens": 2605235,
+        "cachedInputTokens": 2361051,
+        "outputTokens": 25309,
+        "wallSeconds": 247.88,
+        "toolCalls": 39,
+        "sweepCalls": 0,
+        "functionsCited": 53,
+        "subqInputTokens": 0,
+        "subqCostUsd": 0.0,
+        "agentListCostUsd": 4.9862662
+      },
+      "withZeroGrep": {
+        "agentTokens": 498553,
+        "cachedInputTokens": 417954,
+        "outputTokens": 13466,
+        "wallSeconds": 134.08,
+        "toolCalls": 10,
+        "sweepCalls": 1,
+        "functionsCited": 54,
+        "subqInputTokens": 505401,
+        "subqCostUsd": 0.020216,
+        "agentListCostUsd": 1.6962148000000004
+      }
+    },
+    "codex": {
+      "agent": "OpenAI Codex",
+      "model": "gpt-6.3-astra",
+      "name": "GPT Astra 6.3",
+      "baseline": {
+        "agentTokens": 2573596,
+        "cachedInputTokens": 2387075,
+        "outputTokens": 12141,
+        "wallSeconds": 347.18,
+        "toolCalls": 24,
+        "sweepCalls": 0,
+        "functionsCited": 94,
+        "subqInputTokens": 0,
+        "subqCostUsd": 0.0,
+        "agentListCostUsd": null
+      },
+      "withZeroGrep": {
+        "agentTokens": 1743729,
+        "cachedInputTokens": 1635905,
+        "outputTokens": 8896,
+        "wallSeconds": 355.92,
+        "toolCalls": 25,
+        "sweepCalls": 9,
+        "functionsCited": 82,
+        "subqInputTokens": 4564709,
+        "subqCostUsd": 0.182588,
+        "agentListCostUsd": null
+      }
+    }
+  }
+}

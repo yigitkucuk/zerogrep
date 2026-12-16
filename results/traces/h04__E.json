@@ -1,0 +1,599 @@
+{
+ "task_id": "h04",
+ "arm": "E",
+ "title": "\ud83d\udc1b Fix non-finite float serialization in JSONL and SSE streams (#16509)",
+ "kind": "historical",
+ "events": [
+  {
+   "turn": 1,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Locating where JSONL/SSE streaming serializes data, especially non-finite float handling.",
+   "t": 2.43,
+   "cost_usd_cum": 0.000116
+  },
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "tool": "zerogrep_locate",
+   "category": "RETRIEVAL",
+   "summary": "zerogrep_locate(task='Fix non-finite float serialization in JSONL and SSE streams: raw streamed data s')",
+   "t": 2.431,
+   "cost_usd_cum": 0.000116
+  },
+  {
+   "turn": 1,
+   "type": "tool_result",
+   "tool": "zerogrep_locate",
+   "category": "RETRIEVAL",
+   "summary": "# ZeroGrep locate (fast)\n\n**Task:** Fix non-finite float serialization in JSONL and SSE streams: raw streamed data should emit non-finite floats as JSON null recursively, dict keys keep usual JSON encoding, pydantic models keep their own se",
+   "t": 15.411,
+   "cost_usd_cum": 0.028471
+  },
+  {
+   "turn": 2,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the streaming serialization code and imports in routing.py.",
+   "t": 28.224,
+   "cost_usd_cum": 0.02937
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 28.224,
+   "cost_usd_cum": 0.02937
+  },
+  {
+   "turn": 2,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 1-60 of 6533)\n1| import contextlib\n2| import copy\n3| import email.message\n4| import errno\n5| import functools\n6| import inspect\n7| import json\n8| import os\n9| import stat\n10| import threading\n11| import types\n12| i",
+   "t": 28.227,
+   "cost_usd_cum": 0.02937
+  },
+  {
+   "turn": 3,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the stream serialization region.",
+   "t": 30.278,
+   "cost_usd_cum": 0.029506
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 30.278,
+   "cost_usd_cum": 0.029506
+  },
+  {
+   "turn": 3,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 510-720 of 6533)\n510|         errors = solved_result.errors\n511|         assert dependant.call  # For types\n512|         if not errors:\n513|             # Shared serializer for stream items (JSONL and SSE).\n514|   ",
+   "t": 30.283,
+   "cost_usd_cum": 0.029506
+  },
+  {
+   "turn": 4,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Checking for existing non-finite handling and how jsonable_encoder treats floats.",
+   "t": 44.246,
+   "cost_usd_cum": 0.030283
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='allow_nan|isfinite|isinf|isnan|NaN|Infinity', path='fastapi')",
+   "t": 44.246,
+   "cost_usd_cum": 0.030283
+  },
+  {
+   "turn": 4,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/encoders.py:74:    >>> decimal_encoder(Decimal(\"NaN\"))",
+   "t": 44.284,
+   "cost_usd_cum": 0.030283
+  },
+  {
+   "turn": 5,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Checking how jsonable_encoder handles dict keys and floats.",
+   "t": 47.822,
+   "cost_usd_cum": 0.030511
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='def jsonable_encoder|key|float', path='fastapi/encoders.py')",
+   "t": 47.822,
+   "cost_usd_cum": 0.030511
+  },
+  {
+   "turn": 5,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "59:def decimal_encoder(dec_value: Decimal) -> int | float:\n61:    Encodes a Decimal as int if there's no exponent, otherwise float\n64:    where an integer (but not int typed) is used. Encoding this as a float\n81:        return float(dec_val",
+   "t": 47.841,
+   "cost_usd_cum": 0.030511
+  },
+  {
+   "turn": 6,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the encoder dict handling.",
+   "t": 50.038,
+   "cost_usd_cum": 0.030649
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/encoders.py')",
+   "t": 50.038,
+   "cost_usd_cum": 0.030649
+  },
+  {
+   "turn": 6,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/encoders.py (lines 270-325 of 367)\n270|             custom_encoder=custom_encoder,\n271|             sqlalchemy_safe=sqlalchemy_safe,\n272|         )\n273|     if isinstance(obj, Enum):\n274|         return obj.value\n275|     if isinsta",
+   "t": 50.04,
+   "cost_usd_cum": 0.030649
+  },
+  {
+   "turn": 7,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Adding a sanitizer for non-finite float values and applying it to raw/untyped stream serialization.",
+   "t": 66.977,
+   "cost_usd_cum": 0.031393
+  },
+  {
+   "turn": 7,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 66.977,
+   "cost_usd_cum": 0.031393
+  },
+  {
+   "turn": 7,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 66.981,
+   "cost_usd_cum": 0.031393
+  },
+  {
+   "turn": 8,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Adding a recursive sanitizer that maps non-finite float values to None while leaving dict keys untouched.",
+   "t": 76.769,
+   "cost_usd_cum": 0.031895
+  },
+  {
+   "turn": 8,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 76.769,
+   "cost_usd_cum": 0.031895
+  },
+  {
+   "turn": 8,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 76.772,
+   "cost_usd_cum": 0.031895
+  },
+  {
+   "turn": 9,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Applying the sanitizer in the raw/untyped serialization paths.",
+   "t": 84.838,
+   "cost_usd_cum": 0.032199
+  },
+  {
+   "turn": 9,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 84.838,
+   "cost_usd_cum": 0.032199
+  },
+  {
+   "turn": 9,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 84.841,
+   "cost_usd_cum": 0.032199
+  },
+  {
+   "turn": 10,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "The ServerSentEvent.data path also serializes raw data directly; sanitizing it too.",
+   "t": 88.503,
+   "cost_usd_cum": 0.03245
+  },
+  {
+   "turn": 10,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 88.503,
+   "cost_usd_cum": 0.03245
+  },
+  {
+   "turn": 10,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 88.505,
+   "cost_usd_cum": 0.03245
+  },
+  {
+   "turn": 11,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the affected tests.",
+   "t": 91.582,
+   "cost_usd_cum": 0.032626
+  },
+  {
+   "turn": 11,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_sse.py')",
+   "t": 91.582,
+   "cost_usd_cum": 0.032626
+  },
+  {
+   "turn": 11,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n.......................................                                  [100%]\n39 passed in 1.03s",
+   "t": 93.725,
+   "cost_usd_cum": 0.032626
+  },
+  {
+   "turn": 12,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the JSON stream tests as well.",
+   "t": 95.609,
+   "cost_usd_cum": 0.03276
+  },
+  {
+   "turn": 13,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the JSON stream tests as well.",
+   "t": 97.535,
+   "cost_usd_cum": 0.03289
+  },
+  {
+   "turn": 13,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_stream_bare_type.py')",
+   "t": 97.535,
+   "cost_usd_cum": 0.03289
+  },
+  {
+   "turn": 13,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n....                                                                     [100%]\n4 passed in 0.28s",
+   "t": 98.821,
+   "cost_usd_cum": 0.03289
+  },
+  {
+   "turn": 14,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Verifying behavior with a small added test; first checking test helpers in test_sse.py.",
+   "t": 104.5,
+   "cost_usd_cum": 0.033154
+  },
+  {
+   "turn": 14,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_sse.py')",
+   "t": 104.5,
+   "cost_usd_cum": 0.033154
+  },
+  {
+   "turn": 14,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_sse.py (lines 1-100 of 491)\n1| import asyncio\n2| import time\n3| from collections.abc import AsyncIterable, Iterable\n4| \n5| import fastapi.routing\n6| import pytest\n7| from fastapi import APIRouter, FastAPI\n8| from fastapi.response",
+   "t": 104.502,
+   "cost_usd_cum": 0.033154
+  },
+  {
+   "turn": 15,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Adding a regression test for non-finite floats in SSE raw data.",
+   "t": 108.705,
+   "cost_usd_cum": 0.033485
+  },
+  {
+   "turn": 15,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_sse.py')",
+   "t": 108.705,
+   "cost_usd_cum": 0.033485
+  },
+  {
+   "turn": 15,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_sse.py",
+   "t": 108.706,
+   "cost_usd_cum": 0.033485
+  },
+  {
+   "turn": 16,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Adding the test function itself; finding an appropriate spot.",
+   "t": 112.019,
+   "cost_usd_cum": 0.033655
+  },
+  {
+   "turn": 16,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='def test_raw_data_sent_without_json_encoding', path='tests/test_sse.py')",
+   "t": 112.019,
+   "cost_usd_cum": 0.033655
+  },
+  {
+   "turn": 16,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "256:def test_raw_data_sent_without_json_encoding(client: TestClient):",
+   "t": 112.051,
+   "cost_usd_cum": 0.033655
+  },
+  {
+   "turn": 17,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading around that test to insert after it.",
+   "t": 113.704,
+   "cost_usd_cum": 0.033808
+  },
+  {
+   "turn": 17,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_sse.py')",
+   "t": 113.704,
+   "cost_usd_cum": 0.033808
+  },
+  {
+   "turn": 17,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_sse.py (lines 250-285 of 497)\n250| \n251| def test_server_sent_event_float_retry_rejected():\n252|     with pytest.raises(ValueError):\n253|         ServerSentEvent(data=\"test\", retry=1.5)\n254| \n255| \n256| def test_raw_data_sent_wit",
+   "t": 113.705,
+   "cost_usd_cum": 0.033808
+  },
+  {
+   "turn": 18,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Inserting a regression test after the raw_data test.",
+   "t": 119.356,
+   "cost_usd_cum": 0.034105
+  },
+  {
+   "turn": 18,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_sse.py')",
+   "t": 119.356,
+   "cost_usd_cum": 0.034105
+  },
+  {
+   "turn": 18,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_sse.py",
+   "t": 119.358,
+   "cost_usd_cum": 0.034105
+  },
+  {
+   "turn": 19,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the SSE tests to verify the new test.",
+   "t": 120.742,
+   "cost_usd_cum": 0.034283
+  },
+  {
+   "turn": 19,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_sse.py')",
+   "t": 120.742,
+   "cost_usd_cum": 0.034283
+  },
+  {
+   "turn": 19,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................                                 [100%]\n40 passed in 1.03s",
+   "t": 122.795,
+   "cost_usd_cum": 0.034283
+  },
+  {
+   "turn": 20,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Checking for JSONL stream tests to run as well.",
+   "t": 125.901,
+   "cost_usd_cum": 0.034511
+  },
+  {
+   "turn": 20,
+   "type": "tool_call",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "find_files(glob='tests/*stream*.py')",
+   "t": 125.901,
+   "cost_usd_cum": 0.034511
+  },
+  {
+   "turn": 20,
+   "type": "tool_result",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_dependency_after_yield_streaming.py\ntests/test_stream_bare_type.py\ntests/test_stream_cancellation.py\ntests/test_stream_json_validation_error.py\ntests/test_stream_status_code.py\ntests/test_tutorial/test_stream_data/__init__.py\ntes",
+   "t": 126.013,
+   "cost_usd_cum": 0.034511
+  },
+  {
+   "turn": 21,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the broader stream test set.",
+   "t": 127.899,
+   "cost_usd_cum": 0.0347
+  },
+  {
+   "turn": 21,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_stream_json_validation_error.py tests/test_stream_status_code.py test')",
+   "t": 127.899,
+   "cost_usd_cum": 0.0347
+  },
+  {
+   "turn": 21,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n................................                                         [100%]\n32 passed in 0.43s",
+   "t": 129.372,
+   "cost_usd_cum": 0.0347
+  },
+  {
+   "turn": 22,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "All affected tests pass; the fix covers both JSONL and SSE paths, leaves pydantic serialization untouched, and preserves dict-key encoding.",
+   "t": 135.651,
+   "cost_usd_cum": 0.03498
+  },
+  {
+   "turn": 22,
+   "type": "final",
+   "tool": "finish",
+   "category": "-",
+   "summary": "{\"summary\": \"Added `_replace_non_finite_floats` in fastapi/routing.py and applied it to raw/untyped stream serialization (JSONL items and SSE event data), so nan/inf/-inf become JSON null recursively while dict keys are left to json.dumps' normal encoding. Pydantic stream_item_field serialization is",
+   "t": 135.651,
+   "cost_usd_cum": 0.03498
+  },
+  {
+   "t": 135.651,
+   "turn": 22,
+   "type": "pytest",
+   "tool": "pytest",
+   "category": "-",
+   "summary": "hidden tests: F2P 3/3, P2P 3581/3581",
+   "cost_usd_cum": 0.03498,
+   "passed": true
+  }
+ ],
+ "briefs": [
+  {
+   "primitive": "locate",
+   "markdown": "# ZeroGrep locate (fast)\n\n**Task:** Fix non-finite float serialization in JSONL and SSE streams: raw streamed data should emit non-finite floats as JSON null recursively, dict keys keep usual JSON encoding, pydantic models keep their own serialization settings\n\nSwept the 1500 likeliest of 1659 files (the task's own words chose them; the other 159 were not read) in 5.9s for $0.0232 (1566 Snap questions).\n\n## Files to change\n\n- `fastapi/routing.py` - score 1.00 (snap)\n  - `get_request_handler.app._serialize_sse_item` (L545-L572): `def _serialize_sse_item(item: Any) -> bytes:`\n  - `get_request_handler.app._serialize_data` (L516-L539): `def _serialize_data(data: Any) -> bytes:`\n  - `get_request_handler.app._sse_producer_cm` (L580-L629): `async def _sse_producer_cm() -> AsyncIterator[ ObjectReceiveStream[bytes] ]:`\n  - `get_request_handler.app._sse_with_checkpoints` (L642-L650): `async def _sse_with_checkpoints( stream: ObjectReceiveStream[bytes], ) -> AsyncIterator[bytes]:`\n  - `get_request_handler.app._async_stream_jsonl` (L677-L682): `async def _async_stream_jsonl() -> AsyncIterator[bytes]:`\n  - `get_request_handler.app._sync_stream_jsonl` (L689-L691): `def _sync_stream_jsonl() -> Iterator[bytes]:`\n- `tests/test_sse.py` - score 0.73 (snap)\n  - `test_raw_data_sent_without_json_encoding` (L250-L265): `def test_raw_data_sent_without_json_encoding(client: TestClient):`\n  - `sse_items_raw` (L85-L88): `async def sse_items_raw():`\n  - `test_data_and_raw_data_mutually_exclusive` (L268-L271): `def test_data_and_raw_data_mutually_exclusive():`\n  - `sse_items_dict` (L52-L54): `async def sse_items_dict():`\n  - `test_string_data_json_encoded` (L219-L223): `def test_string_data_json_encoded(client: TestClient):`\n  - `test_format_sse_event_splitlines_behavior_in_data` (L389-L392): `def test_format_sse_event_splitlines_behavior_in_data( data: str, expected_result: bytes ) -> None:`\n- `fastapi/sse.py` - score 0.14 (snap)\n  - `format_sse_event` (L165-L233): `def format_sse_event( *, data_str: Annotated[ str | None,`\n  - `ServerSentEvent._check_data_exclusive` (L149-L156): `def _check_data_exclusive(self) -> \"ServerSentEvent\":`\n  - `_split_sse_lines` (L159-L162): `def _split_sse_lines(value: str) -> list[str]:`\n  - `_check_id_valid` (L46-L49): `def _check_id_valid(v: str | None) -> str | None:`\n  - `_check_single_line` (L36-L39): `def _check_single_line(v: str | None, field_name: str) -> str | None:`\n  - `_check_event_single_line` (L42-L43): `def _check_event_single_line(v: str | None) -> str | None:`\n- `tests/test_stream_bare_type.py` - score 0.11 (snap)\n\n## Next-ranked (not selected)\n`tests/test_stream_json_validation_error.py` 0.07, `pydantic/pydantic/_internal/_config.py` 0.05, `pydantic/pydantic/config.py` 0.04, `pydantic/pydantic/main.py` 0.03, `pydantic/pydantic/type_adapter.py` 0.03, `fastapi/_compat/v2.py` 0.03, `starlette/docs/release-notes.md` 0.02, `starlette/starlette/websockets.py` 0.01\n\n## Top matched functions (verbatim from disk \u2014 edit directly without re-reading)\n\n### `fastapi/routing.py:545-572` `get_request_handler.app._serialize_sse_item` (score 0.90)\n```\n545|                 def _serialize_sse_item(item: Any) -> bytes:\n546|                     if isinstance(item, ServerSentEvent):\n547|                         # User controls the event structure.\n548|                         # Serialize the data payload if present.\n549|                         # For ServerSentEvent items we skip stream_item_field\n550|                         # validation (the user may mix types intentionally).\n551|                         if item.raw_data is not None:\n552|                             data_str: str | None = item.raw_data\n553|                         elif item.data is not None:\n554|                             if hasattr(item.data, \"model_dump_json\"):\n555|                                 data_str = item.data.model_dump_json()\n556|                             else:\n557|                                 data_str = json.dumps(jsonable_encoder(item.data))\n558|                         else:\n559|                             data_str = None\n560|                         return format_sse_event(\n561|                             data_str=data_str,\n562|                             event=item.event,\n563|                             id=item.id,\n564|                             retry=item.retry,\n565|                             comment=item.comment,\n566|                         )\n567|                     else:\n568|                         # Plain object: validate + serialize via\n569|                         # stream_item_field (if set) and wrap in data field\n570|                         return format_sse_event(\n571|                             data_str=_serialize_data(item).decode(\"utf-8\")\n572|                         )\n```\n### `fastapi/routing.py:516-539` `get_request_handler.app._serialize_data` (score 0.86)\n```\n516|             def _serialize_data(data: Any) -> bytes:\n517|                 if stream_item_field:\n518|                     value, errors_ = stream_item_field.validate(\n519|                         data, {}, loc=(\"response\",)\n520|                     )\n521|                     if errors_:\n522|                         ctx = endpoint_ctx or EndpointContext()\n523|                         raise ResponseValidationError(\n524|                             errors=errors_,\n525|                             body=data,\n526|                             endpoint_ctx=ctx,\n527|                         )\n528|                     return stream_item_field.serialize_json(\n529|                         value,\n530|                         include=response_model_include,\n531|                         exclude=response_model_exclude,\n532|                         by_alias=response_model_by_alias,\n533|                         exclude_unset=response_model_exclude_unset,\n534|                         exclude_defaults=response_model_exclude_defaults,\n535|                         exclude_none=response_model_exclude_none,\n536|                     )\n537|                 else:\n538|                     data = jsonable_encoder(data)\n539|                     return json.dumps(data).encode(\"utf-8\")\n```\n### `fastapi/routing.py:385-784` `get_request_handler` (score 0.43)\n```\n385| def get_request_handler(\n386|     dependant: Dependant,\n387|     body_field: ModelField | None = None,\n388|     status_code: int | None = None,\n389|     response_class: type[Response] | DefaultPlaceholder = Default(JSONResponse),\n390|     response_field: ModelField | None = None,\n391|     response_model_include: IncEx | None = None,\n392|     response_model_exclude: IncEx | None = None,\n393|     response_model_by_alias: bool = True,\n394|     response_model_exclude_unset: bool = False,\n395|     response_model_exclude_defaults: bool = False,\n396|     response_model_exclude_none: bool = False,\n397|     dependency_overrides_provider: Any | None = None,\n398|     embed_body_fields: bool = False,\n399|     strict_content_type: bool | DefaultPlaceholder = Default(True),\n400|     stream_item_field: ModelField | None = None,\n401|     is_json_stream: bool = False,\n402| ) -> Callable[[Request], Coroutine[Any, Any, Response]]:\n403|     assert dependant.call is not None, \"dependant.call must be a function\"\n404|     is_coroutine = _is_coroutine_callable(dependant.call)\n405|     is_body_form = body_field and isinstance(body_field.field_info, params.Form)\n406|     if isinstance(response_class, DefaultPlaceholder):\n407|         actual_response_class: type[Response] = response_class.value\n408|     else:\n409|         actual_response_class = response_class\n410|     is_sse_stream = lenient_issubclass(actual_response_class, EventSourceResponse)\n411|     if isinstance(strict_content_type, DefaultPlaceholder):\n412|         actual_strict_content_type: bool = strict_content_type.value\n413|     else:\n414|         actual_strict_content_type = strict_content_type\n415| \n416|     async def app(request: Request) -> Response:\n417|         telemetry_data = get_telemetry_data()\n418|         if telemetry_data is not None:\n419|             telemetry_data.request = request\n420|         response: Response | None = None\n421|         file_stack = request.scope.get(\"fastapi_middleware_astack\")\n422|         assert isinstance(file_stack, AsyncExitStack), (\n423|             \"fastapi_middleware_astack not found in request scope\"\n424|         )\n425| \n426|         # Extract endpoint context for error messages\n427|         endpoint_ctx = (\n428|             _extract_endpoint_context(dependant.call)\n429|             if dependant.call\n430|             else EndpointContext()\n431|         )\n432| \n433|         if dependant.path:\n434|             # For mounted sub-apps, include the mount path prefix\n435|             mount_path = request.scope.get(\"root_path\", \"\").rstrip(\"/\")\n436|             endpoint_ctx[\"path\"] = f\"{request.method} {mount_path}{dependant.path}\"\n437| \n438|         # Read body and auto-close files\n439|         try:\n440|             body: Any = None\n441|             if body_field:\n442|                 if is_body_form:\n443|                     body = await request.form()\n444|                     file_stack.push_async_callback(body.close)\n445|                 else:\n446|                     body_bytes = await request.body()\n447|                     if body_bytes:\n448|                         json_body: Any = Undefined\n449|                         content_type_value = request.headers.get(\"content-type\")\n450|                         if not content_type_value:\n451|                             if not actual_strict_content_type:\n452|                                 json_body = await request.json()\n453|                         else:\n454|                             message = email.message.Message()\n455|                             message[\"content-type\"] = content_type_value\n456|                             if message.get_content_maintype() == \"application\":\n457|                                 subtype = message.get_content_subtype()\n458|                                 if subtype == \"json\" or subtype.endswith(\"+json\"):\n459|                                     json_body = await request.json()\n460|                         if json_body != Undefined:\n461|                             body = json_body\n462|                         else:\n463|                             body = body_bytes\n464|         except json.JSONDecodeError as e:\n465|             validation_error = RequestValidationError(\n466|                 [\n467|                     {\n468|                         \"type\": \"json_invalid\",\n469|                         \"loc\": (\"body\", e.pos),\n470|                         \"msg\": \"JSON decode error\",\n471|                         \"input\": {},\n472|                         \"ctx\": {\"error\": e.msg},\n473|                     }\n474|                 ],\n475|                 body=e.doc,\n476|                 endpoint_ctx=endpoint_ctx,\n477|             )\n478|             _validation_failed(validation_error)\n479|             raise validation_error from e\n480|         except HTTPException:\n481|             # If a middleware raises an HTTPException, it should be raised again\n482|             raise\n483|         except Exception as e:\n484|             http_error = HTTPException(\n485|                 status_code=400, detail=\"There was an error parsing the body\"\n486|             )\n487|             raise http_error from e\n488| \n489|         if telemetry_data is not None:\n490|             telemetry_data.body = body\n491| \n492|         # Solve dependencies and run path operation function, auto-closing dependencies\n493|         errors: list[Any] = []\n494|         async_exit_stack = request.scope.get(\"fastapi_inner_astack\")\n495|         assert isinstance(async_exit_stack, AsyncExitStack), (\n496|             \"fastapi_inner_astack not found in request scope\"\n497|         )\n498|         with _operation(name=\"dependencies\", function=dependant.call):\n499|             solved_result = await solve_dependencies(\n500|                 request=request,\n501|                 dependant=dependant,\n502|                 body=cast(dict[str, Any] | FormData | bytes | None, body),\n503|                 dependency_overrides_provider=dependency_overrides_provider,\n504|                 async_exit_stack=async_exit_stack,\n# \u2026 (280 more lines in `get_request_handler`, ends at L784)\n```\n### `fastapi/routing.py:416-782` `get_request_handler.app` (score 0.43)\n```\n416|     async def app(request: Request) -> Response:\n417|         telemetry_data = get_telemetry_data()\n418|         if telemetry_data is not None:\n419|             telemetry_data.request = request\n420|         response: Response | None = None\n421|         file_stack = request.scope.get(\"fastapi_middleware_astack\")\n422|         assert isinstance(file_stack, AsyncExitStack), (\n423|             \"fastapi_middleware_astack not found in request scope\"\n424|         )\n425| \n426|         # Extract endpoint context for error messages\n427|         endpoint_ctx = (\n428|             _extract_endpoint_context(dependant.call)\n429|             if dependant.call\n430|             else EndpointContext()\n431|         )\n432| \n433|         if dependant.path:\n434|             # For mounted sub-apps, include the mount path prefix\n435|             mount_path = request.scope.get(\"root_path\", \"\").rstrip(\"/\")\n436|             endpoint_ctx[\"path\"] = f\"{request.method} {mount_path}{dependant.path}\"\n437| \n438|         # Read body and auto-close files\n439|         try:\n440|             body: Any = None\n441|             if body_field:\n442|                 if is_body_form:\n443|                     body = await request.form()\n444|                     file_stack.push_async_callback(body.close)\n445|                 else:\n446|                     body_bytes = await request.body()\n447|                     if body_bytes:\n448|                         json_body: Any = Undefined\n449|                         content_type_value = request.headers.get(\"content-type\")\n450|                         if not content_type_value:\n451|                             if not actual_strict_content_type:\n452|                                 json_body = await request.json()\n453|                         else:\n454|                             message = email.message.Message()\n455|                             message[\"content-type\"] = content_type_value\n456|                             if message.get_content_maintype() == \"application\":\n457|                                 subtype = message.get_content_subtype()\n458|                                 if subtype == \"json\" or subtype.endswith(\"+json\"):\n459|                                     json_body = await request.json()\n460|                         if json_body != Undefined:\n461|                             body = json_body\n462|                         else:\n463|                             body = body_bytes\n464|         except json.JSONDecodeError as e:\n465|             validation_error = RequestValidationError(\n466|                 [\n467|                     {\n468|                         \"type\": \"json_invalid\",\n469|                         \"loc\": (\"body\", e.pos),\n470|                         \"msg\": \"JSON decode error\",\n471|                         \"input\": {},\n472|                         \"ctx\": {\"error\": e.msg},\n473|                     }\n474|                 ],\n475|                 body=e.doc,\n476|                 endpoint_ctx=endpoint_ctx,\n477|             )\n478|             _validation_failed(validation_error)\n479|             raise validation_error from e\n480|         except HTTPException:\n481|             # If a middleware raises an HTTPException, it should be raised again\n482|             raise\n483|         except Exception as e:\n484|             http_error = HTTPException(\n485|                 status_code=400, detail=\"There was an error parsing the body\"\n486|             )\n487|             raise http_error from e\n488| \n489|         if telemetry_data is not None:\n490|             telemetry_data.body = body\n491| \n492|         # Solve dependencies and run path operation function, auto-closing dependencies\n493|         errors: list[Any] = []\n494|         async_exit_stack = request.scope.get(\"fastapi_inner_astack\")\n495|         assert isinstance(async_exit_stack, AsyncExitStack), (\n496|             \"fastapi_inner_astack not found in request scope\"\n497|         )\n498|         with _operation(name=\"dependencies\", function=dependant.call):\n499|             solved_result = await solve_dependencies(\n500|                 request=request,\n501|                 dependant=dependant,\n502|                 body=cast(dict[str, Any] | FormData | bytes | None, body),\n503|                 dependency_overrides_provider=dependency_overrides_provider,\n504|                 async_exit_stack=async_exit_stack,\n505|                 embed_body_fields=embed_body_fields,\n506|             )\n507|             if telemetry_data is not None:\n508|                 telemetry_data.values = solved_result.values\n509|                 telemetry_data.errors = solved_result.errors\n510|         errors = solved_result.errors\n511|         assert dependant.call  # For types\n512|         if not errors:\n513|             # Shared serializer for stream items (JSONL and SSE).\n514|             # Validates against stream_item_field when set, then\n515|             # serializes to JSON bytes.\n516|             def _serialize_data(data: Any) -> bytes:\n517|                 if stream_item_field:\n518|                     value, errors_ = stream_item_field.validate(\n519|                         data, {}, loc=(\"response\",)\n520|                     )\n521|                     if errors_:\n522|                         ctx = endpoint_ctx or EndpointContext()\n523|                         raise ResponseValidationError(\n524|                             errors=errors_,\n525|                             body=data,\n526|                             endpoint_ctx=ctx,\n527|                         )\n528|                     return stream_item_field.serialize_json(\n529|                         value,\n530|                         include=response_model_include,\n531|                         exclude=response_model_exclude,\n532|                         by_alias=response_model_by_alias,\n533|                         exclude_unset=response_model_exclude_unset,\n534|                         exclude_defaults=response_model_exclude_defaults,\n535|                         exclude_none=response_model_exclude_none,\n# \u2026 (247 more lines in `get_request_handler.app`, ends at L782)\n```\n\n## Next-ranked functions in located files\n- `fastapi/routing.py:308-348` `serialize_response` (score 0.12): `async def serialize_response( *, field: ModelField | None = None, response_content: Any,`\n- `fastapi/routing.py:672-673` `get_request_handler.app._serialize_item` (score 0.09): `def _serialize_item(item: Any) -> bytes:`\n- `tests/test_sse.py:250-265` `test_raw_data_sent_without_json_encoding` (score 0.03): `def test_raw_data_sent_without_json_encoding(client: TestClient):`\n- `fastapi/routing.py:677-682` `get_request_handler.app._async_stream_jsonl` (score 0.02): `async def _async_stream_jsonl() -> AsyncIterator[bytes]:`\n- `fastapi/routing.py:689-691` `get_request_handler.app._sync_stream_jsonl` (score 0.02): `def _sync_stream_jsonl() -> Iterator[bytes]:`\n- `fastapi/routing.py:580-629` `get_request_handler.app._sse_producer_cm` (score 0.02): `async def _sse_producer_cm() -> AsyncIterator[ ObjectReceiveStream[bytes] ]:`\n\n## Existing tests to run\n- `tests/test_route_handler_wrapping.py::test_endpoint_wrapper_does_not_accumulate_across_requests`\n- `tests/test_telemetry/test_native_integrations.py::test_logfire_native_spans_and_exception_logs`\n- `tests/test_telemetry/test_native_integrations.py::test_sentry_standard_log_processor`\n- `tests/test_sse.py::test_async_generator_no_annotation`\n- `tests/test_sse.py::test_async_generator_with_model`\n- `tests/test_sse.py::test_data_and_raw_data_mutually_exclusive`\n- `tests/test_stream_bare_type.py::test_jsonl_router_typed_openapi_schema`\n- `tests/test_stream_bare_type.py::test_jsonl_router_typed_stream`\n- `tests/test_stream_bare_type.py::test_stream_bare_async_iterable`\n\n_Workflow: inspect the hydrated functions above, edit directly (avoid re-reading lines already shown), and run the listed existing tests before finishing._\n"
+  }
+ ],
+ "final_diff": "diff --git a/fastapi/routing.py b/fastapi/routing.py\nindex 32c5cf104..b9ea500c9 100644\n--- a/fastapi/routing.py\n+++ b/fastapi/routing.py\n@@ -5,6 +5,7 @@ import errno\n import functools\n import inspect\n import json\n+import math\n import os\n import stat\n import threading\n@@ -382,6 +383,23 @@ def _build_response_args(\n     return response_args\n \n \n+def _replace_non_finite_floats(value: Any) -> Any:\n+    # Replace non-finite floats (nan, inf, -inf) with None so streams\n+    # produce valid JSON. Dict keys are left untouched to keep their\n+    # usual JSON-compatible encoding (e.g. \"null\", \"Infinity\").\n+    if isinstance(value, float):\n+        if math.isfinite(value):\n+            return value\n+        return None\n+    if isinstance(value, dict):\n+        return {\n+            key: _replace_non_finite_floats(item) for key, item in value.items()\n+        }\n+    if isinstance(value, (list, tuple, set, frozenset)):\n+        return [_replace_non_finite_floats(item) for item in value]\n+    return value\n+\n+\n def get_request_handler(\n     dependant: Dependant,\n     body_field: ModelField | None = None,\n@@ -535,7 +553,7 @@ def get_request_handler(\n                         exclude_none=response_model_exclude_none,\n                     )\n                 else:\n-                    data = jsonable_encoder(data)\n+                    data = _replace_non_finite_floats(jsonable_encoder(data))\n                     return json.dumps(data).encode(\"utf-8\")\n \n             if is_sse_stream:\n@@ -554,7 +572,11 @@ def get_request_handler(\n                             if hasattr(item.data, \"model_dump_json\"):\n                                 data_str = item.data.model_dump_json()\n                             else:\n-                                data_str = json.dumps(jsonable_encoder(item.data))\n+                                data_str = json.dumps(\n+                                    _replace_non_finite_floats(\n+                                        jsonable_encoder(item.data)\n+                                    )\n+                                )\n                         else:\n                             data_str = None\n                         return format_sse_event(\n",
+ "final": {
+  "passed": true,
+  "f2p_pass": true,
+  "p2p_pass": true,
+  "wall_clock_s": 135.65,
+  "total_cost_usd": 0.03498
+ }
+}

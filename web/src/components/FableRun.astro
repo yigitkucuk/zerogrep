@@ -1,0 +1,37 @@
+---
+import experiment from '../../data/agent-runs.json';
+import { int, pct, usd } from '../lib/format';
+import { ZeroGrepMark } from './icons';
+
+const { name, baseline, withZeroGrep } = experiment.agents.claude;
+const clock = (s: number) => `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s`;
+const cost = (r: typeof baseline) => r.agentListCostUsd + r.subqCostUsd;
+const rows = [
+  { label: 'Agent tokens', before: baseline.agentTokens, after: withZeroGrep.agentTokens, format: int },
+  { label: 'Cost, including SubQ', before: cost(baseline), after: cost(withZeroGrep), format: (x: number) => usd(x, 2) },
+  { label: 'Time', before: baseline.wallSeconds, after: withZeroGrep.wallSeconds, format: clock },
+  { label: 'Tool calls', before: baseline.toolCalls, after: withZeroGrep.toolCalls, format: int },
+];
+---
+
+<table class="w-full table-fixed border-collapse text-right">
+  <caption class="sr-only">{name} review with standard tools and with ZeroGrep</caption>
+  <thead>
+    <tr class="border-b border-line-strong align-bottom text-[12.5px] leading-5 text-ink-2 sm:text-[13.5px]">
+      <th scope="col" class="py-3 text-left font-medium"><span class="sr-only">Metric</span></th>
+      <th scope="col" class="py-3 pl-2 font-medium">Standard tools</th>
+      <th scope="col" class="py-3 pl-2 font-semibold text-accent-ink"><span class="flex items-center justify-end gap-2"><ZeroGrepMark size={17} className="hidden sm:block" />With ZeroGrep</span></th>
+      <th scope="col" class="py-3 pl-2 font-medium">Change</th>
+    </tr>
+  </thead>
+  <tbody class="text-[14px] tabular-nums sm:text-[16.5px]">
+    {rows.map((r) => (
+      <tr class="border-b border-line">
+        <th scope="row" class="py-4 text-left text-[13px] font-medium text-ink sm:text-[15px]">{r.label}</th>
+        <td class="py-4 pl-2 text-ink-2">{r.format(r.before)}</td>
+        <td class="py-4 pl-2 font-semibold">{r.format(r.after)}</td>
+        <td class="py-4 pl-2 font-semibold text-accent-ink">−{pct(1 - r.after / r.before, 0)}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

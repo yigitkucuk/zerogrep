@@ -1,0 +1,196 @@
+<template id="scene-benchmarks-template">
+  <div id="bm-root" data-composition-id="scene-benchmarks" data-width="1920" data-height="1080" data-duration="5.8">
+    <style>
+      #bm-root {
+        position: relative; width: 1920px; height: 1080px; overflow: hidden;
+        background:
+          radial-gradient(ellipse 1100px 560px at 50% 18%, rgba(11, 132, 243, 0.11), transparent 68%),
+          radial-gradient(circle, rgba(15, 17, 21, 0.05) 1.2px, transparent 1.2px) 0 0 / 28px 28px,
+          #FAF9F6;
+        font-family: 'Geist', -apple-system, sans-serif; color: #0F1115;
+        padding: 72px 96px;
+        display: flex; flex-direction: column; justify-content: center; gap: 44px;
+      }
+      #bm-root * { box-sizing: border-box; margin: 0; padding: 0; }
+      #bm-root .hd { text-align: center; }
+      #bm-root .eyebrow { font-family: 'Geist Mono', monospace; font-size: 20px; text-transform: uppercase; letter-spacing: 0.08em; color: #0369C7; font-weight: 700; margin-bottom: 14px; }
+      #bm-root h2 { font-size: 76px; font-weight: 750; letter-spacing: -0.04em; line-height: 1.04; color: #0F1115; }
+      #bm-root h2 .blue { color: #0B84F3; }
+
+      #bm-root .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; align-items: stretch; }
+      #bm-root .card {
+        background: #FFFFFF; border: 1px solid rgba(15,17,21,0.10); border-radius: 24px;
+        padding: 38px 36px 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 44px;
+        box-shadow: 0 20px 44px -22px rgba(15,17,21,0.12), 0 2px 6px rgba(15,17,21,0.04);
+      }
+      #bm-root .card-top { display: flex; justify-content: space-between; align-items: center; }
+      #bm-root .rank-pill { padding: 5px 14px; border-radius: 99px; background: #E8F3FF; color: #0369C7; font-weight: 750; font-size: 19px; }
+      #bm-root .suite { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: #0F1115; margin-left: 10px; }
+      #bm-root .meta { font-family: 'Geist Mono', monospace; font-size: 17px; color: #525762; }
+      #bm-root .big-row { margin-top: 26px; display: flex; align-items: baseline; gap: 14px; }
+      #bm-root .big-num { font-size: 92px; font-weight: 750; letter-spacing: -0.045em; line-height: 1; color: #0369C7; font-variant-numeric: tabular-nums; }
+      #bm-root .delta { font-size: 26px; font-weight: 700; color: #0F7B45; }
+      #bm-root .metric-lbl { font-size: 20px; color: #4B5059; margin-top: 10px; }
+
+      #bm-root .bars { display: flex; flex-direction: column; gap: 20px; }
+      #bm-root .bar-item { display: flex; flex-direction: column; gap: 7px; }
+      #bm-root .bar-head { display: flex; justify-content: space-between; font-size: 18px; font-family: 'Geist Mono', monospace; }
+      #bm-root .bar-head .who { color: #0F1115; font-weight: 600; }
+      #bm-root .bar-head .who.muted { color: #525762; font-weight: 500; }
+      #bm-root .bar-head .sc { font-variant-numeric: tabular-nums; font-weight: 700; color: #0369C7; }
+      #bm-root .bar-head .sc.muted { color: #525762; font-weight: 500; }
+      #bm-root .track { width: 100%; height: 15px; border-radius: 8px; background: #F1F0EC; overflow: hidden; }
+      #bm-root .fill { height: 100%; border-radius: 8px; transform-origin: left center; }
+      #bm-root .fill.zg { background: linear-gradient(90deg, #0B84F3 0%, #3EA8FA 100%); }
+      #bm-root .fill.rival { background: #B8BCC5; }
+      #bm-root .fill.rival2 { background: #D5D8DF; }
+
+      #bm-root .strip {
+        display: flex; align-items: center; justify-content: center; gap: 28px;
+        padding: 20px 30px; border-radius: 16px; background: rgba(255,255,255,0.92);
+        border: 1px solid rgba(15,17,21,0.10); font-size: 21px; color: #4B5059;
+      }
+      #bm-root .strip strong { color: #0F1115; font-weight: 700; }
+      #bm-root .strip .blue { color: #0369C7; font-weight: 750; }
+    </style>
+
+    <div class="hd" id="bm-hd">
+      <div class="eyebrow">Public Code Localization · Zero Checkout</div>
+      <h2><span class="blue">#1</span> on three public benchmarks</h2>
+    </div>
+
+    <div class="grid">
+      <!-- Card 1 -->
+      <div class="card" id="bm-c1">
+        <div>
+          <div class="card-top">
+            <div><span class="rank-pill">#1</span><span class="suite">SWE-bench Lite</span></div>
+            <span class="meta">274 issues</span>
+          </div>
+          <div class="big-row">
+            <span class="big-num" id="bm-n1">0.0%</span>
+            <span class="delta">+2.9 pts</span>
+          </div>
+          <div class="metric-lbl">File Acc@1 · 97.5% Acc@5 (#1)</div>
+        </div>
+        <div class="bars">
+          <div class="bar-item">
+            <div class="bar-head"><span class="who">ZeroGrep</span><span class="sc">89.0%</span></div>
+            <div class="track"><div class="fill zg" style="width: 89.0%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="who muted">FastCode (G3F)</span><span class="sc muted">86.1%</span></div>
+            <div class="track"><div class="fill rival" style="width: 86.1%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="who muted">SweRankLLM-Large</span><span class="sc muted">83.2%</span></div>
+            <div class="track"><div class="fill rival2" style="width: 83.2%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card" id="bm-c2">
+        <div>
+          <div class="card-top">
+            <div><span class="rank-pill">#1</span><span class="suite">Loc-Bench V1</span></div>
+            <span class="meta">560 issues</span>
+          </div>
+          <div class="big-row">
+            <span class="big-num" id="bm-n2">0.0%</span>
+            <span class="delta">+3.2 pts</span>
+          </div>
+          <div class="metric-lbl">All-gold Acc@10 · 89.5% Acc@5 (#1)</div>
+        </div>
+        <div class="bars">
+          <div class="bar-item">
+            <div class="bar-head"><span class="who">ZeroGrep</span><span class="sc">93.0%</span></div>
+            <div class="track"><div class="fill zg" style="width: 93.0%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="who muted">SweRankLLM-Large</span><span class="sc muted">89.8%</span></div>
+            <div class="track"><div class="fill rival" style="width: 89.8%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="who muted">LocAgent (Claude 3.5)</span><span class="sc muted">86.1%</span></div>
+            <div class="track"><div class="fill rival2" style="width: 86.1%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card" id="bm-c3">
+        <div>
+          <div class="card-top">
+            <div><span class="rank-pill">#1</span><span class="suite">ContextBench</span></div>
+            <span class="meta">500 tasks</span>
+          </div>
+          <div class="big-row">
+            <span class="big-num" id="bm-n3">0.0</span>
+            <span class="delta">+0.5 pts</span>
+          </div>
+          <div class="metric-lbl">Line F1 · official evaluator (top of 16)</div>
+        </div>
+        <div class="bars">
+          <div class="bar-item">
+            <div class="bar-head"><span class="who">ZeroGrep</span><span class="sc">39.4</span></div>
+            <div class="track"><div class="fill zg" style="width: 93.8%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="who muted">JiuwenSwarm (V4-Pro)</span><span class="sc muted">38.9</span></div>
+            <div class="track"><div class="fill rival" style="width: 92.6%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="who muted">Agentless (GPT-5)</span><span class="sc muted">37.6</span></div>
+            <div class="track"><div class="fill rival2" style="width: 89.5%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip" id="bm-strip">
+      <span>Plus our controlled Savant 1.4 runs:</span>
+      <span><strong class="blue">91.0%</strong> Multilingual Acc@1 (9 langs)</span>
+      <span>·</span>
+      <span><strong class="blue">86.7%</strong> SWE-bench-Live (2024–25)</span>
+      <span>·</span>
+      <span><strong class="blue">72.0%</strong> LongBench v2 Code (vs 44% human)</span>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        const root = document.querySelector('[data-composition-id="scene-benchmarks"]');
+        const cards = root.querySelectorAll('.card');
+        const fills = root.querySelectorAll('.fill');
+        const n1 = root.querySelector('#bm-n1');
+        const n2 = root.querySelector('#bm-n2');
+        const n3 = root.querySelector('#bm-n3');
+        const counters = { v1: 0, v2: 0, v3: 0 };
+
+        const tl = gsap.timeline({ paused: true });
+        gsap.set('#bm-hd', { opacity: 0, y: 24 });
+        gsap.set(cards, { opacity: 0, y: 42, scale: 0.96 });
+        gsap.set(fills, { scaleX: 0 });
+        gsap.set('#bm-strip', { opacity: 0, y: 24 });
+
+        tl.to('#bm-hd', { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, 0.15);
+        tl.to(cards, { opacity: 1, y: 0, scale: 1, duration: 0.58, stagger: 0.16, ease: 'expo.out' }, 0.45);
+        tl.to(fills, { scaleX: 1, duration: 0.95, stagger: 0.06, ease: 'expo.out' }, 0.85);
+        tl.to(counters, {
+          v1: 89.0, v2: 93.0, v3: 39.4, duration: 1.25, ease: 'expo.out',
+          onUpdate: function () {
+            n1.textContent = counters.v1.toFixed(1) + '%';
+            n2.textContent = counters.v2.toFixed(1) + '%';
+            n3.textContent = counters.v3.toFixed(1);
+          }
+        }, 0.72);
+        tl.to('#bm-strip', { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 2.25);
+        tl.to(cards, { y: -6, duration: 2.8, stagger: 0.1, ease: 'none' }, 2.8);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['scene-benchmarks'] = tl;
+      })();
+    </script>
+  </div>
+</template>

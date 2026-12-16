@@ -1,0 +1,5067 @@
+{
+  "pillar": 3,
+  "status": "measured",
+  "mode": "full",
+  "generated_at": "2026-12-15T03:26:07Z",
+  "zerogrep_version": "0.2.0",
+  "corpus": {
+    "repos": [
+      {
+        "name": "fastapi",
+        "url": "https://github.com/fastapi/fastapi.git",
+        "ref": "0.140.13",
+        "commit": "628663f4f899c465da423bce681c7adf9a218948"
+      },
+      {
+        "name": "starlette",
+        "url": "https://github.com/encode/starlette.git",
+        "ref": "1.3.1",
+        "commit": "8ebffd0678570ddd5d5bb11c6f3c3c7fd4682ab9"
+      },
+      {
+        "name": "pydantic",
+        "url": "https://github.com/pydantic/pydantic.git",
+        "ref": "v2.13.4",
+        "commit": "cf67d4b3193c3fe43ede18612ed62785eee11382"
+      }
+    ]
+  },
+  "config": {
+    "max_turns": 30,
+    "arms": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "base_tools": [
+      "rg",
+      "find_files",
+      "read_file",
+      "git_log",
+      "edit_file",
+      "run_pytest"
+    ],
+    "structural_tools": [
+      "ast_grep",
+      "symbol_map"
+    ],
+    "v2_arms": {
+      "E": "A + zerogrep_locate (v0.2, Snap only, function-ranked + disk-hydrated bodies + related_tests, no warm prefix). Added and run after arms A-D, under the same harness fingerprint."
+    },
+    "arm_c_rev": "c2",
+    "arm_e_rev": "e2",
+    "arm_c_note": "Arm C uses fixed Gate 2 adjudicator, AST-hydrated function snippets (context=20, 6K token budget), low-effort surgical_brief, explicit separation of one-time cold rebase warmup cost from steady-state warm query cost, and pytest --dist loadgroup matching FastAPI's scripts/test.sh (verified across all failed A/B/D/C worktrees).",
+    "harness_fingerprint": "c2da2683e7",
+    "zg_effort": "auto",
+    "savant_model": "subq-savant-1.4",
+    "snap_model": "subq-snap-1.3",
+    "test_runtime": "per-task venv from fastapi's uv.lock at the task base (see tasks[].runtime)",
+    "system_prompt": "You are a senior Python engineer working on the `fastapi` repository, checked out at the working directory at a specific commit. The source of its runtime dependencies is available read-only under the path prefixes `starlette/` and `pydantic/` (exactly the versions installed in the test environment).\n\nResolve the issue in the user message by editing the library code of this repository. Investigate with the tools, make minimal, focused edits with `edit_file`, and check your work with `run_pytest` (you may add or update tests). Use whichever tools fit each step best: when a single tool call can answer a question about the codebase, prefer it over many single-file reads. Hidden upstream tests will be run after you finish, together with the existing tests of the affected area, so preserve all existing behaviour that the issue does not ask to change. When the fix is complete, call `finish` with a short summary."
+  },
+  "executor": {
+    "provider": "subq",
+    "model": "subq-savant-1.4",
+    "modeled_model": "claude-sonnet-5-5"
+  },
+  "setup": {
+    "warm_prompt_tokens": 2540365,
+    "warm_cached_tokens": 0,
+    "warm_cost_usd": 0.254344,
+    "warm_latency_s": 83.12,
+    "prefix_sha256": "7a75de00193e5bb93e58694d44b040c2f9b1ccbae41d4ad7782d4e00fe0e9312"
+  },
+  "tasks": [
+    {
+      "id": "h01",
+      "kind": "historical",
+      "title": "\ud83d\udc1b Fix support for background tasks and headers from dependencies in `app.frontend()` (#16105)",
+      "prompt": "Fix support for background tasks and headers from dependencies in `app.frontend()`\n\nWhen an app serves a built frontend with `app.frontend(...)`, dependencies declared on the app (e.g. `FastAPI(dependencies=[Depends(...)])`) run for frontend requests, but their side effects are lost: headers and cookies they set on the injected `Response` do not appear on the served file response, and background tasks they add through `BackgroundTasks` never run. Expected: the frontend file response carries the headers/cookies set by those dependencies, and their background tasks run after the response is sent (without replacing a background task the response already has).",
+      "commit": "d62354434b2e508fe89024213b220ca8e67dea5e",
+      "base_commit": "1d211b9c1009d577f39fa2b19b10d9a93a72a0ed",
+      "source_files": [
+        "docs/en/docs/tutorial/frontend.md",
+        "fastapi/routing.py"
+      ],
+      "test_files": [
+        "tests/test_frontend.py"
+      ],
+      "f2p": [
+        "tests/test_frontend.py::test_frontend_dependency_response_headers_and_background_tasks"
+      ],
+      "n_f2p": 1,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 3327,
+      "p2p_in_touched_files": [
+        "tests/test_frontend.py::test_404_fallback_handles_missing_assets",
+        "tests/test_frontend.py::test_api_route_404_is_not_replaced_by_frontend_fallback",
+        "tests/test_frontend.py::test_apirouter_frontend_dependencies_protect_prefixed_frontend",
+        "tests/test_frontend.py::test_apirouter_frontend_unsupported_method_to_fallback_only_route_returns_404",
+        "tests/test_frontend.py::test_apirouter_frontend_uses_include_prefix",
+        "tests/test_frontend.py::test_apirouter_frontend_with_router_prefix_and_frontend_subpath",
+        "tests/test_frontend.py::test_app_frontend_dependencies_protect_root_asset_and_fallback",
+        "tests/test_frontend.py::test_app_middleware_still_runs_for_frontend_dependencies",
+        "tests/test_frontend.py::test_auto_fallback_prefers_404_over_index",
+        "tests/test_frontend.py::test_auto_fallback_returns_normal_404_without_fallback_files",
+        "tests/test_frontend.py::test_auto_fallback_uses_index_when_404_is_missing",
+        "tests/test_frontend.py::test_basic_file_serving",
+        "tests/test_frontend.py::test_check_dir_auto_fails_outside_development",
+        "tests/test_frontend.py::test_check_dir_auto_router_warning_points_to_user_code",
+        "tests/test_frontend.py::test_check_dir_auto_warns_in_development",
+        "tests/test_frontend.py::test_check_dir_false_allows_missing_directory_and_fails_on_request",
+        "tests/test_frontend.py::test_check_dir_true_fails_early_for_missing_directory",
+        "tests/test_frontend.py::test_check_dir_true_fails_in_development",
+        "tests/test_frontend.py::test_directory_index_and_redirect",
+        "tests/test_frontend.py::test_docs_frontend_examples[tutorial001_py310.py-files0-/asset.txt-200-asset]",
+        "tests/test_frontend.py::test_docs_frontend_examples[tutorial002_py310.py-files1-/dashboard-200-index]",
+        "tests/test_frontend.py::test_docs_frontend_examples[tutorial003_py310.py-files2-/missing-404-missing]",
+        "tests/test_frontend.py::test_docs_frontend_examples[tutorial004_py310.py-files3-/app/dashboard-200-index]",
+        "tests/test_frontend.py::test_docs_frontend_examples[tutorial005_py310.py-files4-/dashboard-404-{\"detail\":\"Not Found\"}]",
+        "tests/test_frontend.py::test_docs_frontend_examples[tutorial006_py310.py-files5-/asset.txt-200-asset]",
+        "tests/test_frontend.py::test_existing_api_route_wins_over_frontend",
+        "tests/test_frontend.py::test_explicit_fallback_files_fail_clearly_when_missing",
+        "tests/test_frontend.py::test_frontend_dependencies_do_not_run_when_api_route_wins",
+        "tests/test_frontend.py::test_frontend_dependency_overrides_apply",
+        "tests/test_frontend.py::test_frontend_dependency_restores_existing_dependency_stacks[asyncio]",
+        "tests/test_frontend.py::test_frontend_dependency_restores_existing_dependency_stacks[trio]",
+        "tests/test_frontend.py::test_frontend_dependency_validation_errors_return_422",
+        "tests/test_frontend.py::test_frontend_exact_prefix_path_serves_index",
+        "tests/test_frontend.py::test_frontend_fallback_rejects_invalid_fallback",
+        "tests/test_frontend.py::test_frontend_path_matching_uses_segment_boundaries",
+        "tests/test_frontend.py::test_frontend_respects_root_path",
+        "tests/test_frontend.py::test_frontend_route_group_helpers",
+        "tests/test_frontend.py::test_frontend_routes_are_not_in_openapi",
+        "tests/test_frontend.py::test_frontend_static_files_lookup_errors",
+        "tests/test_frontend.py::test_global_priority_across_included_routers",
+        "tests/test_frontend.py::test_head_fallback_request_works",
+        "tests/test_frontend.py::test_head_requests_work",
+        "tests/test_frontend.py::test_include_router_frontend_dependencies_apply_in_nested_order",
+        "tests/test_frontend.py::test_included_frontend_does_not_block_url_path_for",
+        "tests/test_frontend.py::test_included_low_priority_api_route_handles_with_context",
+        "tests/test_frontend.py::test_included_low_priority_routes_cache_is_reused",
+        "tests/test_frontend.py::test_included_low_priority_routes_can_store_non_frontend_routes",
+        "tests/test_frontend.py::test_index_fallback_for_navigation_request[/dashboard/settings-text/html]",
+        "tests/test_frontend.py::test_index_fallback_for_navigation_request[/users/jane.doe-text/html]",
+        "tests/test_frontend.py::test_index_fallback_for_navigation_request[/v/1.2.3-application/xhtml+xml]",
+        "tests/test_frontend.py::test_index_fallback_ignores_invalid_q_value",
+        "tests/test_frontend.py::test_index_fallback_ignores_q_zero_accept",
+        "tests/test_frontend.py::test_index_fallback_parses_accept_parameters",
+        "tests/test_frontend.py::test_index_fallback_requires_explicit_html_acceptance[/api/missing-application/json]",
+        "tests/test_frontend.py::test_index_fallback_requires_explicit_html_acceptance[/assets/missing.css-text/css]",
+        "tests/test_frontend.py::test_index_fallback_requires_explicit_html_acceptance[/assets/missing.js-*/*]",
+        "tests/test_frontend.py::test_index_fallback_requires_explicit_html_acceptance[/assets/missing.png-image/png]",
+        "tests/test_frontend.py::test_index_fallback_requires_explicit_html_acceptance[/dashboard/settings-]",
+        "tests/test_frontend.py::test_index_fallback_respects_explicit_html_rejection_with_wildcard",
+        "tests/test_frontend.py::test_index_fallback_respects_explicit_xhtml_rejection_with_wildcard",
+        "tests/test_frontend.py::test_low_priority_api_route_handles_with_context",
+        "tests/test_frontend.py::test_low_priority_cache_updates_after_route_added_to_included_router",
+        "tests/test_frontend.py::test_low_priority_routes_can_store_non_frontend_routes",
+        "tests/test_frontend.py::test_multiple_frontends_use_longest_matching_prefix",
+        "tests/test_frontend.py::test_nested_apirouter_frontend_uses_all_include_prefixes",
+        "tests/test_frontend.py::test_no_fallback_returns_normal_404",
+        "tests/test_frontend.py::test_non_frontend_low_priority_route_keeps_order_before_frontend",
+        "tests/test_frontend.py::test_normal_route_partial_match_returns_before_frontend",
+        "tests/test_frontend.py::test_normal_route_partial_match_wins_before_frontend",
+        "tests/test_frontend.py::test_normal_route_slash_redirect_wins_before_frontend_redirect",
+        "tests/test_frontend.py::test_only_selected_frontend_mount_dependencies_run",
+        "tests/test_frontend.py::test_path_traversal_cannot_escape_directory[/%2e%2e/secret.txt]",
+        "tests/test_frontend.py::test_path_traversal_cannot_escape_directory[/%5c..%5csecret.txt]",
+        "tests/test_frontend.py::test_path_traversal_cannot_escape_directory[/..%2fsecret.txt]",
+        "tests/test_frontend.py::test_path_traversal_cannot_escape_directory[/..%5csecret.txt]",
+        "tests/test_frontend.py::test_path_traversal_cannot_escape_directory[/../secret.txt]",
+        "tests/test_frontend.py::test_path_validation_and_trailing_slash_normalization",
+        "tests/test_frontend.py::test_symlink_outside_directory_is_not_served",
+        "tests/test_frontend.py::test_unsupported_method_to_directory_without_index_returns_404",
+        "tests/test_frontend.py::test_unsupported_method_uses_longest_matching_frontend_prefix",
+        "tests/test_frontend.py::test_unsupported_methods_return_405",
+        "tests/test_frontend.py::test_unsupported_methods_to_fallback_only_routes_ignore_accept",
+        "tests/test_frontend.py::test_unsupported_methods_to_fallback_only_routes_return_404[DELETE]",
+        "tests/test_frontend.py::test_unsupported_methods_to_fallback_only_routes_return_404[OPTIONS]",
+        "tests/test_frontend.py::test_unsupported_methods_to_fallback_only_routes_return_404[PATCH]",
+        "tests/test_frontend.py::test_unsupported_methods_to_fallback_only_routes_return_404[POST]",
+        "tests/test_frontend.py::test_unsupported_methods_to_fallback_only_routes_return_404[PUT]",
+        "tests/test_frontend.py::test_unsupported_methods_to_fallback_only_routes_return_404_for_fallback_modes[404.html-files0]",
+        "tests/test_frontend.py::test_unsupported_methods_to_fallback_only_routes_return_404_for_fallback_modes[None-files2]",
+        "tests/test_frontend.py::test_unsupported_methods_to_fallback_only_routes_return_404_for_fallback_modes[auto-files1]",
+        "tests/test_frontend.py::test_unsupported_methods_to_frontend_root_and_directory_index_return_405",
+        "tests/test_frontend.py::test_websocket_route_wins_over_frontend"
+      ],
+      "env_failures": [],
+      "runtime": {
+        "starlette": "1.3.1",
+        "pydantic": "2.13.4",
+        "pydantic-core": "2.46.4",
+        "anyio": "4.12.1",
+        "pytest": "9.1.1",
+        "httpx2": "2.5.0"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 0,
+        "before_seconds": 22.08,
+        "after_seconds": 21.5,
+        "n_before_passed": 3327,
+        "n_after_passed": 3328,
+        "regressions_after": [],
+        "env_failures": [],
+        "after_tail": ""
+      }
+    },
+    {
+      "id": "h02",
+      "kind": "historical",
+      "title": "\ud83d\udc1b Fix repeated endpoint wrapping in included routers (#16414)",
+      "prompt": "Fix repeated endpoint wrapping in included routers\n\nFor routes added through `include_router`, the ASGI request handler is rebuilt on every request instead of once. Integrations that wrap the endpoint call while the route handler is being built (for example by monkeypatching `get_request_handler` or by wrapping `dependant.call`) therefore stack another wrapper on every request, so per-request wrappers run more and more times. Expected: an included route builds its handler once per inclusion context, exactly like a route registered directly on the app, and reuses it across requests; when the same router is included several times with different settings (e.g. different prefixes and `default_response_class`), each inclusion gets its own cached handler.",
+      "commit": "ac88f563db5f4d3300d43355eca728c93ed9ffe2",
+      "base_commit": "bd41128123fd08d693f5541e27c550eebe20f8b0",
+      "source_files": [
+        "fastapi/routing.py"
+      ],
+      "test_files": [
+        "tests/test_route_handler_wrapping.py"
+      ],
+      "f2p": [
+        "tests/test_route_handler_wrapping.py::test_custom_handlers_are_cached_separately_for_nested_inclusions",
+        "tests/test_route_handler_wrapping.py::test_endpoint_wrapper_does_not_accumulate_across_requests[included]",
+        "tests/test_route_handler_wrapping.py::test_failed_handler_construction_restores_context_and_can_retry"
+      ],
+      "n_f2p": 3,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 3549,
+      "p2p_in_touched_files": [
+        "tests/test_route_handler_wrapping.py::test_cached_handler_uses_live_dependency_overrides_and_route_additions",
+        "tests/test_route_handler_wrapping.py::test_endpoint_wrapper_does_not_accumulate_across_requests[direct]"
+      ],
+      "env_failures": [
+        "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+      ],
+      "runtime": {
+        "starlette": "1.6.0",
+        "pydantic": "2.13.4",
+        "pydantic-core": "2.46.4",
+        "anyio": "4.14.2",
+        "pytest": "9.1.1",
+        "httpx2": "2.12.0",
+        "opentelemetry-sdk": "1.44.0"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 1,
+        "before_seconds": 34.39,
+        "after_seconds": 30.49,
+        "n_before_passed": 3549,
+        "n_after_passed": 3552,
+        "regressions_after": [],
+        "env_failures": [
+          "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+        ],
+        "after_tail": ""
+      }
+    },
+    {
+      "id": "h03",
+      "kind": "historical",
+      "title": "\ud83d\udc1b Fix included route metadata in `iter_route_contexts()` (#16484)",
+      "prompt": "Fix included route metadata in `iter_route_contexts()`\n\n`iter_route_contexts()` yields a `RouteContext` per effective route, but for routes reached through `include_router(..., prefix=...)` the context does not expose the effective (prefixed) Starlette route's metadata. Expected: for an included route the context reports the effective route - `path` (e.g. `/api/items/{item_id:int}`), `path_format` (`/api/items/{item_id}`), `name`, `methods`, `endpoint` and working `param_convertors` - for HTTP and WebSocket routes, nested and repeated inclusions, and plain Starlette `Mount` / `Host` routes included through an `APIRouter` (for those, Starlette semantics apply: e.g. a `Host` context has `path`/`path_format`/`methods`/`endpoint` of `None`, its `name` and `host`, and the included mount/host keeps serving requests under the prefix and resolving `app.url_path_for(...)`). `original_route` must still refer to the route object registered on the router, whose own `path` stays unprefixed.",
+      "commit": "5e6a1eec1fbc0acbe0a813e981cfd69539051b52",
+      "base_commit": "f5c6e9b4f9cadc1bf0f9a1fd672e621206b63007",
+      "source_files": [
+        "fastapi/routing.py"
+      ],
+      "test_files": [
+        "tests/test_router_include_context.py"
+      ],
+      "f2p": [
+        "tests/test_router_include_context.py::test_included_starlette_host_keeps_prefix_runtime_and_url_path_for",
+        "tests/test_router_include_context.py::test_included_starlette_mount_keeps_prefix_runtime_and_url_path_for",
+        "tests/test_router_include_context.py::test_iter_route_contexts_returns_included_route_metadata[APIWebSocketRoute-None]",
+        "tests/test_router_include_context.py::test_iter_route_contexts_returns_included_route_metadata[Route-methods1]",
+        "tests/test_router_include_context.py::test_iter_route_contexts_returns_included_route_metadata[WebSocketRoute-None]",
+        "tests/test_router_include_context.py::test_iter_route_contexts_supports_nested_repeated_live_websocket_routes"
+      ],
+      "n_f2p": 6,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 3574,
+      "p2p_in_touched_files": [
+        "tests/test_router_include_context.py::test_apirouter_handle_fallback_without_include_context[asyncio]",
+        "tests/test_router_include_context.py::test_apirouter_handle_fallback_without_include_context[trio]",
+        "tests/test_router_include_context.py::test_apirouter_matches_fallback_without_include_context",
+        "tests/test_router_include_context.py::test_effective_api_route_context_does_not_match_websocket_scope",
+        "tests/test_router_include_context.py::test_effective_api_route_context_url_path_for_no_match",
+        "tests/test_router_include_context.py::test_effective_body_fields_from_app_router_include_and_route_match_openapi",
+        "tests/test_router_include_context.py::test_effective_route_context_is_available_in_scope_during_request",
+        "tests/test_router_include_context.py::test_failed_included_match_does_not_leak_effective_context_to_later_route",
+        "tests/test_router_include_context.py::test_get_openapi_accepts_filtered_route_contexts_with_effective_paths",
+        "tests/test_router_include_context.py::test_get_openapi_accepts_webhook_route_contexts",
+        "tests/test_router_include_context.py::test_included_api_route_without_app_scope_returns_405_response[asyncio]",
+        "tests/test_router_include_context.py::test_included_api_route_without_app_scope_returns_405_response[trio]",
+        "tests/test_router_include_context.py::test_included_partial_match_returns_405_when_no_later_full_match_exists",
+        "tests/test_router_include_context.py::test_included_router_candidate_cache_is_thread_safe",
+        "tests/test_router_include_context.py::test_included_router_low_priority_cache_rechecks_version_after_lock",
+        "tests/test_router_include_context.py::test_included_slash_redirect_does_not_block_later_exact_match",
+        "tests/test_router_include_context.py::test_included_starlette_host_without_prefix_keeps_original_app",
+        "tests/test_router_include_context.py::test_included_unknown_route_is_ignored_and_can_return_default_404[asyncio]",
+        "tests/test_router_include_context.py::test_included_unknown_route_is_ignored_and_can_return_default_404[trio]",
+        "tests/test_router_include_context.py::test_indirect_router_inclusion_cycles_are_rejected",
+        "tests/test_router_include_context.py::test_iter_route_contexts_returns_direct_route_context",
+        "tests/test_router_include_context.py::test_iter_route_contexts_supports_nested_conflict_detection",
+        "tests/test_router_include_context.py::test_later_full_match_wins_over_earlier_included_partial_match",
+        "tests/test_router_include_context.py::test_live_route_addition_uses_include_metadata_for_runtime_and_openapi",
+        "tests/test_router_include_context.py::test_nested_router_added_after_parent_inclusion_is_live",
+        "tests/test_router_include_context.py::test_no_prefix_include_validation_rejects_empty_effective_api_route_path",
+        "tests/test_router_include_context.py::test_no_prefix_include_validation_sees_effective_api_route_path",
+        "tests/test_router_include_context.py::test_no_prefix_include_validation_sees_effective_starlette_route_candidates",
+        "tests/test_router_include_context.py::test_no_prefix_include_validation_sees_effective_starlette_route_path",
+        "tests/test_router_include_context.py::test_openapi_cache_updates_after_live_route_addition",
+        "tests/test_router_include_context.py::test_original_api_route_get_route_handler_is_called_after_inclusion",
+        "tests/test_router_include_context.py::test_original_api_route_matches_is_called_after_inclusion",
+        "tests/test_router_include_context.py::test_original_api_route_subclass_instance_is_called_after_inclusion",
+        "tests/test_router_include_context.py::test_original_api_router_matches_is_called_after_inclusion",
+        "tests/test_router_include_context.py::test_original_nested_api_router_subclasses_are_called_after_inclusion",
+        "tests/test_router_include_context.py::test_repeated_deep_inclusions_handle_all_concrete_paths",
+        "tests/test_router_include_context.py::test_restore_fastapi_scope_key_ignores_non_dict_fastapi_scope",
+        "tests/test_router_include_context.py::test_router_and_include_prefix_path_params_reach_endpoint_and_openapi",
+        "tests/test_router_include_context.py::test_router_include_context_matches_flattened_include_metadata",
+        "tests/test_router_include_context.py::test_url_path_for_uses_distinct_repeated_inclusion_contexts",
+        "tests/test_router_include_context.py::test_url_path_for_uses_effective_context_for_live_included_route"
+      ],
+      "env_failures": [
+        "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+      ],
+      "runtime": {
+        "starlette": "1.7.0",
+        "pydantic": "2.13.5",
+        "pydantic-core": "2.46.5",
+        "anyio": "4.14.2",
+        "pytest": "9.1.1",
+        "httpx2": "2.13.1",
+        "opentelemetry-sdk": "1.44.0"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 1,
+        "before_seconds": 36.72,
+        "after_seconds": 45.31,
+        "n_before_passed": 3574,
+        "n_after_passed": 3580,
+        "regressions_after": [],
+        "env_failures": [
+          "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+        ],
+        "after_tail": ""
+      }
+    },
+    {
+      "id": "h04",
+      "kind": "historical",
+      "title": "\ud83d\udc1b Fix non-finite float serialization in JSONL and SSE streams (#16509)",
+      "prompt": "Fix non-finite float serialization in JSONL and SSE streams\n\nStreaming responses produced from generator endpoints (JSON Lines and Server-Sent Events) crash or emit invalid JSON when the streamed data contains non-finite floats (`nan`, `inf`, `-inf`). Expected: for raw/untyped streamed data, non-finite floats are emitted as JSON `null` (recursively in nested dicts/lists) while dict keys keep their usual JSON-compatible encoding (e.g. a `None` key becomes `\"null\"`, an `inf` key becomes `\"Infinity\"`). Pydantic models streamed as items keep their own serialization settings (e.g. a model configured with `ser_json_inf_nan=\"strings\"` still produces `\"NaN\"`).",
+      "commit": "d1fd422fd9c3b24b0e2bcf1cc89f1e7249b5fcd6",
+      "base_commit": "0b919816378eaa773df7ce4204414c712c9fdbea",
+      "source_files": [
+        "fastapi/routing.py"
+      ],
+      "test_files": [
+        "tests/test_stream_non_finite_floats.py"
+      ],
+      "f2p": [
+        "tests/test_stream_non_finite_floats.py::test_untyped_stream_non_finite_floats[/jsonl]",
+        "tests/test_stream_non_finite_floats.py::test_untyped_stream_non_finite_floats[/sse-events]",
+        "tests/test_stream_non_finite_floats.py::test_untyped_stream_non_finite_floats[/sse]"
+      ],
+      "n_f2p": 3,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 3581,
+      "p2p_in_touched_files": [
+        "tests/test_stream_non_finite_floats.py::test_stream_preserves_model_serialization_and_raw_data"
+      ],
+      "env_failures": [
+        "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+      ],
+      "runtime": {
+        "starlette": "1.7.0",
+        "pydantic": "2.13.5",
+        "pydantic-core": "2.46.5",
+        "anyio": "4.14.2",
+        "pytest": "9.1.1",
+        "httpx2": "2.13.1",
+        "opentelemetry-sdk": "1.44.0"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 1,
+        "before_seconds": 43.47,
+        "after_seconds": 34.97,
+        "n_before_passed": 3581,
+        "n_after_passed": 3584,
+        "regressions_after": [],
+        "env_failures": [
+          "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+        ],
+        "after_tail": ""
+      }
+    },
+    {
+      "id": "h05",
+      "kind": "historical",
+      "title": "\ud83d\udc1b Treat unselected browser file inputs as missing (#16534)",
+      "prompt": "Treat unselected browser file inputs as missing\n\nWhen a browser submits a multipart form with a file input left empty, it sends a part with an empty filename and empty content. FastAPI currently treats that part as an uploaded file. Expected: such unselected file inputs are treated as missing - an optional `UploadFile`/`bytes` file parameter gets its default, unselected entries are dropped from file lists (keeping real files, including nameless files that have content, and plain text parts sent to `list[bytes]` parameters), Pydantic form models with file fields use their defaults and leave those fields unset, and required file parameters report the usual `missing` validation errors.",
+      "commit": "0890e2a32960bb5cc1cfb807dca3a5e10384ec9d",
+      "base_commit": "4001c90dad1924b6d10624c7523d7264f4bf9f97",
+      "source_files": [
+        "docs/en/docs/release-notes.md",
+        "fastapi/dependencies/utils.py"
+      ],
+      "test_files": [
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+      ],
+      "f2p": [
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_file_list_ignores_unselected_inputs[/required-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_file_list_ignores_unselected_inputs[/required-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_files_use_bytes_defaults[no-selection]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_optional_nullable_files[no-selection-/optional-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_optional_nullable_files[no-selection-/optional-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_required_nullable_files[no-selection-/required-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_required_nullable_files[no-selection-/required-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_required_non_nullable_files",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_unselected_files_in_form_model_use_defaults_and_remain_unset"
+      ],
+      "n_f2p": 9,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 4050,
+      "p2p_in_touched_files": [
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_file_without_a_name_is_supplied_when_it_has_content[/required-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_file_without_a_name_is_supplied_when_it_has_content[/required-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_files_use_bytes_defaults[omitted]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_optional_nullable_files[omitted-/optional-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_optional_nullable_files[omitted-/optional-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_required_nullable_files[omitted-/required-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_required_nullable_files[omitted-/required-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_multipart_text_items_in_bytes_list_are_preserved",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_named_file_is_supplied_even_when_empty[-/optional-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_named_file_is_supplied_even_when_empty[-/optional-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_named_file_is_supplied_even_when_empty[-/required-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_named_file_is_supplied_even_when_empty[-/required-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_named_file_is_supplied_even_when_empty[hello-/optional-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_named_file_is_supplied_even_when_empty[hello-/optional-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_named_file_is_supplied_even_when_empty[hello-/required-bytes]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_named_file_is_supplied_even_when_empty[hello-/required-uploadfile]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_openapi_schema",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_supplied_files_override_bytes_defaults[-0]",
+        "tests/test_request_params/test_file/test_nullable_and_defaults.py::test_supplied_files_override_bytes_defaults[hello-5]"
+      ],
+      "env_failures": [
+        "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+      ],
+      "runtime": {
+        "starlette": "1.7.0",
+        "pydantic": "2.13.5",
+        "pydantic-core": "2.46.5",
+        "anyio": "4.14.2",
+        "pytest": "9.1.1",
+        "httpx2": "2.13.1",
+        "opentelemetry-sdk": "1.44.0"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 1,
+        "before_seconds": 38.63,
+        "after_seconds": 50.15,
+        "n_before_passed": 4050,
+        "n_after_passed": 4059,
+        "regressions_after": [],
+        "env_failures": [
+          "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+        ],
+        "after_tail": ""
+      }
+    },
+    {
+      "id": "h06",
+      "kind": "historical",
+      "title": "\ud83d\udc1b Preserve form media types in OpenAPI (#16579)",
+      "prompt": "Preserve form media types in OpenAPI\n\nThe OpenAPI request body media type for form parameters ignores `Form(media_type=...)`. Expected: the generated `requestBody.content` uses a single media type chosen from the form parameters' declared media types - `multipart/form-data` if any form parameter (or form model) declares it, otherwise the common media type when all form parameters declare the same one (e.g. `application/x-www-form-urlencoded; charset=utf-8`), otherwise the default `application/x-www-form-urlencoded`; this also applies to form models and form parameters declared in dependencies. A `File()` parameter always makes the body `multipart/form-data`, taking precedence over form media types. Requests must still parse correctly with the chosen content type.",
+      "commit": "c059fbf0f2884ef61252649538c58f9b92fc5f62",
+      "base_commit": "3c0103a832b5ae46286ccca88678b0e5a455ba92",
+      "source_files": [
+        "docs/en/docs/tutorial/request-forms.md",
+        "fastapi/dependencies/utils.py"
+      ],
+      "test_files": [
+        "tests/test_request_body_parameters_media_type.py"
+      ],
+      "f2p": [
+        "tests/test_request_body_parameters_media_type.py::test_form_model_media_type[False]",
+        "tests/test_request_body_parameters_media_type.py::test_form_model_media_type[True]",
+        "tests/test_request_body_parameters_media_type.py::test_form_parameter_media_types[application/x-www-form-urlencoded-multipart/form-data-multipart/form-data]",
+        "tests/test_request_body_parameters_media_type.py::test_form_parameter_media_types[application/x-www-form-urlencoded; charset=utf-8-application/x-www-form-urlencoded; charset=utf-8-application/x-www-form-urlencoded; charset=utf-8]",
+        "tests/test_request_body_parameters_media_type.py::test_form_parameter_media_types[multipart/form-data-application/x-www-form-urlencoded-multipart/form-data]",
+        "tests/test_request_body_parameters_media_type.py::test_form_parameter_media_types[multipart/form-data-multipart/form-data-multipart/form-data]"
+      ],
+      "n_f2p": 6,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 4480,
+      "p2p_in_touched_files": [
+        "tests/test_request_body_parameters_media_type.py::test_file_media_type_takes_precedence_over_form_media_type",
+        "tests/test_request_body_parameters_media_type.py::test_form_parameter_media_types[application/x-www-form-urlencoded-application/x-www-form-urlencoded-application/x-www-form-urlencoded]",
+        "tests/test_request_body_parameters_media_type.py::test_form_parameter_media_types[application/x-www-form-urlencoded; charset=utf-8-application/x-www-form-urlencoded-application/x-www-form-urlencoded]",
+        "tests/test_request_body_parameters_media_type.py::test_openapi_schema"
+      ],
+      "env_failures": [
+        "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+      ],
+      "runtime": {
+        "starlette": "1.7.0",
+        "pydantic": "2.13.5",
+        "pydantic-core": "2.46.5",
+        "anyio": "4.14.2",
+        "pytest": "9.1.1",
+        "httpx2": "2.13.1",
+        "opentelemetry-sdk": "1.44.0"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 1,
+        "before_seconds": 50.38,
+        "after_seconds": 39.48,
+        "n_before_passed": 4480,
+        "n_after_passed": 4486,
+        "regressions_after": [],
+        "env_failures": [
+          "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+        ],
+        "after_tail": ""
+      }
+    },
+    {
+      "id": "s01",
+      "kind": "seam",
+      "title": "\ud83d\udc1b Preserve uploaded file positions when converting to `bytes` (#16566)",
+      "prompt": "Preserve uploaded file positions when converting to `bytes`\n\nWhen FastAPI converts an uploaded file to `bytes` for a `bytes` / `list[bytes]` `File()` parameter, it reads the shared `UploadFile` to the end and leaves its position there. If the same upload is also used by another parameter or dependency (e.g. a dependency takes `file: Annotated[bytes, File()]` and the endpoint takes the same field as `bytes` or `UploadFile`), the second consumer sees empty content. Expected: automatic conversion reads the whole file but restores the file's previous position afterwards (also when the read fails, and when the position was not 0). Implement it as an async helper `_read_file_bytes(file: UploadFile) -> bytes` in `fastapi.dependencies.utils` and use it wherever files are converted to bytes.",
+      "commit": "b47e166dd56023e65812de7904416794b8fdfc8d",
+      "base_commit": "7417100c8a543ee926c3d2ee7b9c0fdbbc1fa045",
+      "source_files": [
+        "fastapi/dependencies/utils.py"
+      ],
+      "test_files": [
+        "tests/test_upload_file_read_position.py"
+      ],
+      "f2p": [
+        "tests/test_upload_file_read_position.py::test_automatic_file_read_preserves_nonzero_position",
+        "tests/test_upload_file_read_position.py::test_bytes_dependency_preserves_upload_file_for_endpoint",
+        "tests/test_upload_file_read_position.py::test_failed_automatic_file_read_restores_position[asyncio]",
+        "tests/test_upload_file_read_position.py::test_failed_automatic_file_read_restores_position[trio]",
+        "tests/test_upload_file_read_position.py::test_file_bytes_list_shared_by_dependency_and_endpoint",
+        "tests/test_upload_file_read_position.py::test_file_bytes_shared_by_dependency_and_endpoint[disk]",
+        "tests/test_upload_file_read_position.py::test_file_bytes_shared_by_dependency_and_endpoint[memory]"
+      ],
+      "n_f2p": 7,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 4394,
+      "p2p_in_touched_files": [],
+      "env_failures": [
+        "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+      ],
+      "runtime": {
+        "starlette": "1.7.0",
+        "pydantic": "2.13.5",
+        "pydantic-core": "2.46.5",
+        "anyio": "4.14.2",
+        "pytest": "9.1.1",
+        "httpx2": "2.13.1",
+        "opentelemetry-sdk": "1.44.0"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 1,
+        "before_seconds": 37.52,
+        "after_seconds": 34.66,
+        "n_before_passed": 4394,
+        "n_after_passed": 4401,
+        "regressions_after": [],
+        "env_failures": [
+          "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+        ],
+        "after_tail": ""
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "seam",
+      "title": "\ud83d\udc1b Preserve Pydantic `Field()` attributes in request parameters (#16547)",
+      "prompt": "Preserve Pydantic `Field()` attributes in request parameters\n\nPydantic `Field()` attributes passed alongside FastAPI parameter markers, e.g. `Annotated[int, Field(default_factory=make_default), Query()]` or `Annotated[int, Field(validate_default=True), Query()] = 10`, are dropped when FastAPI builds the request parameter. Expected: such attributes are preserved for query, header, cookie, form, file and body parameters - a `default_factory` is called only when the value is missing (once per such request, never at import time), and `validate_default=True` validates the default; an explicit option on the FastAPI marker (e.g. `Query(validate_default=False)`) still wins.",
+      "commit": "f8cba1038d0c6ff2e56888830bc535f0c4e62d00",
+      "base_commit": "d76f69b2f8d194c189b174cf9595db798ccbe4d1",
+      "source_files": [
+        "fastapi/_compat/v2.py"
+      ],
+      "test_files": [
+        "tests/test_request_params/test_default_validation.py"
+      ],
+      "f2p": [
+        "tests/test_request_params/test_default_validation.py::test_parameter_preserves_pydantic_default_factory",
+        "tests/test_request_params/test_default_validation.py::test_parameter_preserves_pydantic_validate_default[field0-20]"
+      ],
+      "n_f2p": 2,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 4186,
+      "p2p_in_touched_files": [
+        "tests/test_request_params/test_default_validation.py::test_explicit_null_body_is_validated[10]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_null_body_is_validated[None]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_null_is_validated[/model-10]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_null_is_validated[/model-None]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_null_is_validated[/parameter-10]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_null_is_validated[/parameter-None]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/model-Body]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/model-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/model-Form]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/model-Header]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/model-Query]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/parameter-Body]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/parameter-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/parameter-Form]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/parameter-Header]",
+        "tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated[/parameter-Query]",
+        "tests/test_request_params/test_default_validation.py::test_file_parameter_can_validate_default[False-200-x]",
+        "tests/test_request_params/test_default_validation.py::test_file_parameter_can_validate_default[True-422-expected1]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/model-Body]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/model-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/model-Form]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/model-Header]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/model-Query]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/parameter-Body]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/parameter-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/parameter-Form]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/parameter-Header]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_default_without_validation[/parameter-Query]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/model-Body]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/model-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/model-Form]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/model-Header]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/model-Query]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/parameter-Body]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/parameter-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/parameter-Form]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/parameter-Header]",
+        "tests/test_request_params/test_default_validation.py::test_missing_value_uses_none_default_without_validation[/parameter-Query]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[10-20-Body]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[10-20-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[10-20-Form]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[10-20-Header]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[10-20-Query]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[None-0-Body]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[None-0-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[None-0-Form]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[None-0-Header]",
+        "tests/test_request_params/test_default_validation.py::test_model_can_validate_default[None-0-Query]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[10-20-Body]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[10-20-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[10-20-Form]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[10-20-Header]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[10-20-Query]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[None-0-Body]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[None-0-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[None-0-Form]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[None-0-Header]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_can_validate_default[None-0-Query]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_preserves_pydantic_validate_default[field1-10]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_rejects_invalid_default",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[10-20-Body]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[10-20-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[10-20-Form]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[10-20-Header]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[10-20-Query]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[None-0-Body]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[None-0-Cookie]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[None-0-Form]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[None-0-Header]",
+        "tests/test_request_params/test_default_validation.py::test_parameter_validates_default_factory_once[None-0-Query]"
+      ],
+      "env_failures": [
+        "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+      ],
+      "runtime": {
+        "starlette": "1.7.0",
+        "pydantic": "2.13.5",
+        "pydantic-core": "2.46.5",
+        "anyio": "4.14.2",
+        "pytest": "9.1.1",
+        "httpx2": "2.13.1",
+        "opentelemetry-sdk": "1.44.0"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 1,
+        "before_seconds": 48.4,
+        "after_seconds": 50.02,
+        "n_before_passed": 4186,
+        "n_after_passed": 4188,
+        "regressions_after": [],
+        "env_failures": [
+          "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+        ],
+        "after_tail": ""
+      }
+    },
+    {
+      "id": "i01",
+      "kind": "invariant",
+      "title": "\u267b\ufe0f Refactor query, header, and form parameter extraction (#16779)",
+      "prompt": "Refactor query, header, and form parameter extraction\n\nExtracting Pydantic-model query/header parameters and form bodies does work that grows quadratically with the number of received values: for each model field FastAPI rescans the whole received multi-dict. With hundreds of repeated keys or extra fields this becomes a bottleneck. Make query, header and form parameter extraction a single linear pass over the received items (each received item visited a small constant number of times). Nothing else may change: aliases and alias priority, repeated keys and sequence fields, `extra` = ignore/allow/forbid (including the extras a model `before` validator receives and `model_extra` contents), WebSocket parameter models, form unions, defaults, `UploadFile` handling (files must not be read or rewound unexpectedly), and validation error types/locations/inputs must all behave exactly as before.",
+      "commit": "2d64371a2b1a57dc70bcb52b720a313de900b243",
+      "base_commit": "a1b3be01aadc61c67edc09eed4f6cc1fcc3d3b8f",
+      "source_files": [
+        "fastapi/dependencies/utils.py"
+      ],
+      "test_files": [
+        "tests/test_parameter_extraction.py"
+      ],
+      "f2p": [
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[asyncio-128-file]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[asyncio-128-model]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[asyncio-128-scalar]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[asyncio-64-file]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[asyncio-64-model]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[asyncio-64-scalar]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[trio-128-file]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[trio-128-model]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[trio-128-scalar]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[trio-64-file]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[trio-64-model]",
+        "tests/test_parameter_extraction.py::test_form_extraction_has_linear_scan_cost[trio-64-scalar]",
+        "tests/test_parameter_extraction.py::test_form_union_normalization_has_linear_scan_cost[asyncio-128]",
+        "tests/test_parameter_extraction.py::test_form_union_normalization_has_linear_scan_cost[asyncio-64]",
+        "tests/test_parameter_extraction.py::test_form_union_normalization_has_linear_scan_cost[trio-128]",
+        "tests/test_parameter_extraction.py::test_form_union_normalization_has_linear_scan_cost[trio-64]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-False-allow-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-False-allow-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-False-forbid-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-False-forbid-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-False-ignore-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-False-ignore-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-True-allow-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-True-forbid-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-True-ignore-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-False-allow-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-False-allow-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-False-forbid-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-False-forbid-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-False-ignore-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-False-ignore-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-True-allow-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-True-forbid-header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-True-ignore-header]"
+      ],
+      "n_f2p": 34,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 4984,
+      "p2p_in_touched_files": [
+        "tests/test_parameter_extraction.py::test_model_before_validator_receives_ignored_extras[asyncio-form]",
+        "tests/test_parameter_extraction.py::test_model_before_validator_receives_ignored_extras[asyncio-header]",
+        "tests/test_parameter_extraction.py::test_model_before_validator_receives_ignored_extras[asyncio-query]",
+        "tests/test_parameter_extraction.py::test_model_before_validator_receives_ignored_extras[trio-form]",
+        "tests/test_parameter_extraction.py::test_model_before_validator_receives_ignored_extras[trio-header]",
+        "tests/test_parameter_extraction.py::test_model_before_validator_receives_ignored_extras[trio-query]",
+        "tests/test_parameter_extraction.py::test_multipart_extras_preserve_files_text_and_cleanup",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-True-allow-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-True-forbid-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[128-True-ignore-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-True-allow-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-True-forbid-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extraction_has_linear_scan_cost[64-True-ignore-query]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extras_reflect_mutation[header]",
+        "tests/test_parameter_extraction.py::test_parameter_model_extras_reflect_mutation[query]",
+        "tests/test_parameter_extraction.py::test_websocket_parameter_models_preserve_repeated_extras[header]",
+        "tests/test_parameter_extraction.py::test_websocket_parameter_models_preserve_repeated_extras[query]"
+      ],
+      "env_failures": [
+        "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+      ],
+      "runtime": {
+        "starlette": "1.7.0",
+        "pydantic": "2.14.3",
+        "pydantic-core": "2.50.4",
+        "anyio": "4.14.2",
+        "pytest": "9.1.1",
+        "httpx2": "2.13.1",
+        "opentelemetry-sdk": "1.45.2"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 1,
+        "before_seconds": 40.45,
+        "after_seconds": 51.88,
+        "n_before_passed": 4984,
+        "n_after_passed": 5018,
+        "regressions_after": [],
+        "env_failures": [
+          "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+        ],
+        "after_tail": ""
+      }
+    },
+    {
+      "id": "i02",
+      "kind": "invariant",
+      "title": "\ud83d\udc1b Fix synchronous dependency cleanup on cancellation (#16734)",
+      "prompt": "Fix synchronous dependency cleanup on cancellation\n\nSynchronous dependencies with `yield` run their context manager in a worker thread via `fastapi.concurrency.contextmanager_in_threadpool`. If the request is cancelled (e.g. the client disconnects) while the dependency is being set up or torn down, cleanup can be skipped or run in the wrong place. The invariants that must hold: `__exit__` runs exactly once whenever `__enter__` succeeded - including on cancellation, which must not interrupt the cleanup - and always in a worker thread, never on the event loop; `__exit__` is never called if `__enter__` raised; exceptions (and their tracebacks) propagate unchanged unless `__exit__` suppresses them; and the value from `__enter__` is still returned to the caller.",
+      "commit": "eb2f4926de7c9f79f5d2f8a7823742737ca2a978",
+      "base_commit": "e1144f6954eb8dd8c306f8dd2f5f0a14bbeb2cfd",
+      "source_files": [
+        "fastapi/concurrency.py"
+      ],
+      "test_files": [
+        "tests/test_concurrency.py"
+      ],
+      "f2p": [
+        "tests/test_concurrency.py::test_asyncio_cancellation_in_body_runs_cleanup[asyncio]",
+        "tests/test_concurrency.py::test_cancellation_waits_for_worker_and_cleanup[asyncio-enter]",
+        "tests/test_concurrency.py::test_cancellation_waits_for_worker_and_cleanup[trio-enter]",
+        "tests/test_concurrency.py::test_cancelled_body_exits_in_worker[asyncio]",
+        "tests/test_concurrency.py::test_cancelled_body_exits_in_worker[trio]",
+        "tests/test_concurrency.py::test_cancelled_request_closes_nested_sync_dependencies[asyncio-function]",
+        "tests/test_concurrency.py::test_cancelled_request_closes_nested_sync_dependencies[asyncio-request]",
+        "tests/test_concurrency.py::test_cancelled_request_closes_nested_sync_dependencies[trio-function]",
+        "tests/test_concurrency.py::test_cancelled_request_closes_nested_sync_dependencies[trio-request]",
+        "tests/test_concurrency.py::test_cancelled_scope_exits_before_next_checkpoint[asyncio]",
+        "tests/test_concurrency.py::test_cancelled_scope_exits_before_next_checkpoint[trio]",
+        "tests/test_concurrency.py::test_cleanup_does_not_need_default_worker_capacity[asyncio-True]",
+        "tests/test_concurrency.py::test_cleanup_does_not_need_default_worker_capacity[trio-True]",
+        "tests/test_concurrency.py::test_cleanup_exception_propagates[asyncio-cancelled]",
+        "tests/test_concurrency.py::test_cleanup_exception_propagates[trio-cancelled]",
+        "tests/test_concurrency.py::test_exit_receives_body_exception[asyncio-False-BaseError]",
+        "tests/test_concurrency.py::test_exit_receives_body_exception[asyncio-True-BaseError]",
+        "tests/test_concurrency.py::test_exit_receives_body_exception[trio-False-BaseError]",
+        "tests/test_concurrency.py::test_exit_receives_body_exception[trio-True-BaseError]",
+        "tests/test_concurrency.py::test_failed_enter_does_not_call_exit[asyncio-ValueError]",
+        "tests/test_concurrency.py::test_failed_enter_does_not_call_exit[trio-ValueError]"
+      ],
+      "n_f2p": 21,
+      "p2p_scope": "tests/ (whole suite)",
+      "n_p2p": 4730,
+      "p2p_in_touched_files": [
+        "tests/test_concurrency.py::test_cancellation_waits_for_worker_and_cleanup[asyncio-exit]",
+        "tests/test_concurrency.py::test_cancellation_waits_for_worker_and_cleanup[trio-exit]",
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[asyncio]",
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[trio]",
+        "tests/test_concurrency.py::test_cleanup_does_not_need_default_worker_capacity[asyncio-False]",
+        "tests/test_concurrency.py::test_cleanup_does_not_need_default_worker_capacity[trio-False]",
+        "tests/test_concurrency.py::test_cleanup_exception_propagates[asyncio-exception]",
+        "tests/test_concurrency.py::test_cleanup_exception_propagates[asyncio-success]",
+        "tests/test_concurrency.py::test_cleanup_exception_propagates[trio-exception]",
+        "tests/test_concurrency.py::test_cleanup_exception_propagates[trio-success]",
+        "tests/test_concurrency.py::test_contextmanager_returns_value_and_exits_in_worker[asyncio]",
+        "tests/test_concurrency.py::test_contextmanager_returns_value_and_exits_in_worker[trio]",
+        "tests/test_concurrency.py::test_exit_receives_body_exception[asyncio-False-ValueError]",
+        "tests/test_concurrency.py::test_exit_receives_body_exception[asyncio-True-ValueError]",
+        "tests/test_concurrency.py::test_exit_receives_body_exception[trio-False-ValueError]",
+        "tests/test_concurrency.py::test_exit_receives_body_exception[trio-True-ValueError]",
+        "tests/test_concurrency.py::test_failed_enter_does_not_call_exit[asyncio-BaseError]",
+        "tests/test_concurrency.py::test_failed_enter_does_not_call_exit[trio-BaseError]"
+      ],
+      "env_failures": [
+        "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+      ],
+      "runtime": {
+        "starlette": "1.7.0",
+        "pydantic": "2.14.3",
+        "pydantic-core": "2.50.4",
+        "anyio": "4.14.2",
+        "pytest": "9.1.1",
+        "httpx2": "2.13.1",
+        "opentelemetry-sdk": "1.45.1"
+      },
+      "issue_text_added": true,
+      "validation": {
+        "valid": true,
+        "before_exit": 1,
+        "after_exit": 1,
+        "before_seconds": 55.93,
+        "after_seconds": 48.24,
+        "n_before_passed": 4730,
+        "n_after_passed": 4751,
+        "regressions_after": [],
+        "env_failures": [
+          "tests/test_telemetry/test_integrations.py::test_current_contrib[global]"
+        ],
+        "after_tail": ""
+      }
+    }
+  ],
+  "runs": [
+    {
+      "task_id": "h01",
+      "arm": "A",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 0,
+      "f2p_total": 1,
+      "p2p_passed": 3327,
+      "p2p_total": 3327,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 26.0,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": true,
+      "bookkeeping_calls": 29,
+      "retrieval_calls": 0,
+      "execution_calls": 0,
+      "bookkeeping_pct": 100.0,
+      "retrieval_inclusive_pct": 100.0,
+      "wall_clock_s": 301.81,
+      "setup_s": 0.0,
+      "executor_input_tokens": 396288,
+      "executor_cached_input_tokens": 350976,
+      "executor_output_tokens": 16645,
+      "executor_cost_usd": 0.016363459999999996,
+      "modeled_sonnet_cost_usd": 0.292172,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.016363,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h01__A.json"
+    },
+    {
+      "task_id": "h01",
+      "arm": "B",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 0,
+      "f2p_total": 1,
+      "p2p_passed": 3327,
+      "p2p_total": 3327,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 32.8,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": true,
+      "bookkeeping_calls": 27,
+      "retrieval_calls": 1,
+      "execution_calls": 1,
+      "bookkeeping_pct": 93.1,
+      "retrieval_inclusive_pct": 96.55,
+      "wall_clock_s": 525.76,
+      "setup_s": 1.16,
+      "executor_input_tokens": 477601,
+      "executor_cached_input_tokens": 415616,
+      "executor_output_tokens": 26013,
+      "executor_cost_usd": 0.023361160000000002,
+      "modeled_sonnet_cost_usd": 0.425662,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.023361,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h01__B.json"
+    },
+    {
+      "task_id": "h01",
+      "arm": "C",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 1,
+      "f2p_total": 1,
+      "p2p_passed": 3327,
+      "p2p_total": 3327,
+      "broken_tests": [],
+      "pytest_exit": 0,
+      "pytest_seconds": 19.22,
+      "turns": 27,
+      "tool_calls": 26,
+      "finished": true,
+      "bookkeeping_calls": 9,
+      "retrieval_calls": 1,
+      "execution_calls": 16,
+      "bookkeeping_pct": 34.62,
+      "retrieval_inclusive_pct": 38.46,
+      "wall_clock_s": 357.75,
+      "setup_s": 0.0,
+      "executor_input_tokens": 328128,
+      "executor_cached_input_tokens": 300032,
+      "executor_output_tokens": 5088,
+      "executor_cost_usd": 0.00835392,
+      "modeled_sonnet_cost_usd": 0.137075,
+      "modeled_sonnet_total_usd": 0.173723,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.173723,
+      "savant_prompt_tokens": 2543453,
+      "savant_cached_tokens": 2540288,
+      "savant_cached_pct": 99.876,
+      "savant_cost_usd": 0.036648,
+      "savant_uncached_equivalent_usd": 0.265178,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.045002,
+      "total_cost_incl_cold_setup_usd": 0.045002,
+      "total_cost_usd": 0.045002,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2543453,
+          "cached_tokens": 2540288,
+          "cost_usd": 0.03664758,
+          "snap_adjudication_cost_usd": 9.52e-05,
+          "sufficient_evidence": 0.8291,
+          "uncached_equivalent_usd": 0.2651783,
+          "latency_s": 241.352,
+          "delta_tokens": 3057,
+          "delta_rev": 2,
+          "citations": 8,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 9,
+            "exact": 6,
+            "shifted": 2,
+            "stripped": 1,
+            "grounding_rate": 0.8889,
+            "commits_raw": 0,
+            "commits_verified": 0,
+            "commits_stripped": 0
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 2915,
+        "initial_delta_files": 8,
+        "compacted": false,
+        "warmed_after_compact": false,
+        "cold_setup_cost_usd": 0.0,
+        "cold_setup_latency_s": 0.0
+      },
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_frontend.py"
+        },
+        {
+          "path": "tests/test_frontend.py"
+        },
+        {
+          "path": "tests/test_frontend.py"
+        },
+        {
+          "path": "tests/test_frontend.py"
+        },
+        {
+          "path": "tests/test_frontend.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h01__C.json"
+    },
+    {
+      "task_id": "h01",
+      "arm": "D",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": false,
+      "f2p_passed": 0,
+      "f2p_total": 1,
+      "p2p_passed": 3319,
+      "p2p_total": 3327,
+      "broken_tests": [
+        "tests/test_frontend.py::test_apirouter_frontend_dependencies_protect_prefixed_frontend",
+        "tests/test_frontend.py::test_app_frontend_dependencies_protect_root_asset_and_fallback",
+        "tests/test_frontend.py::test_app_middleware_still_runs_for_frontend_dependencies",
+        "tests/test_frontend.py::test_frontend_dependency_overrides_apply",
+        "tests/test_frontend.py::test_frontend_dependency_restores_existing_dependency_stacks[asyncio]",
+        "tests/test_frontend.py::test_frontend_dependency_restores_existing_dependency_stacks[trio]",
+        "tests/test_frontend.py::test_include_router_frontend_dependencies_apply_in_nested_order",
+        "tests/test_frontend.py::test_only_selected_frontend_mount_dependencies_run"
+      ],
+      "pytest_exit": 1,
+      "pytest_seconds": 19.21,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": false,
+      "bookkeeping_calls": 25,
+      "retrieval_calls": 0,
+      "execution_calls": 4,
+      "bookkeeping_pct": 86.21,
+      "retrieval_inclusive_pct": 86.21,
+      "wall_clock_s": 258.93,
+      "setup_s": 0.0,
+      "executor_input_tokens": 338370,
+      "executor_cached_input_tokens": 318592,
+      "executor_output_tokens": 9953,
+      "executor_cost_usd": 0.010140220000000002,
+      "modeled_sonnet_cost_usd": 0.170945,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.01014,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h01__D.json"
+    },
+    {
+      "task_id": "h01",
+      "arm": "E",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 1,
+      "f2p_total": 1,
+      "p2p_passed": 3327,
+      "p2p_total": 3327,
+      "broken_tests": [],
+      "pytest_exit": 0,
+      "pytest_seconds": 13.53,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 21,
+      "retrieval_calls": 1,
+      "execution_calls": 6,
+      "bookkeeping_pct": 75.0,
+      "retrieval_inclusive_pct": 78.57,
+      "wall_clock_s": 442.29,
+      "setup_s": 0.0,
+      "executor_input_tokens": 474934,
+      "executor_cached_input_tokens": 451072,
+      "executor_output_tokens": 25108,
+      "executor_cost_usd": 0.01945092,
+      "modeled_sonnet_cost_usd": 0.343911,
+      "modeled_sonnet_total_usd": 0.369105,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.369105,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.025194,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.044645,
+      "total_cost_incl_cold_setup_usd": 0.044645,
+      "total_cost_usd": 0.044645,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.025194,
+          "latency_s": 10.151,
+          "files_in_tree": 1605,
+          "files_swept": 1500,
+          "snap_input_tokens": 629832,
+          "snap_calls": 25,
+          "hydrate": {
+            "hydrate_s": 3.47,
+            "hydrate_cost_usd": 0.00358,
+            "hydrate_snap_tokens": 89494,
+            "hydrate_snap_calls": 15,
+            "functions_ranked": 180,
+            "bodies_hydrated": 5,
+            "related_tests": 10
+          },
+          "files": [
+            "fastapi/routing.py",
+            "tests/test_frontend.py",
+            "fastapi/applications.py",
+            "starlette/starlette/responses.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h01__E.json"
+    },
+    {
+      "task_id": "h02",
+      "arm": "A",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 2,
+      "f2p_total": 3,
+      "p2p_passed": 3549,
+      "p2p_total": 3549,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 58.38,
+      "turns": 28,
+      "tool_calls": 26,
+      "finished": true,
+      "bookkeeping_calls": 16,
+      "retrieval_calls": 0,
+      "execution_calls": 10,
+      "bookkeeping_pct": 61.54,
+      "retrieval_inclusive_pct": 61.54,
+      "wall_clock_s": 193.35,
+      "setup_s": 0.0,
+      "executor_input_tokens": 423371,
+      "executor_cached_input_tokens": 400768,
+      "executor_output_tokens": 6317,
+      "executor_cost_usd": 0.009426480000000001,
+      "modeled_sonnet_cost_usd": 0.148453,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.009426,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h02__A.json"
+    },
+    {
+      "task_id": "h02",
+      "arm": "B",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 2,
+      "f2p_total": 3,
+      "p2p_passed": 3549,
+      "p2p_total": 3549,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 52.27,
+      "turns": 22,
+      "tool_calls": 21,
+      "finished": true,
+      "bookkeeping_calls": 13,
+      "retrieval_calls": 1,
+      "execution_calls": 7,
+      "bookkeeping_pct": 61.9,
+      "retrieval_inclusive_pct": 66.67,
+      "wall_clock_s": 93.28,
+      "setup_s": 2.32,
+      "executor_input_tokens": 296865,
+      "executor_cached_input_tokens": 242816,
+      "executor_output_tokens": 6510,
+      "executor_cost_usd": 0.011088059999999999,
+      "modeled_sonnet_cost_usd": 0.19748,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.011088,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h02__B.json"
+    },
+    {
+      "task_id": "h02",
+      "arm": "C",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 2,
+      "f2p_total": 3,
+      "p2p_passed": 3549,
+      "p2p_total": 3549,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 29.67,
+      "turns": 25,
+      "tool_calls": 24,
+      "finished": true,
+      "bookkeeping_calls": 8,
+      "retrieval_calls": 1,
+      "execution_calls": 15,
+      "bookkeeping_pct": 33.33,
+      "retrieval_inclusive_pct": 37.5,
+      "wall_clock_s": 432.48,
+      "setup_s": 83.21,
+      "executor_input_tokens": 324634,
+      "executor_cached_input_tokens": 285568,
+      "executor_output_tokens": 5447,
+      "executor_cost_usd": 0.009485780000000001,
+      "modeled_sonnet_cost_usd": 0.161159,
+      "modeled_sonnet_total_usd": 0.198099,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.46004,
+      "savant_prompt_tokens": 2618460,
+      "savant_cached_tokens": 2618112,
+      "savant_cached_pct": 99.987,
+      "savant_cost_usd": 0.03694,
+      "savant_uncached_equivalent_usd": 0.272293,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.261941,
+      "steady_state_warm_cost_usd": 0.046426,
+      "total_cost_incl_cold_setup_usd": 0.308367,
+      "total_cost_usd": 0.046426,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2618460,
+          "cached_tokens": 2618112,
+          "cost_usd": 0.03694004,
+          "snap_adjudication_cost_usd": 0.00027712,
+          "sufficient_evidence": 0.9917,
+          "uncached_equivalent_usd": 0.272293,
+          "latency_s": 253.383,
+          "delta_tokens": 0,
+          "delta_rev": 0,
+          "citations": 9,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 10,
+            "exact": 10,
+            "shifted": 0,
+            "stripped": 0,
+            "grounding_rate": 1.0,
+            "commits_raw": 0,
+            "commits_verified": 0,
+            "commits_stripped": 0
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 113211,
+        "initial_delta_files": 115,
+        "compacted": true,
+        "warmed_after_compact": true,
+        "cold_setup_cost_usd": 0.261941,
+        "cold_setup_latency_s": 79.32,
+        "compact_s": 3.89,
+        "rebased_prefix_sha256": "fb4f20588d3b3369b9a1ca207b35b9947e0c44ee256837af2507b65cc2587a7f",
+        "rebased_base_tokens": 2737309,
+        "cold_setup_prompt_tokens": 2618225,
+        "cold_setup_cached_tokens": 0
+      },
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h02__C.json"
+    },
+    {
+      "task_id": "h02",
+      "arm": "D",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 2,
+      "f2p_total": 3,
+      "p2p_passed": 3549,
+      "p2p_total": 3549,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 29.15,
+      "turns": 17,
+      "tool_calls": 16,
+      "finished": true,
+      "bookkeeping_calls": 5,
+      "retrieval_calls": 1,
+      "execution_calls": 10,
+      "bookkeeping_pct": 31.25,
+      "retrieval_inclusive_pct": 37.5,
+      "wall_clock_s": 131.18,
+      "setup_s": 0.0,
+      "executor_input_tokens": 178755,
+      "executor_cached_input_tokens": 147072,
+      "executor_output_tokens": 5018,
+      "executor_cost_usd": 0.00714802,
+      "modeled_sonnet_cost_usd": 0.128253,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.007148,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_include_router_request_handler_cache.py",
+          "created": true
+        },
+        {
+          "path": "fastapi/routing.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h02__D.json"
+    },
+    {
+      "task_id": "h02",
+      "arm": "E",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 2,
+      "f2p_total": 3,
+      "p2p_passed": 3549,
+      "p2p_total": 3549,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 23.37,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": true,
+      "bookkeeping_calls": 10,
+      "retrieval_calls": 1,
+      "execution_calls": 18,
+      "bookkeeping_pct": 34.48,
+      "retrieval_inclusive_pct": 37.93,
+      "wall_clock_s": 253.38,
+      "setup_s": 0.0,
+      "executor_input_tokens": 475463,
+      "executor_cached_input_tokens": 450816,
+      "executor_output_tokens": 8989,
+      "executor_cost_usd": 0.01146736,
+      "modeled_sonnet_cost_usd": 0.184266,
+      "modeled_sonnet_total_usd": 0.21324,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.21324,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.028974,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.040441,
+      "total_cost_incl_cold_setup_usd": 0.040441,
+      "total_cost_usd": 0.040441,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.028974,
+          "latency_s": 7.711,
+          "files_in_tree": 1642,
+          "files_swept": 1500,
+          "snap_input_tokens": 724336,
+          "snap_calls": 34,
+          "hydrate": {
+            "hydrate_s": 2.088,
+            "hydrate_cost_usd": 0.005552,
+            "hydrate_snap_tokens": 138788,
+            "hydrate_snap_calls": 24,
+            "functions_ranked": 180,
+            "bodies_hydrated": 3,
+            "related_tests": 10
+          },
+          "files": [
+            "fastapi/routing.py",
+            "tests/test_router_include_context.py",
+            "tests/test_include_router_defaults_overrides.py",
+            "fastapi/applications.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h02__E.json"
+    },
+    {
+      "task_id": "h03",
+      "arm": "A",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 3574,
+      "p2p_total": 3574,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 36.56,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 26,
+      "retrieval_calls": 0,
+      "execution_calls": 2,
+      "bookkeeping_pct": 92.86,
+      "retrieval_inclusive_pct": 92.86,
+      "wall_clock_s": 456.11,
+      "setup_s": 0.0,
+      "executor_input_tokens": 590558,
+      "executor_cached_input_tokens": 555776,
+      "executor_output_tokens": 19802,
+      "executor_cost_usd": 0.018936960000000003,
+      "modeled_sonnet_cost_usd": 0.323162,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.018937,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h03__A.json"
+    },
+    {
+      "task_id": "h03",
+      "arm": "B",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 3574,
+      "p2p_total": 3574,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 34.42,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": false,
+      "bookkeeping_calls": 19,
+      "retrieval_calls": 1,
+      "execution_calls": 9,
+      "bookkeeping_pct": 65.52,
+      "retrieval_inclusive_pct": 68.97,
+      "wall_clock_s": 397.53,
+      "setup_s": 3.67,
+      "executor_input_tokens": 525388,
+      "executor_cached_input_tokens": 494080,
+      "executor_output_tokens": 17784,
+      "executor_cost_usd": 0.0169636,
+      "modeled_sonnet_cost_usd": 0.289864,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.016964,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h03__B.json"
+    },
+    {
+      "task_id": "h03",
+      "arm": "C",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 4,
+      "f2p_total": 6,
+      "p2p_passed": 3574,
+      "p2p_total": 3574,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 33.49,
+      "turns": 29,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 8,
+      "retrieval_calls": 1,
+      "execution_calls": 19,
+      "bookkeeping_pct": 28.57,
+      "retrieval_inclusive_pct": 32.14,
+      "wall_clock_s": 494.44,
+      "setup_s": 81.83,
+      "executor_input_tokens": 292434,
+      "executor_cached_input_tokens": 273792,
+      "executor_output_tokens": 5781,
+      "executor_cost_usd": 0.007492619999999999,
+      "modeled_sonnet_cost_usd": 0.122473,
+      "modeled_sonnet_total_usd": 0.161116,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.42718,
+      "savant_prompt_tokens": 2660551,
+      "savant_cached_tokens": 2660224,
+      "savant_cached_pct": 99.988,
+      "savant_cost_usd": 0.038643,
+      "savant_uncached_equivalent_usd": 0.27796,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.266064,
+      "steady_state_warm_cost_usd": 0.046136,
+      "total_cost_incl_cold_setup_usd": 0.3122,
+      "total_cost_usd": 0.046136,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2660551,
+          "cached_tokens": 2660224,
+          "cost_usd": 0.03864286,
+          "snap_adjudication_cost_usd": 0.00010292,
+          "sufficient_evidence": 0.8091,
+          "uncached_equivalent_usd": 0.2779601,
+          "latency_s": 340.829,
+          "delta_tokens": 0,
+          "delta_rev": 0,
+          "citations": 4,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 9,
+            "exact": 5,
+            "shifted": 0,
+            "stripped": 4,
+            "grounding_rate": 0.5556,
+            "commits_raw": 0,
+            "commits_verified": 0,
+            "commits_stripped": 0
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 175747,
+        "initial_delta_files": 179,
+        "compacted": true,
+        "warmed_after_compact": true,
+        "cold_setup_cost_usd": 0.266064,
+        "cold_setup_latency_s": 77.9,
+        "compact_s": 3.93,
+        "rebased_prefix_sha256": "205dacf2685321ef7b16828e38bfbe7bd53da42866950e9e87fa563f6a35bcfb",
+        "rebased_base_tokens": 2780781,
+        "cold_setup_prompt_tokens": 2660295,
+        "cold_setup_cached_tokens": 0
+      },
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h03__C.json"
+    },
+    {
+      "task_id": "h03",
+      "arm": "D",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 3574,
+      "p2p_total": 3574,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 54.55,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 22,
+      "retrieval_calls": 0,
+      "execution_calls": 6,
+      "bookkeeping_pct": 78.57,
+      "retrieval_inclusive_pct": 78.57,
+      "wall_clock_s": 347.08,
+      "setup_s": 0.0,
+      "executor_input_tokens": 597059,
+      "executor_cached_input_tokens": 552192,
+      "executor_output_tokens": 20021,
+      "executor_cost_usd": 0.02001912,
+      "modeled_sonnet_cost_usd": 0.345163,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.020019,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h03__D.json"
+    },
+    {
+      "task_id": "h03",
+      "arm": "E",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 3574,
+      "p2p_total": 3574,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 24.88,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 19,
+      "retrieval_calls": 1,
+      "execution_calls": 8,
+      "bookkeeping_pct": 67.86,
+      "retrieval_inclusive_pct": 71.43,
+      "wall_clock_s": 1025.67,
+      "setup_s": 0.0,
+      "executor_input_tokens": 620100,
+      "executor_cached_input_tokens": 526208,
+      "executor_output_tokens": 27875,
+      "executor_cost_usd": 0.02858878,
+      "modeled_sonnet_cost_usd": 0.519155,
+      "modeled_sonnet_total_usd": 0.544442,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.544442,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.025287,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.053876,
+      "total_cost_incl_cold_setup_usd": 0.053876,
+      "total_cost_usd": 0.053876,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.025287,
+          "latency_s": 11.946,
+          "files_in_tree": 1659,
+          "files_swept": 1500,
+          "snap_input_tokens": 632167,
+          "snap_calls": 23,
+          "hydrate": {
+            "hydrate_s": 4.58,
+            "hydrate_cost_usd": 0.003522,
+            "hydrate_snap_tokens": 88051,
+            "hydrate_snap_calls": 14,
+            "functions_ranked": 180,
+            "bodies_hydrated": 8,
+            "related_tests": 10
+          },
+          "files": [
+            "fastapi/routing.py",
+            "tests/test_router_include_context.py",
+            "fastapi/openapi/utils.py",
+            "starlette/starlette/routing.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        },
+        {
+          "path": "tests/test_router_include_context.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h03__E.json"
+    },
+    {
+      "task_id": "h04",
+      "arm": "A",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 3,
+      "f2p_total": 3,
+      "p2p_passed": 3581,
+      "p2p_total": 3581,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 31.6,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 18,
+      "retrieval_calls": 0,
+      "execution_calls": 10,
+      "bookkeeping_pct": 64.29,
+      "retrieval_inclusive_pct": 64.29,
+      "wall_clock_s": 395.84,
+      "setup_s": 0.0,
+      "executor_input_tokens": 371323,
+      "executor_cached_input_tokens": 350976,
+      "executor_output_tokens": 21384,
+      "executor_cost_usd": 0.016236459999999998,
+      "modeled_sonnet_cost_usd": 0.289632,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.016236,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_stream_non_finite.py",
+          "created": true
+        },
+        {
+          "path": "tests/test_stream_non_finite.py"
+        },
+        {
+          "path": "tests/test_stream_non_finite.py"
+        },
+        {
+          "path": "tests/test_stream_non_finite.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h04__A.json"
+    },
+    {
+      "task_id": "h04",
+      "arm": "B",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 3,
+      "f2p_total": 3,
+      "p2p_passed": 3581,
+      "p2p_total": 3581,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 34.1,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 17,
+      "retrieval_calls": 1,
+      "execution_calls": 10,
+      "bookkeeping_pct": 60.71,
+      "retrieval_inclusive_pct": 64.29,
+      "wall_clock_s": 185.21,
+      "setup_s": 1.33,
+      "executor_input_tokens": 354536,
+      "executor_cached_input_tokens": 305920,
+      "executor_output_tokens": 13683,
+      "executor_cost_usd": 0.0147623,
+      "modeled_sonnet_cost_usd": 0.264654,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.014762,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_stream_bare_type.py"
+        },
+        {
+          "path": "tests/test_stream_bare_type.py"
+        },
+        {
+          "path": "tests/test_stream_bare_type.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h04__B.json"
+    },
+    {
+      "task_id": "h04",
+      "arm": "C",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 3,
+      "f2p_total": 3,
+      "p2p_passed": 3581,
+      "p2p_total": 3581,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 31.16,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": true,
+      "bookkeeping_calls": 13,
+      "retrieval_calls": 1,
+      "execution_calls": 15,
+      "bookkeeping_pct": 44.83,
+      "retrieval_inclusive_pct": 48.28,
+      "wall_clock_s": 425.75,
+      "setup_s": 88.46,
+      "executor_input_tokens": 290013,
+      "executor_cached_input_tokens": 249344,
+      "executor_output_tokens": 13073,
+      "executor_cost_usd": 0.013096840000000002,
+      "modeled_sonnet_cost_usd": 0.237002,
+      "modeled_sonnet_total_usd": 0.270348,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.536502,
+      "savant_prompt_tokens": 2661430,
+      "savant_cached_tokens": 2660992,
+      "savant_cached_pct": 99.984,
+      "savant_cost_usd": 0.033346,
+      "savant_uncached_equivalent_usd": 0.272671,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.266154,
+      "steady_state_warm_cost_usd": 0.046443,
+      "total_cost_incl_cold_setup_usd": 0.312597,
+      "total_cost_usd": 0.046443,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2661430,
+          "cached_tokens": 2660992,
+          "cost_usd": 0.0333456,
+          "snap_adjudication_cost_usd": 0.00016388,
+          "sufficient_evidence": 0.9531,
+          "uncached_equivalent_usd": 0.272671,
+          "latency_s": 152.292,
+          "delta_tokens": 0,
+          "delta_rev": 0,
+          "citations": 6,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 9,
+            "exact": 8,
+            "shifted": 0,
+            "stripped": 1,
+            "grounding_rate": 0.8889,
+            "commits_raw": 0,
+            "commits_verified": 0,
+            "commits_stripped": 0
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 181600,
+        "initial_delta_files": 190,
+        "compacted": true,
+        "warmed_after_compact": true,
+        "cold_setup_cost_usd": 0.266154,
+        "cold_setup_latency_s": 84.48,
+        "compact_s": 3.98,
+        "rebased_prefix_sha256": "49c5629018e786112589ba23740a1e2683930a8ac8c52d0aad5d85163a1b0464",
+        "rebased_base_tokens": 2781633,
+        "cold_setup_prompt_tokens": 2661134,
+        "cold_setup_cached_tokens": 0
+      },
+      "edits": [
+        {
+          "path": "fastapi/encoders.py"
+        },
+        {
+          "path": "fastapi/encoders.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_stream_non_finite.py",
+          "created": true
+        },
+        {
+          "path": "tests/test_stream_non_finite.py"
+        },
+        {
+          "path": "tests/test_stream_non_finite.py"
+        },
+        {
+          "path": "tests/test_stream_non_finite.py"
+        },
+        {
+          "path": "tests/test_stream_non_finite.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h04__C.json"
+    },
+    {
+      "task_id": "h04",
+      "arm": "D",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 3,
+      "f2p_total": 3,
+      "p2p_passed": 3581,
+      "p2p_total": 3581,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 33.37,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 16,
+      "retrieval_calls": 1,
+      "execution_calls": 11,
+      "bookkeeping_pct": 57.14,
+      "retrieval_inclusive_pct": 60.71,
+      "wall_clock_s": 435.59,
+      "setup_s": 0.0,
+      "executor_input_tokens": 384060,
+      "executor_cached_input_tokens": 343296,
+      "executor_output_tokens": 22406,
+      "executor_cost_usd": 0.018712359999999997,
+      "modeled_sonnet_cost_usd": 0.339918,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.018712,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_stream_non_finite_floats.py",
+          "created": true
+        },
+        {
+          "path": "tests/test_stream_non_finite_floats.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h04__D.json"
+    },
+    {
+      "task_id": "h04",
+      "arm": "E",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 3,
+      "f2p_total": 3,
+      "p2p_passed": 3581,
+      "p2p_total": 3581,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 24.68,
+      "turns": 22,
+      "tool_calls": 20,
+      "finished": true,
+      "bookkeeping_calls": 9,
+      "retrieval_calls": 1,
+      "execution_calls": 10,
+      "bookkeeping_pct": 45.0,
+      "retrieval_inclusive_pct": 50.0,
+      "wall_clock_s": 135.65,
+      "setup_s": 0.0,
+      "executor_input_tokens": 213782,
+      "executor_cached_input_tokens": 199680,
+      "executor_output_tokens": 6435,
+      "executor_cost_usd": 0.006624499999999999,
+      "modeled_sonnet_cost_usd": 0.112522,
+      "modeled_sonnet_total_usd": 0.140877,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.140877,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.028355,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.03498,
+      "total_cost_incl_cold_setup_usd": 0.03498,
+      "total_cost_usd": 0.03498,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.028355,
+          "latency_s": 11.812,
+          "files_in_tree": 1659,
+          "files_swept": 1500,
+          "snap_input_tokens": 708894,
+          "snap_calls": 34,
+          "hydrate": {
+            "hydrate_s": 5.884,
+            "hydrate_cost_usd": 0.005159,
+            "hydrate_snap_tokens": 128987,
+            "hydrate_snap_calls": 24,
+            "functions_ranked": 180,
+            "bodies_hydrated": 4,
+            "related_tests": 9
+          },
+          "files": [
+            "fastapi/routing.py",
+            "tests/test_sse.py",
+            "fastapi/sse.py",
+            "tests/test_stream_bare_type.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "fastapi/routing.py"
+        },
+        {
+          "path": "tests/test_sse.py"
+        },
+        {
+          "path": "tests/test_sse.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h04__E.json"
+    },
+    {
+      "task_id": "h05",
+      "arm": "A",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 9,
+      "f2p_total": 9,
+      "p2p_passed": 4050,
+      "p2p_total": 4050,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 118.66,
+      "turns": 29,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 12,
+      "retrieval_calls": 0,
+      "execution_calls": 16,
+      "bookkeeping_pct": 42.86,
+      "retrieval_inclusive_pct": 42.86,
+      "wall_clock_s": 136.2,
+      "setup_s": 0.0,
+      "executor_input_tokens": 341446,
+      "executor_cached_input_tokens": 306432,
+      "executor_output_tokens": 10720,
+      "executor_cost_usd": 0.011925719999999997,
+      "modeled_sonnet_cost_usd": 0.207871,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.011926,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_unselected_file_input.py",
+          "created": true
+        },
+        {
+          "path": "tests/test_unselected_file_input.py"
+        },
+        {
+          "path": "tests/test_unselected_file_input.py"
+        },
+        {
+          "path": "tests/test_unselected_file_input.py"
+        },
+        {
+          "path": "tests/test_unselected_file_input.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h05__A.json"
+    },
+    {
+      "task_id": "h05",
+      "arm": "B",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 9,
+      "f2p_total": 9,
+      "p2p_passed": 4050,
+      "p2p_total": 4050,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 69.46,
+      "turns": 30,
+      "tool_calls": 27,
+      "finished": true,
+      "bookkeeping_calls": 21,
+      "retrieval_calls": 1,
+      "execution_calls": 5,
+      "bookkeeping_pct": 77.78,
+      "retrieval_inclusive_pct": 81.48,
+      "wall_clock_s": 320.49,
+      "setup_s": 1.35,
+      "executor_input_tokens": 339785,
+      "executor_cached_input_tokens": 303232,
+      "executor_output_tokens": 17020,
+      "executor_cost_usd": 0.01519762,
+      "modeled_sonnet_cost_usd": 0.273629,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.015198,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h05__B.json"
+    },
+    {
+      "task_id": "h05",
+      "arm": "C",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 9,
+      "f2p_total": 9,
+      "p2p_passed": 4050,
+      "p2p_total": 4050,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 26.02,
+      "turns": 23,
+      "tool_calls": 21,
+      "finished": true,
+      "bookkeeping_calls": 10,
+      "retrieval_calls": 1,
+      "execution_calls": 10,
+      "bookkeeping_pct": 47.62,
+      "retrieval_inclusive_pct": 52.38,
+      "wall_clock_s": 502.82,
+      "setup_s": 153.04,
+      "executor_input_tokens": 199326,
+      "executor_cached_input_tokens": 180096,
+      "executor_output_tokens": 3932,
+      "executor_cost_usd": 0.005689959999999999,
+      "modeled_sonnet_cost_usd": 0.09579,
+      "modeled_sonnet_total_usd": 0.129547,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.399338,
+      "savant_prompt_tokens": 2696961,
+      "savant_cached_tokens": 2696576,
+      "savant_cached_pct": 99.986,
+      "savant_cost_usd": 0.033757,
+      "savant_uncached_equivalent_usd": 0.276309,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.269791,
+      "steady_state_warm_cost_usd": 0.039447,
+      "total_cost_incl_cold_setup_usd": 0.309238,
+      "total_cost_usd": 0.039447,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2696961,
+          "cached_tokens": 2696576,
+          "cost_usd": 0.03375724,
+          "snap_adjudication_cost_usd": 0.00014048,
+          "sufficient_evidence": 0.9982,
+          "uncached_equivalent_usd": 0.2763086,
+          "latency_s": 388.099,
+          "delta_tokens": 0,
+          "delta_rev": 0,
+          "citations": 6,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 7,
+            "exact": 6,
+            "shifted": 0,
+            "stripped": 1,
+            "grounding_rate": 0.8571,
+            "commits_raw": 0,
+            "commits_verified": 0,
+            "commits_stripped": 0
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 225979,
+        "initial_delta_files": 222,
+        "compacted": true,
+        "warmed_after_compact": true,
+        "cold_setup_cost_usd": 0.269791,
+        "cold_setup_latency_s": 149.12,
+        "compact_s": 3.92,
+        "rebased_prefix_sha256": "fa7b756fa868f4820a386b963defe312a0c70c2b7f1c02265606db70dfccad47",
+        "rebased_base_tokens": 2818279,
+        "cold_setup_prompt_tokens": 2696686,
+        "cold_setup_cached_tokens": 0
+      },
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h05__C.json"
+    },
+    {
+      "task_id": "h05",
+      "arm": "D",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 9,
+      "f2p_total": 9,
+      "p2p_passed": 4050,
+      "p2p_total": 4050,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 51.24,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 17,
+      "retrieval_calls": 1,
+      "execution_calls": 10,
+      "bookkeeping_pct": 60.71,
+      "retrieval_inclusive_pct": 64.29,
+      "wall_clock_s": 246.17,
+      "setup_s": 0.0,
+      "executor_input_tokens": 375788,
+      "executor_cached_input_tokens": 354560,
+      "executor_output_tokens": 10833,
+      "executor_cost_usd": 0.0110849,
+      "modeled_sonnet_cost_usd": 0.186242,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.011085,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h05__D.json"
+    },
+    {
+      "task_id": "h05",
+      "arm": "E",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 9,
+      "f2p_total": 9,
+      "p2p_passed": 4050,
+      "p2p_total": 4050,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 25.51,
+      "turns": 20,
+      "tool_calls": 18,
+      "finished": true,
+      "bookkeeping_calls": 7,
+      "retrieval_calls": 1,
+      "execution_calls": 10,
+      "bookkeeping_pct": 38.89,
+      "retrieval_inclusive_pct": 44.44,
+      "wall_clock_s": 143.23,
+      "setup_s": 0.0,
+      "executor_input_tokens": 200142,
+      "executor_cached_input_tokens": 156672,
+      "executor_output_tokens": 8596,
+      "executor_cost_usd": 0.010211720000000002,
+      "modeled_sonnet_cost_usd": 0.188567,
+      "modeled_sonnet_total_usd": 0.213603,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.213603,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.025036,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.035248,
+      "total_cost_incl_cold_setup_usd": 0.035248,
+      "total_cost_usd": 0.035248,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.025036,
+          "latency_s": 7.745,
+          "files_in_tree": 1669,
+          "files_swept": 1500,
+          "snap_input_tokens": 625921,
+          "snap_calls": 19,
+          "hydrate": {
+            "hydrate_s": 3.095,
+            "hydrate_cost_usd": 0.002263,
+            "hydrate_snap_tokens": 56587,
+            "hydrate_snap_calls": 9,
+            "functions_ranked": 110,
+            "bodies_hydrated": 8,
+            "related_tests": 10
+          },
+          "files": [
+            "tests/test_request_params/test_file/test_nullable_and_defaults.py",
+            "fastapi/dependencies/utils.py",
+            "starlette/starlette/formparsers.py",
+            "starlette/tests/test_formparsers.py",
+            "tests/test_request_params/test_file/test_required.py",
+            "tests/test_request_params/test_file/test_optional.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h05__E.json"
+    },
+    {
+      "task_id": "h06",
+      "arm": "A",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 4480,
+      "p2p_total": 4480,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 44.02,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": false,
+      "bookkeeping_calls": 26,
+      "retrieval_calls": 0,
+      "execution_calls": 3,
+      "bookkeeping_pct": 89.66,
+      "retrieval_inclusive_pct": 89.66,
+      "wall_clock_s": 197.3,
+      "setup_s": 0.0,
+      "executor_input_tokens": 292461,
+      "executor_cached_input_tokens": 246912,
+      "executor_output_tokens": 19272,
+      "executor_cost_usd": 0.016660020000000005,
+      "modeled_sonnet_cost_usd": 0.308509,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.01666,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h06__A.json"
+    },
+    {
+      "task_id": "h06",
+      "arm": "B",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 0,
+      "f2p_total": 6,
+      "p2p_passed": 4480,
+      "p2p_total": 4480,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 43.8,
+      "turns": 30,
+      "tool_calls": 27,
+      "finished": true,
+      "bookkeeping_calls": 24,
+      "retrieval_calls": 2,
+      "execution_calls": 1,
+      "bookkeeping_pct": 88.89,
+      "retrieval_inclusive_pct": 96.3,
+      "wall_clock_s": 282.31,
+      "setup_s": 1.34,
+      "executor_input_tokens": 447095,
+      "executor_cached_input_tokens": 420352,
+      "executor_output_tokens": 12859,
+      "executor_cost_usd": 0.01330732,
+      "modeled_sonnet_cost_usd": 0.224111,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.013307,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h06__B.json"
+    },
+    {
+      "task_id": "h06",
+      "arm": "C",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 4480,
+      "p2p_total": 4480,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 45.07,
+      "turns": 13,
+      "tool_calls": 12,
+      "finished": true,
+      "bookkeeping_calls": 4,
+      "retrieval_calls": 1,
+      "execution_calls": 7,
+      "bookkeeping_pct": 33.33,
+      "retrieval_inclusive_pct": 41.67,
+      "wall_clock_s": 226.4,
+      "setup_s": 74.33,
+      "executor_input_tokens": 101261,
+      "executor_cached_input_tokens": 80896,
+      "executor_output_tokens": 3036,
+      "executor_cost_usd": 0.0043634599999999996,
+      "modeled_sonnet_cost_usd": 0.07918,
+      "modeled_sonnet_total_usd": 0.116258,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.39177,
+      "savant_prompt_tokens": 2754468,
+      "savant_cached_tokens": 2754048,
+      "savant_cached_pct": 99.985,
+      "savant_cost_usd": 0.037078,
+      "savant_uncached_equivalent_usd": 0.28469,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.275512,
+      "steady_state_warm_cost_usd": 0.041441,
+      "total_cost_incl_cold_setup_usd": 0.316953,
+      "total_cost_usd": 0.041441,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2754468,
+          "cached_tokens": 2754048,
+          "cost_usd": 0.03707848,
+          "snap_adjudication_cost_usd": 0.000253,
+          "sufficient_evidence": 0.9961,
+          "uncached_equivalent_usd": 0.2846898,
+          "latency_s": 196.442,
+          "delta_tokens": 0,
+          "delta_rev": 0,
+          "citations": 9,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 10,
+            "exact": 10,
+            "shifted": 0,
+            "stripped": 0,
+            "grounding_rate": 1.0,
+            "commits_raw": 0,
+            "commits_verified": 0,
+            "commits_stripped": 0
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 316153,
+        "initial_delta_files": 260,
+        "compacted": true,
+        "warmed_after_compact": true,
+        "cold_setup_cost_usd": 0.275512,
+        "cold_setup_latency_s": 70.39,
+        "compact_s": 3.94,
+        "rebased_prefix_sha256": "74bc220497e0d11360b8d791326cbb0545438529d8a810d1d1ec1fe336303141",
+        "rebased_base_tokens": 2877704,
+        "cold_setup_prompt_tokens": 2754165,
+        "cold_setup_cached_tokens": 0
+      },
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_form_media_types.py",
+          "created": true
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h06__C.json"
+    },
+    {
+      "task_id": "h06",
+      "arm": "D",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 4480,
+      "p2p_total": 4480,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 41.03,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 19,
+      "retrieval_calls": 1,
+      "execution_calls": 8,
+      "bookkeeping_pct": 67.86,
+      "retrieval_inclusive_pct": 71.43,
+      "wall_clock_s": 189.75,
+      "setup_s": 0.0,
+      "executor_input_tokens": 383437,
+      "executor_cached_input_tokens": 361344,
+      "executor_output_tokens": 12526,
+      "executor_cost_usd": 0.012085739999999998,
+      "modeled_sonnet_cost_usd": 0.20558,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.012086,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_form_media_types.py",
+          "created": true
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h06__D.json"
+    },
+    {
+      "task_id": "h06",
+      "arm": "E",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 0,
+      "f2p_total": 6,
+      "p2p_passed": 4480,
+      "p2p_total": 4480,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 26.61,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 27,
+      "retrieval_calls": 1,
+      "execution_calls": 0,
+      "bookkeeping_pct": 96.43,
+      "retrieval_inclusive_pct": 100.0,
+      "wall_clock_s": 392.59,
+      "setup_s": 0.0,
+      "executor_input_tokens": 444611,
+      "executor_cached_input_tokens": 420352,
+      "executor_output_tokens": 22772,
+      "executor_cost_usd": 0.01801542,
+      "modeled_sonnet_cost_usd": 0.318273,
+      "modeled_sonnet_total_usd": 0.340604,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.340604,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.022331,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.040346,
+      "total_cost_incl_cold_setup_usd": 0.040346,
+      "total_cost_usd": 0.040346,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.022331,
+          "latency_s": 5.077,
+          "files_in_tree": 1684,
+          "files_swept": 1500,
+          "snap_input_tokens": 558265,
+          "snap_calls": 17,
+          "hydrate": {
+            "hydrate_s": 0.669,
+            "hydrate_cost_usd": 0.001923,
+            "hydrate_snap_tokens": 48063,
+            "hydrate_snap_calls": 8,
+            "functions_ranked": 64,
+            "bodies_hydrated": 2,
+            "related_tests": 10
+          },
+          "files": [
+            "fastapi/dependencies/utils.py",
+            "fastapi/openapi/utils.py",
+            "fastapi/params.py",
+            "tests/test_tutorial/test_request_form_models/test_tutorial002.py",
+            "tests/test_tutorial/test_request_form_models/test_tutorial004.py",
+            "tests/test_tutorial/test_request_files/test_tutorial001_03.py",
+            "tests/test_tutorial/test_request_forms_and_files/test_tutorial001.py",
+            "tests/test_tutorial/test_request_form_models/test_tutorial001.py",
+            "tests/test_tutorial/test_request_files/test_tutorial002.py",
+            "tests/test_tutorial/test_request_files/test_tutorial003.py",
+            "tests/test_request_params/test_file/test_nullable_and_defaults.py",
+            "tests/test_tutorial/test_request_files/test_tutorial001.py",
+            "tests/test_tutorial/test_request_forms/test_tutorial001.py",
+            "tests/test_request_body_parameters_media_type.py",
+            "tests/test_union_form_normalization.py",
+            "tests/test_tutorial/test_request_form_models/test_tutorial003.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/h06__E.json"
+    },
+    {
+      "task_id": "s01",
+      "arm": "A",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 7,
+      "f2p_total": 7,
+      "p2p_passed": 4394,
+      "p2p_total": 4394,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 30.95,
+      "turns": 12,
+      "tool_calls": 10,
+      "finished": true,
+      "bookkeeping_calls": 5,
+      "retrieval_calls": 0,
+      "execution_calls": 5,
+      "bookkeeping_pct": 50.0,
+      "retrieval_inclusive_pct": 50.0,
+      "wall_clock_s": 34.96,
+      "setup_s": 0.0,
+      "executor_input_tokens": 25506,
+      "executor_cached_input_tokens": 12928,
+      "executor_output_tokens": 1280,
+      "executor_cost_usd": 0.0020270799999999997,
+      "modeled_sonnet_cost_usd": 0.039249,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.002027,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s01__A.json"
+    },
+    {
+      "task_id": "s01",
+      "arm": "B",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 7,
+      "f2p_total": 7,
+      "p2p_passed": 4394,
+      "p2p_total": 4394,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 30.8,
+      "turns": 18,
+      "tool_calls": 17,
+      "finished": true,
+      "bookkeeping_calls": 10,
+      "retrieval_calls": 1,
+      "execution_calls": 6,
+      "bookkeeping_pct": 58.82,
+      "retrieval_inclusive_pct": 64.71,
+      "wall_clock_s": 34.0,
+      "setup_s": 1.3,
+      "executor_input_tokens": 100722,
+      "executor_cached_input_tokens": 74880,
+      "executor_output_tokens": 2367,
+      "executor_cost_usd": 0.0045165,
+      "modeled_sonnet_cost_usd": 0.082842,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.004516,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_shared_upload.py",
+          "created": true
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s01__B.json"
+    },
+    {
+      "task_id": "s01",
+      "arm": "C",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 7,
+      "f2p_total": 7,
+      "p2p_passed": 4394,
+      "p2p_total": 4394,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 31.5,
+      "turns": 9,
+      "tool_calls": 8,
+      "finished": true,
+      "bookkeeping_calls": 2,
+      "retrieval_calls": 1,
+      "execution_calls": 5,
+      "bookkeeping_pct": 25.0,
+      "retrieval_inclusive_pct": 37.5,
+      "wall_clock_s": 122.03,
+      "setup_s": 102.66,
+      "executor_input_tokens": 33979,
+      "executor_cached_input_tokens": 21120,
+      "executor_output_tokens": 1113,
+      "executor_cost_usd": 0.0020536,
+      "modeled_sonnet_cost_usd": 0.03896,
+      "modeled_sonnet_total_usd": 0.069251,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.343985,
+      "savant_prompt_tokens": 2745644,
+      "savant_cached_tokens": 2745344,
+      "savant_cached_pct": 99.989,
+      "savant_cost_usd": 0.030291,
+      "savant_uncached_equivalent_usd": 0.277257,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.274734,
+      "steady_state_warm_cost_usd": 0.032345,
+      "total_cost_incl_cold_setup_usd": 0.307079,
+      "total_cost_usd": 0.032345,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2745644,
+          "cached_tokens": 2745344,
+          "cost_usd": 0.03029094,
+          "snap_adjudication_cost_usd": 0.000115,
+          "sufficient_evidence": 0.9986,
+          "uncached_equivalent_usd": 0.2772569,
+          "latency_s": 95.643,
+          "delta_tokens": 0,
+          "delta_rev": 0,
+          "citations": 6,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 6,
+            "exact": 6,
+            "shifted": 0,
+            "stripped": 0,
+            "grounding_rate": 1.0,
+            "commits_raw": 0,
+            "commits_verified": 0,
+            "commits_stripped": 0
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 290854,
+        "initial_delta_files": 238,
+        "compacted": true,
+        "warmed_after_compact": true,
+        "cold_setup_cost_usd": 0.274734,
+        "cold_setup_latency_s": 98.61,
+        "compact_s": 4.05,
+        "rebased_prefix_sha256": "2688442898fb2daf643002708d0e46dd77536fe13ec9f24fb156aad58219ad6d",
+        "rebased_base_tokens": 2868568,
+        "cold_setup_prompt_tokens": 2745389,
+        "cold_setup_cached_tokens": 0
+      },
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s01__C.json"
+    },
+    {
+      "task_id": "s01",
+      "arm": "D",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 6,
+      "f2p_total": 7,
+      "p2p_passed": 4394,
+      "p2p_total": 4394,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 65.79,
+      "turns": 21,
+      "tool_calls": 20,
+      "finished": true,
+      "bookkeeping_calls": 12,
+      "retrieval_calls": 1,
+      "execution_calls": 7,
+      "bookkeeping_pct": 60.0,
+      "retrieval_inclusive_pct": 65.0,
+      "wall_clock_s": 90.82,
+      "setup_s": 0.0,
+      "executor_input_tokens": 91179,
+      "executor_cached_input_tokens": 64000,
+      "executor_output_tokens": 4097,
+      "executor_cost_usd": 0.0054064,
+      "modeled_sonnet_cost_usd": 0.101728,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.005406,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s01__D.json"
+    },
+    {
+      "task_id": "s01",
+      "arm": "E",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 7,
+      "f2p_total": 7,
+      "p2p_passed": 4394,
+      "p2p_total": 4394,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 26.23,
+      "turns": 21,
+      "tool_calls": 20,
+      "finished": true,
+      "bookkeeping_calls": 9,
+      "retrieval_calls": 1,
+      "execution_calls": 10,
+      "bookkeeping_pct": 45.0,
+      "retrieval_inclusive_pct": 50.0,
+      "wall_clock_s": 120.44,
+      "setup_s": 0.0,
+      "executor_input_tokens": 116950,
+      "executor_cached_input_tokens": 89216,
+      "executor_output_tokens": 3687,
+      "executor_cost_usd": 0.00550906,
+      "modeled_sonnet_cost_usd": 0.10126,
+      "modeled_sonnet_total_usd": 0.123602,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.123602,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.022342,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.027851,
+      "total_cost_incl_cold_setup_usd": 0.027851,
+      "total_cost_usd": 0.027851,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.022342,
+          "latency_s": 5.593,
+          "files_in_tree": 1676,
+          "files_swept": 1500,
+          "snap_input_tokens": 558563,
+          "snap_calls": 21,
+          "hydrate": {
+            "hydrate_s": 0.837,
+            "hydrate_cost_usd": 0.002429,
+            "hydrate_snap_tokens": 60737,
+            "hydrate_snap_calls": 12,
+            "functions_ranked": 158,
+            "bodies_hydrated": 3,
+            "related_tests": 10
+          },
+          "files": [
+            "fastapi/dependencies/utils.py",
+            "starlette/starlette/datastructures.py",
+            "starlette/docs/release-notes.md",
+            "tests/test_request_params/test_file/test_nullable_and_defaults.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_required.py"
+        },
+        {
+          "path": "tests/test_request_params/test_file/test_required.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s01__E.json"
+    },
+    {
+      "task_id": "s02",
+      "arm": "A",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 0,
+      "f2p_total": 2,
+      "p2p_passed": 4186,
+      "p2p_total": 4186,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 35.19,
+      "turns": 30,
+      "tool_calls": 26,
+      "finished": false,
+      "bookkeeping_calls": 25,
+      "retrieval_calls": 0,
+      "execution_calls": 1,
+      "bookkeeping_pct": 96.15,
+      "retrieval_inclusive_pct": 96.15,
+      "wall_clock_s": 263.89,
+      "setup_s": 0.0,
+      "executor_input_tokens": 448683,
+      "executor_cached_input_tokens": 420992,
+      "executor_output_tokens": 11315,
+      "executor_cost_usd": 0.012636519999999998,
+      "modeled_sonnet_cost_usd": 0.210631,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.012637,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s02__A.json"
+    },
+    {
+      "task_id": "s02",
+      "arm": "B",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 2,
+      "f2p_total": 2,
+      "p2p_passed": 4186,
+      "p2p_total": 4186,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 48.72,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 18,
+      "retrieval_calls": 1,
+      "execution_calls": 9,
+      "bookkeeping_pct": 64.29,
+      "retrieval_inclusive_pct": 67.86,
+      "wall_clock_s": 267.97,
+      "setup_s": 1.36,
+      "executor_input_tokens": 588045,
+      "executor_cached_input_tokens": 521344,
+      "executor_output_tokens": 19714,
+      "executor_cost_usd": 0.021740540000000003,
+      "modeled_sonnet_cost_usd": 0.382676,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.021741,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "tests/test_request_params/test_repro_field_attrs.py",
+          "created": true
+        },
+        {
+          "path": "fastapi/_compat/v2.py"
+        },
+        {
+          "path": "fastapi/_compat/v2.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s02__B.json"
+    },
+    {
+      "task_id": "s02",
+      "arm": "C",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 2,
+      "f2p_total": 2,
+      "p2p_passed": 4186,
+      "p2p_total": 4186,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 46.36,
+      "turns": 14,
+      "tool_calls": 13,
+      "finished": true,
+      "bookkeeping_calls": 3,
+      "retrieval_calls": 1,
+      "execution_calls": 9,
+      "bookkeeping_pct": 23.08,
+      "retrieval_inclusive_pct": 30.77,
+      "wall_clock_s": 642.59,
+      "setup_s": 83.15,
+      "executor_input_tokens": 149327,
+      "executor_cached_input_tokens": 134912,
+      "executor_output_tokens": 3682,
+      "executor_cost_usd": 0.00463162,
+      "modeled_sonnet_cost_usd": 0.079141,
+      "modeled_sonnet_total_usd": 0.120704,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.39262,
+      "savant_prompt_tokens": 2716413,
+      "savant_cached_tokens": 2716288,
+      "savant_cached_pct": 99.995,
+      "savant_cost_usd": 0.041563,
+      "savant_uncached_equivalent_usd": 0.285771,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.271916,
+      "steady_state_warm_cost_usd": 0.046195,
+      "total_cost_incl_cold_setup_usd": 0.318111,
+      "total_cost_usd": 0.046195,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2716413,
+          "cached_tokens": 2716288,
+          "cost_usd": 0.04156252,
+          "snap_adjudication_cost_usd": 0.00025764,
+          "sufficient_evidence": 0.998,
+          "uncached_equivalent_usd": 0.2857708,
+          "latency_s": 542.279,
+          "delta_tokens": 0,
+          "delta_rev": 0,
+          "citations": 10,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 10,
+            "exact": 10,
+            "shifted": 0,
+            "stripped": 0,
+            "grounding_rate": 1.0,
+            "commits_raw": 10,
+            "commits_verified": 0,
+            "commits_stripped": 10
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 256412,
+        "initial_delta_files": 229,
+        "compacted": true,
+        "warmed_after_compact": true,
+        "cold_setup_cost_usd": 0.271916,
+        "cold_setup_latency_s": 79.15,
+        "compact_s": 4.0,
+        "rebased_prefix_sha256": "af227ae387adaf38dc0dd056ab4050c9130bef6cd872823630438e452bc82ba4",
+        "rebased_base_tokens": 2838493,
+        "cold_setup_prompt_tokens": 2716178,
+        "cold_setup_cached_tokens": 0
+      },
+      "edits": [
+        {
+          "path": "fastapi/_compat/v2.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "tests/test_request_params/test_field_options.py"
+        },
+        {
+          "path": "tests/test_request_params/test_field_options.py"
+        },
+        {
+          "path": "tests/test_request_params/test_field_options.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s02__C.json"
+    },
+    {
+      "task_id": "s02",
+      "arm": "D",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 2,
+      "f2p_total": 2,
+      "p2p_passed": 4186,
+      "p2p_total": 4186,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 45.58,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": false,
+      "bookkeeping_calls": 27,
+      "retrieval_calls": 1,
+      "execution_calls": 1,
+      "bookkeeping_pct": 93.1,
+      "retrieval_inclusive_pct": 96.55,
+      "wall_clock_s": 413.86,
+      "setup_s": 0.0,
+      "executor_input_tokens": 432590,
+      "executor_cached_input_tokens": 368640,
+      "executor_output_tokens": 21580,
+      "executor_cost_usd": 0.020871400000000002,
+      "modeled_sonnet_cost_usd": 0.380564,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.020871,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/_compat/v2.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s02__D.json"
+    },
+    {
+      "task_id": "s02",
+      "arm": "E",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 2,
+      "f2p_total": 2,
+      "p2p_passed": 4186,
+      "p2p_total": 4186,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 25.82,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": false,
+      "bookkeeping_calls": 27,
+      "retrieval_calls": 1,
+      "execution_calls": 1,
+      "bookkeeping_pct": 93.1,
+      "retrieval_inclusive_pct": 96.55,
+      "wall_clock_s": 867.28,
+      "setup_s": 0.0,
+      "executor_input_tokens": 706609,
+      "executor_cached_input_tokens": 627840,
+      "executor_output_tokens": 45210,
+      "executor_cost_usd": 0.036760299999999996,
+      "modeled_sonnet_cost_usd": 0.672422,
+      "modeled_sonnet_total_usd": 0.701329,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.701329,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.028907,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.065667,
+      "total_cost_incl_cold_setup_usd": 0.065667,
+      "total_cost_usd": 0.065667,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.028907,
+          "latency_s": 10.419,
+          "files_in_tree": 1671,
+          "files_swept": 1500,
+          "snap_input_tokens": 722661,
+          "snap_calls": 19,
+          "hydrate": {
+            "hydrate_s": 3.865,
+            "hydrate_cost_usd": 0.001961,
+            "hydrate_snap_tokens": 49017,
+            "hydrate_snap_calls": 8,
+            "functions_ranked": 95,
+            "bodies_hydrated": 7,
+            "related_tests": 10
+          },
+          "files": [
+            "fastapi/_compat/v2.py",
+            "fastapi/dependencies/utils.py",
+            "tests/test_request_params/test_default_validation.py",
+            "fastapi/params.py",
+            "tests/test_union_form_normalization.py",
+            "pydantic/pydantic/_internal/_generate_schema.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/_compat/v2.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/s02__E.json"
+    },
+    {
+      "task_id": "i01",
+      "arm": "A",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 34,
+      "f2p_total": 34,
+      "p2p_passed": 4984,
+      "p2p_total": 4984,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 51.74,
+      "turns": 30,
+      "tool_calls": 27,
+      "finished": true,
+      "bookkeeping_calls": 15,
+      "retrieval_calls": 0,
+      "execution_calls": 12,
+      "bookkeeping_pct": 55.56,
+      "retrieval_inclusive_pct": 55.56,
+      "wall_clock_s": 323.08,
+      "setup_s": 0.0,
+      "executor_input_tokens": 355351,
+      "executor_cached_input_tokens": 336512,
+      "executor_output_tokens": 16193,
+      "executor_cost_usd": 0.013345519999999998,
+      "modeled_sonnet_cost_usd": 0.233259,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.013346,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i01__A.json"
+    },
+    {
+      "task_id": "i01",
+      "arm": "B",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 34,
+      "f2p_total": 34,
+      "p2p_passed": 4984,
+      "p2p_total": 4984,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 38.85,
+      "turns": 30,
+      "tool_calls": 27,
+      "finished": true,
+      "bookkeeping_calls": 15,
+      "retrieval_calls": 1,
+      "execution_calls": 11,
+      "bookkeeping_pct": 55.56,
+      "retrieval_inclusive_pct": 59.26,
+      "wall_clock_s": 234.01,
+      "setup_s": 1.43,
+      "executor_input_tokens": 423687,
+      "executor_cached_input_tokens": 380928,
+      "executor_output_tokens": 24859,
+      "executor_cost_usd": 0.020514680000000004,
+      "modeled_sonnet_cost_usd": 0.372201,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.020515,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i01__B.json"
+    },
+    {
+      "task_id": "i01",
+      "arm": "C",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 34,
+      "f2p_total": 34,
+      "p2p_passed": 4984,
+      "p2p_total": 4984,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 48.34,
+      "turns": 30,
+      "tool_calls": 27,
+      "finished": true,
+      "bookkeeping_calls": 10,
+      "retrieval_calls": 1,
+      "execution_calls": 16,
+      "bookkeeping_pct": 37.04,
+      "retrieval_inclusive_pct": 40.74,
+      "wall_clock_s": 562.03,
+      "setup_s": 82.57,
+      "executor_input_tokens": 558323,
+      "executor_cached_input_tokens": 531200,
+      "executor_output_tokens": 27186,
+      "executor_cost_usd": 0.021617299999999996,
+      "modeled_sonnet_cost_usd": 0.379226,
+      "modeled_sonnet_total_usd": 0.416297,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.703617,
+      "savant_prompt_tokens": 2872218,
+      "savant_cached_tokens": 2871808,
+      "savant_cached_pct": 99.986,
+      "savant_cost_usd": 0.037071,
+      "savant_uncached_equivalent_usd": 0.295276,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.28732,
+      "steady_state_warm_cost_usd": 0.058688,
+      "total_cost_incl_cold_setup_usd": 0.346008,
+      "total_cost_usd": 0.058688,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2872218,
+          "cached_tokens": 2871808,
+          "cost_usd": 0.03707084,
+          "snap_adjudication_cost_usd": 0.00025776,
+          "sufficient_evidence": 0.9163,
+          "uncached_equivalent_usd": 0.2952758,
+          "latency_s": 162.517,
+          "delta_tokens": 0,
+          "delta_rev": 0,
+          "citations": 8,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 11,
+            "exact": 10,
+            "shifted": 0,
+            "stripped": 1,
+            "grounding_rate": 0.9091,
+            "commits_raw": 5,
+            "commits_verified": 5,
+            "commits_stripped": 0
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 834218,
+        "initial_delta_files": 1456,
+        "compacted": true,
+        "warmed_after_compact": true,
+        "cold_setup_cost_usd": 0.28732,
+        "cold_setup_latency_s": 78.32,
+        "compact_s": 4.25,
+        "rebased_prefix_sha256": "bcf1454efc5a329fce3cf947226a63c8a02eee40d81de0bf90d75b310ada7c99",
+        "rebased_base_tokens": 3000303,
+        "cold_setup_prompt_tokens": 2871895,
+        "cold_setup_cached_tokens": 0
+      },
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i01__C.json"
+    },
+    {
+      "task_id": "i01",
+      "arm": "D",
+      "passed": false,
+      "f2p_pass": false,
+      "p2p_pass": true,
+      "f2p_passed": 18,
+      "f2p_total": 34,
+      "p2p_passed": 4984,
+      "p2p_total": 4984,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 37.56,
+      "turns": 30,
+      "tool_calls": 28,
+      "finished": true,
+      "bookkeeping_calls": 18,
+      "retrieval_calls": 1,
+      "execution_calls": 9,
+      "bookkeeping_pct": 64.29,
+      "retrieval_inclusive_pct": 67.86,
+      "wall_clock_s": 539.44,
+      "setup_s": 0.0,
+      "executor_input_tokens": 490387,
+      "executor_cached_input_tokens": 457728,
+      "executor_output_tokens": 29386,
+      "executor_cost_usd": 0.02253618,
+      "modeled_sonnet_cost_usd": 0.404951,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.022536,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i01__D.json"
+    },
+    {
+      "task_id": "i01",
+      "arm": "E",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 34,
+      "f2p_total": 34,
+      "p2p_passed": 4984,
+      "p2p_total": 4984,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 28.4,
+      "turns": 23,
+      "tool_calls": 21,
+      "finished": true,
+      "bookkeeping_calls": 9,
+      "retrieval_calls": 1,
+      "execution_calls": 11,
+      "bookkeeping_pct": 42.86,
+      "retrieval_inclusive_pct": 47.62,
+      "wall_clock_s": 396.56,
+      "setup_s": 0.0,
+      "executor_input_tokens": 444565,
+      "executor_cached_input_tokens": 416256,
+      "executor_output_tokens": 25516,
+      "executor_cost_usd": 0.019751460000000002,
+      "modeled_sonnet_cost_usd": 0.353404,
+      "modeled_sonnet_total_usd": 0.375591,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.375591,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.022187,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.041938,
+      "total_cost_incl_cold_setup_usd": 0.041938,
+      "total_cost_usd": 0.041938,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.022187,
+          "latency_s": 10.03,
+          "files_in_tree": 1722,
+          "files_swept": 1500,
+          "snap_input_tokens": 554684,
+          "snap_calls": 18,
+          "hydrate": {
+            "hydrate_s": 4.521,
+            "hydrate_cost_usd": 0.002304,
+            "hydrate_snap_tokens": 57608,
+            "hydrate_snap_calls": 9,
+            "functions_ranked": 112,
+            "bodies_hydrated": 8,
+            "related_tests": 10
+          },
+          "files": [
+            "fastapi/dependencies/utils.py",
+            "tests/test_request_params/test_field_metadata.py",
+            "tests/test_multiple_parameter_models.py",
+            "tests/test_request_params/test_field_options.py",
+            "tests/test_upload_file_read_position.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        },
+        {
+          "path": "fastapi/dependencies/utils.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i01__E.json"
+    },
+    {
+      "task_id": "i02",
+      "arm": "A",
+      "passed": true,
+      "f2p_pass": true,
+      "p2p_pass": true,
+      "f2p_passed": 21,
+      "f2p_total": 21,
+      "p2p_passed": 4730,
+      "p2p_total": 4730,
+      "broken_tests": [],
+      "pytest_exit": 1,
+      "pytest_seconds": 37.44,
+      "turns": 18,
+      "tool_calls": 17,
+      "finished": true,
+      "bookkeeping_calls": 7,
+      "retrieval_calls": 0,
+      "execution_calls": 10,
+      "bookkeeping_pct": 41.18,
+      "retrieval_inclusive_pct": 41.18,
+      "wall_clock_s": 138.49,
+      "setup_s": 0.0,
+      "executor_input_tokens": 58381,
+      "executor_cached_input_tokens": 52096,
+      "executor_output_tokens": 5738,
+      "executor_cost_usd": 0.004018460000000001,
+      "modeled_sonnet_cost_usd": 0.07516,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.004018,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/concurrency.py"
+        },
+        {
+          "path": "fastapi/concurrency.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i02__A.json"
+    },
+    {
+      "task_id": "i02",
+      "arm": "B",
+      "passed": false,
+      "f2p_pass": true,
+      "p2p_pass": false,
+      "f2p_passed": 21,
+      "f2p_total": 21,
+      "p2p_passed": 4728,
+      "p2p_total": 4730,
+      "broken_tests": [
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[asyncio]",
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[trio]"
+      ],
+      "pytest_exit": 1,
+      "pytest_seconds": 48.39,
+      "turns": 16,
+      "tool_calls": 15,
+      "finished": true,
+      "bookkeeping_calls": 7,
+      "retrieval_calls": 1,
+      "execution_calls": 7,
+      "bookkeeping_pct": 46.67,
+      "retrieval_inclusive_pct": 53.33,
+      "wall_clock_s": 318.32,
+      "setup_s": 1.53,
+      "executor_input_tokens": 113205,
+      "executor_cached_input_tokens": 102784,
+      "executor_output_tokens": 13607,
+      "executor_cost_usd": 0.00887344,
+      "modeled_sonnet_cost_usd": 0.16719,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.008873,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/concurrency.py"
+        },
+        {
+          "path": "fastapi/concurrency.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i02__B.json"
+    },
+    {
+      "task_id": "i02",
+      "arm": "C",
+      "passed": false,
+      "f2p_pass": true,
+      "p2p_pass": false,
+      "f2p_passed": 21,
+      "f2p_total": 21,
+      "p2p_passed": 4728,
+      "p2p_total": 4730,
+      "broken_tests": [
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[asyncio]",
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[trio]"
+      ],
+      "pytest_exit": 1,
+      "pytest_seconds": 47.58,
+      "turns": 14,
+      "tool_calls": 13,
+      "finished": true,
+      "bookkeeping_calls": 3,
+      "retrieval_calls": 1,
+      "execution_calls": 9,
+      "bookkeeping_pct": 23.08,
+      "retrieval_inclusive_pct": 30.77,
+      "wall_clock_s": 400.67,
+      "setup_s": 86.49,
+      "executor_input_tokens": 88529,
+      "executor_cached_input_tokens": 63872,
+      "executor_output_tokens": 6302,
+      "executor_cost_usd": 0.00625542,
+      "modeled_sonnet_cost_usd": 0.118721,
+      "modeled_sonnet_total_usd": 0.154951,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.439217,
+      "savant_prompt_tokens": 2840890,
+      "savant_cached_tokens": 2840576,
+      "savant_cached_pct": 99.989,
+      "savant_cost_usd": 0.03623,
+      "savant_uncached_equivalent_usd": 0.29172,
+      "snap_cost_usd": 0.0,
+      "cold_setup_cost_usd": 0.284266,
+      "steady_state_warm_cost_usd": 0.042485,
+      "total_cost_incl_cold_setup_usd": 0.326751,
+      "total_cost_usd": 0.042485,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": 0,
+      "zerogrep_calls": [
+        {
+          "primitive": "surgical_brief",
+          "effort": "low",
+          "prompt_tokens": 2840890,
+          "cached_tokens": 2840576,
+          "cost_usd": 0.03623024,
+          "snap_adjudication_cost_usd": 0.00016208,
+          "sufficient_evidence": 0.9989,
+          "uncached_equivalent_usd": 0.29172,
+          "latency_s": 179.643,
+          "delta_tokens": 0,
+          "delta_rev": 0,
+          "citations": 13,
+          "unverified_delivered": 0,
+          "abstained": false,
+          "grounding": {
+            "total_raw": 13,
+            "exact": 13,
+            "shifted": 0,
+            "stripped": 0,
+            "grounding_rate": 1.0,
+            "commits_raw": 2,
+            "commits_verified": 1,
+            "commits_stripped": 1
+          }
+        }
+      ],
+      "zerogrep_setup": {
+        "initial_delta_tokens": 802301,
+        "initial_delta_files": 1442,
+        "compacted": true,
+        "warmed_after_compact": true,
+        "cold_setup_cost_usd": 0.284266,
+        "cold_setup_latency_s": 82.28,
+        "compact_s": 4.21,
+        "rebased_prefix_sha256": "0cf589e72e685a16903312062f48fc5408e06bfb26696f2ccfa655bdd5e2f596",
+        "rebased_base_tokens": 2968390,
+        "cold_setup_prompt_tokens": 2840630,
+        "cold_setup_cached_tokens": 0
+      },
+      "edits": [
+        {
+          "path": "fastapi/concurrency.py"
+        },
+        {
+          "path": "fastapi/concurrency.py"
+        },
+        {
+          "path": "tests/test_concurrency.py",
+          "created": true
+        },
+        {
+          "path": "tests/test_concurrency.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i02__C.json"
+    },
+    {
+      "task_id": "i02",
+      "arm": "D",
+      "passed": false,
+      "f2p_pass": true,
+      "p2p_pass": false,
+      "f2p_passed": 21,
+      "f2p_total": 21,
+      "p2p_passed": 4728,
+      "p2p_total": 4730,
+      "broken_tests": [
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[asyncio]",
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[trio]"
+      ],
+      "pytest_exit": 1,
+      "pytest_seconds": 48.86,
+      "turns": 15,
+      "tool_calls": 14,
+      "finished": true,
+      "bookkeeping_calls": 7,
+      "retrieval_calls": 1,
+      "execution_calls": 6,
+      "bookkeeping_pct": 50.0,
+      "retrieval_inclusive_pct": 57.14,
+      "wall_clock_s": 128.62,
+      "setup_s": 0.0,
+      "executor_input_tokens": 51461,
+      "executor_cached_input_tokens": 26752,
+      "executor_output_tokens": 13751,
+      "executor_cost_usd": 0.009613920000000001,
+      "modeled_sonnet_cost_usd": 0.189603,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "total_cost_usd": 0.009614,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/concurrency.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i02__D.json"
+    },
+    {
+      "task_id": "i02",
+      "arm": "E",
+      "passed": false,
+      "f2p_pass": true,
+      "p2p_pass": false,
+      "f2p_passed": 21,
+      "f2p_total": 21,
+      "p2p_passed": 4728,
+      "p2p_total": 4730,
+      "broken_tests": [
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[asyncio]",
+        "tests/test_concurrency.py::test_cancelled_wait_for_worker_does_not_enter_or_exit[trio]"
+      ],
+      "pytest_exit": 1,
+      "pytest_seconds": 28.57,
+      "turns": 30,
+      "tool_calls": 29,
+      "finished": true,
+      "bookkeeping_calls": 15,
+      "retrieval_calls": 1,
+      "execution_calls": 13,
+      "bookkeeping_pct": 51.72,
+      "retrieval_inclusive_pct": 55.17,
+      "wall_clock_s": 249.41,
+      "setup_s": 0.0,
+      "executor_input_tokens": 252694,
+      "executor_cached_input_tokens": 217472,
+      "executor_output_tokens": 30253,
+      "executor_cost_usd": 0.020823419999999995,
+      "modeled_sonnet_cost_usd": 0.394721,
+      "modeled_sonnet_total_usd": 0.420288,
+      "modeled_sonnet_total_incl_cold_setup_usd": 0.420288,
+      "savant_prompt_tokens": 0,
+      "savant_cached_tokens": 0,
+      "savant_cached_pct": null,
+      "savant_cached_pct_all_calls": null,
+      "guard_calls": 0,
+      "guard_ran": false,
+      "guard_blocked": false,
+      "guard_verdict": null,
+      "guard_prompt_tokens": 0,
+      "guard_cost_usd": 0.0,
+      "savant_cost_usd": 0.0,
+      "savant_uncached_equivalent_usd": 0.0,
+      "snap_cost_usd": 0.025567,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.04639,
+      "total_cost_incl_cold_setup_usd": 0.04639,
+      "total_cost_usd": 0.04639,
+      "total_cost_basis": "executor_actual",
+      "unverified_citations_delivered": null,
+      "zerogrep_calls": [
+        {
+          "primitive": "locate",
+          "cost_usd": 0.025567,
+          "latency_s": 8.224,
+          "files_in_tree": 1718,
+          "files_swept": 1500,
+          "snap_input_tokens": 639170,
+          "snap_calls": 18,
+          "hydrate": {
+            "hydrate_s": 3.016,
+            "hydrate_cost_usd": 0.001687,
+            "hydrate_snap_tokens": 42164,
+            "hydrate_snap_calls": 8,
+            "functions_ranked": 112,
+            "bodies_hydrated": 2,
+            "related_tests": 6
+          },
+          "files": [
+            "fastapi/concurrency.py",
+            "fastapi/dependencies/utils.py",
+            "tests/test_dependency_contextmanager.py",
+            "tests/test_dependency_after_yield_streaming.py"
+          ],
+          "error": null
+        }
+      ],
+      "zerogrep_setup": null,
+      "edits": [
+        {
+          "path": "fastapi/concurrency.py"
+        },
+        {
+          "path": "fastapi/concurrency.py"
+        },
+        {
+          "path": "tests/test_concurrency.py",
+          "created": true
+        },
+        {
+          "path": "tests/test_concurrency.py"
+        },
+        {
+          "path": "tests/test_concurrency.py"
+        }
+      ],
+      "error": null,
+      "executor": {
+        "provider": "subq",
+        "model": "subq-savant-1.4",
+        "modeled_model": "claude-sonnet-5-5"
+      },
+      "trace": "results/traces/i02__E.json"
+    }
+  ],
+  "summary": {
+    "A": {
+      "n": 10,
+      "pass_at_1": 0.7,
+      "pass_at_1_ci95": [
+        0.4,
+        1.0
+      ],
+      "passed": 7,
+      "mean_read_tool_calls": 17.9,
+      "mean_read_tool_calls_ci95": [
+        12.9,
+        22.7
+      ],
+      "bookkeeping_step_pct": 72.18,
+      "retrieval_inclusive_step_pct": 72.18,
+      "mean_retrieval_calls": 0.0,
+      "mean_total_turns": 26.7,
+      "mean_wall_clock_s": 244.103,
+      "mean_setup_s": 0.0,
+      "executor_tokens_used": 3432034,
+      "savant_cached_pct": null,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.121576,
+      "total_cost_incl_cold_setup_usd": 0.121576,
+      "total_cost_usd": 0.121576,
+      "modeled_sonnet_cost_usd": 2.128098,
+      "modeled_sonnet_total_usd": 2.128098,
+      "modeled_sonnet_total_incl_cold_setup_usd": 2.128098,
+      "savant_cost_usd": 0,
+      "snap_cost_usd": 0,
+      "unverified_citations_delivered": null,
+      "errors": 0
+    },
+    "B": {
+      "n": 10,
+      "pass_at_1": 0.6,
+      "pass_at_1_ci95": [
+        0.3,
+        0.9
+      ],
+      "passed": 6,
+      "mean_read_tool_calls": 17.1,
+      "mean_read_tool_calls_ci95": [
+        13.5,
+        20.6
+      ],
+      "bookkeeping_step_pct": 68.95,
+      "retrieval_inclusive_step_pct": 73.39,
+      "mean_retrieval_calls": 1.1,
+      "mean_total_turns": 26.6,
+      "mean_wall_clock_s": 265.888,
+      "mean_setup_s": 1.679,
+      "executor_tokens_used": 3821345,
+      "savant_cached_pct": null,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.150325,
+      "total_cost_incl_cold_setup_usd": 0.150325,
+      "total_cost_usd": 0.150325,
+      "modeled_sonnet_cost_usd": 2.680309,
+      "modeled_sonnet_total_usd": 2.680309,
+      "modeled_sonnet_total_incl_cold_setup_usd": 2.680309,
+      "savant_cost_usd": 0,
+      "snap_cost_usd": 0,
+      "unverified_citations_delivered": null,
+      "errors": 0
+    },
+    "C": {
+      "n": 10,
+      "pass_at_1": 0.7,
+      "pass_at_1_ci95": [
+        0.4,
+        1.0
+      ],
+      "passed": 7,
+      "mean_read_tool_calls": 7.0,
+      "mean_read_tool_calls_ci95": [
+        4.8,
+        9.2
+      ],
+      "bookkeeping_step_pct": 34.83,
+      "retrieval_inclusive_step_pct": 39.8,
+      "mean_retrieval_calls": 1.0,
+      "mean_total_turns": 21.4,
+      "mean_wall_clock_s": 416.696,
+      "mean_setup_s": 83.574,
+      "executor_tokens_used": 2440594,
+      "savant_cached_pct": 99.977,
+      "cold_setup_cost_usd": 2.457698,
+      "steady_state_warm_cost_usd": 0.444608,
+      "total_cost_incl_cold_setup_usd": 2.902306,
+      "total_cost_usd": 0.444608,
+      "modeled_sonnet_cost_usd": 1.448727,
+      "modeled_sonnet_total_usd": 1.810294,
+      "modeled_sonnet_total_incl_cold_setup_usd": 4.267992,
+      "savant_cost_usd": 0.361567,
+      "snap_cost_usd": 0,
+      "unverified_citations_delivered": 0,
+      "errors": 0
+    },
+    "D": {
+      "n": 10,
+      "pass_at_1": 0.5,
+      "pass_at_1_ci95": [
+        0.2,
+        0.8
+      ],
+      "passed": 5,
+      "mean_read_tool_calls": 16.8,
+      "mean_read_tool_calls_ci95": [
+        12.6,
+        20.8
+      ],
+      "bookkeeping_step_pct": 67.74,
+      "retrieval_inclusive_step_pct": 70.97,
+      "mean_retrieval_calls": 0.8,
+      "mean_total_turns": 26.3,
+      "mean_wall_clock_s": 278.144,
+      "mean_setup_s": 0.0,
+      "executor_tokens_used": 3472657,
+      "savant_cached_pct": null,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.137617,
+      "total_cost_incl_cold_setup_usd": 0.137617,
+      "total_cost_usd": 0.137617,
+      "modeled_sonnet_cost_usd": 2.452947,
+      "modeled_sonnet_total_usd": 2.452947,
+      "modeled_sonnet_total_incl_cold_setup_usd": 2.452947,
+      "savant_cost_usd": 0,
+      "snap_cost_usd": 0,
+      "unverified_citations_delivered": null,
+      "errors": 0
+    },
+    "E": {
+      "n": 10,
+      "pass_at_1": 0.7,
+      "pass_at_1_ci95": [
+        0.4,
+        1.0
+      ],
+      "passed": 7,
+      "mean_read_tool_calls": 15.3,
+      "mean_read_tool_calls_ci95": [
+        10.9,
+        19.9
+      ],
+      "bookkeeping_step_pct": 61.2,
+      "retrieval_inclusive_step_pct": 65.2,
+      "mean_retrieval_calls": 1.0,
+      "mean_total_turns": 26.6,
+      "mean_wall_clock_s": 402.65,
+      "mean_setup_s": 0.0,
+      "executor_tokens_used": 4154291,
+      "savant_cached_pct": null,
+      "cold_setup_cost_usd": 0.0,
+      "steady_state_warm_cost_usd": 0.431382,
+      "total_cost_incl_cold_setup_usd": 0.431382,
+      "total_cost_usd": 0.431382,
+      "modeled_sonnet_cost_usd": 3.188501,
+      "modeled_sonnet_total_usd": 3.442681,
+      "modeled_sonnet_total_incl_cold_setup_usd": 3.442681,
+      "savant_cost_usd": 0,
+      "snap_cost_usd": 0.25418,
+      "unverified_citations_delivered": null,
+      "errors": 0
+    },
+    "read_call_reduction_pct_C_vs_A": 60.89,
+    "read_call_reduction_pct_B_vs_A": 4.47,
+    "read_call_reduction_pct_D_vs_A": 6.15,
+    "read_call_reduction_pct_E_vs_A": 14.53
+  },
+  "ledger": ".bench_cache/ledgers/pillar3.jsonl"
+}

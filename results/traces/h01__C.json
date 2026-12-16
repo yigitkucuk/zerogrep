@@ -1,0 +1,746 @@
+{
+ "task_id": "h01",
+ "arm": "C",
+ "title": "\ud83d\udc1b Fix support for background tasks and headers from dependencies in `app.frontend()` (#16105)",
+ "kind": "historical",
+ "events": [
+  {
+   "turn": 1,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me start by asking ZeroGrep for a surgical brief on this task.",
+   "t": 3.124,
+   "cost_usd_cum": 0.000146
+  },
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "tool": "zerogrep_surgical_brief",
+   "category": "RETRIEVAL",
+   "summary": "zerogrep_surgical_brief(task='Fix app.frontend() so that responses from dependencies (headers/cookies set on i')",
+   "t": 3.124,
+   "cost_usd_cum": 0.000146
+  },
+  {
+   "turn": 1,
+   "type": "tool_result",
+   "tool": "zerogrep_surgical_brief",
+   "category": "RETRIEVAL",
+   "summary": "## ZeroGrep \u00b7 surgical_brief\nPreserve each request's SolvedDependency instead of discarding it: store it in the ASGI scope from _FrontendRouteGroup._solve_dependencies, then merge its raw response headers and compose its BackgroundTasks int",
+   "cache_hit_pct": 99.9,
+   "t": 244.543,
+   "cost_usd_cum": 0.036794
+  },
+  {
+   "turn": 2,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me read the relevant sections of fastapi/routing.py.",
+   "t": 247.016,
+   "cost_usd_cum": 0.037522
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 247.016,
+   "cost_usd_cum": 0.037522
+  },
+  {
+   "turn": 2,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 820-860 of 6436)\n820|             path=self.path_format,\n821|             call=self.endpoint,\n822|             dependencies=self.dependencies,\n823|         )\n824|         self.app = websocket_session(\n825|         ",
+   "t": 247.02,
+   "cost_usd_cum": 0.037522
+  },
+  {
+   "turn": 3,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now let me read the _FrontendStaticFiles class and _FrontendRouteGroup._solve_dependencies.",
+   "t": 248.523,
+   "cost_usd_cum": 0.038309
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 248.523,
+   "cost_usd_cum": 0.038309
+  },
+  {
+   "turn": 3,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 1880-1960 of 6436)\n1880| def _resolve_frontend_check_dir(\n1881|     *,\n1882|     directory: str | os.PathLike[str],\n1883|     check_dir: bool | Literal[\"auto\"],\n1884| ) -> bool:\n1885|     if check_dir != \"auto\":\n18",
+   "t": 248.525,
+   "cost_usd_cum": 0.038309
+  },
+  {
+   "turn": 4,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now the _FrontendRouteGroup._solve_dependencies section around line 2203-2240.",
+   "t": 250.775,
+   "cost_usd_cum": 0.038573
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 250.775,
+   "cost_usd_cum": 0.038573
+  },
+  {
+   "turn": 4,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 2180-2250 of 6436)\n2180|         match, child_scope, route = self._match(scope, prefix=prefix)\n2181|         if match == Match.NONE or route is None:\n2182|             raise HTTPException(status_code=404)\n2183|    ",
+   "t": 250.777,
+   "cost_usd_cum": 0.038573
+  },
+  {
+   "turn": 5,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now let me add the scope key constant.",
+   "t": 253.745,
+   "cost_usd_cum": 0.038818
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 253.745,
+   "cost_usd_cum": 0.038818
+  },
+  {
+   "turn": 5,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 253.748,
+   "cost_usd_cum": 0.038818
+  },
+  {
+   "turn": 6,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now update _solve_dependencies to publish and restore the solved result.",
+   "t": 259.789,
+   "cost_usd_cum": 0.039056
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 259.789,
+   "cost_usd_cum": 0.039056
+  },
+  {
+   "turn": 6,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 259.792,
+   "cost_usd_cum": 0.039056
+  },
+  {
+   "turn": 7,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now publish the solved result before yield and restore in finally.",
+   "t": 264.166,
+   "cost_usd_cum": 0.039241
+  },
+  {
+   "turn": 7,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 264.166,
+   "cost_usd_cum": 0.039241
+  },
+  {
+   "turn": 7,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 264.168,
+   "cost_usd_cum": 0.039241
+  },
+  {
+   "turn": 8,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now restore in finally.",
+   "t": 268.922,
+   "cost_usd_cum": 0.039704
+  },
+  {
+   "turn": 8,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 268.922,
+   "cost_usd_cum": 0.039704
+  },
+  {
+   "turn": 8,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 268.926,
+   "cost_usd_cum": 0.039704
+  },
+  {
+   "turn": 9,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now add the `__call__` override on `_FrontendStaticFiles`.",
+   "t": 284.951,
+   "cost_usd_cum": 0.040257
+  },
+  {
+   "turn": 9,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 284.951,
+   "cost_usd_cum": 0.040257
+  },
+  {
+   "turn": 9,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 284.955,
+   "cost_usd_cum": 0.040257
+  },
+  {
+   "turn": 10,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now let me run the existing frontend tests.",
+   "t": 289.725,
+   "cost_usd_cum": 0.040485
+  },
+  {
+   "turn": 10,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_frontend.py')",
+   "t": 289.725,
+   "cost_usd_cum": 0.040485
+  },
+  {
+   "turn": 10,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [ 78%]\n....................                                                     [100%]\n92 passed in 0.46s",
+   "t": 290.924,
+   "cost_usd_cum": 0.040485
+  },
+  {
+   "turn": 11,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me look at the existing dependency tests to match style.",
+   "t": 292.846,
+   "cost_usd_cum": 0.040689
+  },
+  {
+   "turn": 11,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_frontend.py')",
+   "t": 292.846,
+   "cost_usd_cum": 0.040689
+  },
+  {
+   "turn": 11,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_frontend.py (lines 350-420 of 1375)\n350|     app.include_router(frontend_router, prefix=\"/app\")\n351|     app.include_router(api_router)\n352|     included_frontend = next(\n353|         route\n354|         for route in app.router.ro",
+   "t": 292.848,
+   "cost_usd_cum": 0.040689
+  },
+  {
+   "turn": 12,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me check the imports at the top of the test file.",
+   "t": 294.695,
+   "cost_usd_cum": 0.04094
+  },
+  {
+   "turn": 12,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_frontend.py')",
+   "t": 294.695,
+   "cost_usd_cum": 0.04094
+  },
+  {
+   "turn": 12,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_frontend.py (lines 1-30 of 1375)\n1| import errno\n2| import os\n3| import runpy\n4| from contextlib import AsyncExitStack\n5| from pathlib import Path\n6| from typing import Literal\n7| \n8| import anyio\n9| import pytest\n10| from fastap",
+   "t": 294.697,
+   "cost_usd_cum": 0.04094
+  },
+  {
+   "turn": 13,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me add tests for headers/cookies, background tasks, and composed background tasks.",
+   "t": 313.96,
+   "cost_usd_cum": 0.041611
+  },
+  {
+   "turn": 13,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_frontend.py')",
+   "t": 313.96,
+   "cost_usd_cum": 0.041611
+  },
+  {
+   "turn": 13,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_frontend.py",
+   "t": 313.963,
+   "cost_usd_cum": 0.041611
+  },
+  {
+   "turn": 14,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Remove the unused helper class and add the needed imports.",
+   "t": 316.954,
+   "cost_usd_cum": 0.041823
+  },
+  {
+   "turn": 14,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_frontend.py')",
+   "t": 316.954,
+   "cost_usd_cum": 0.041823
+  },
+  {
+   "turn": 14,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_frontend.py",
+   "t": 316.957,
+   "cost_usd_cum": 0.041823
+  },
+  {
+   "turn": 15,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Update imports: BackgroundTasks, FileResponse.",
+   "t": 321.889,
+   "cost_usd_cum": 0.042072
+  },
+  {
+   "turn": 15,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_frontend.py')",
+   "t": 321.889,
+   "cost_usd_cum": 0.042072
+  },
+  {
+   "turn": 15,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_frontend.py",
+   "t": 321.891,
+   "cost_usd_cum": 0.042072
+  },
+  {
+   "turn": 16,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the frontend tests.",
+   "t": 325.164,
+   "cost_usd_cum": 0.042291
+  },
+  {
+   "turn": 16,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_frontend.py')",
+   "t": 325.164,
+   "cost_usd_cum": 0.042291
+  },
+  {
+   "turn": 16,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=1\n...................F\n=================================== FAILURES ===================================\n______________ test_frontend_dependency_background_tasks_compose _______________\n\ntmp_path = PosixPath('/private/var/folders/22/ctp",
+   "t": 326.462,
+   "cost_usd_cum": 0.042291
+  },
+  {
+   "turn": 17,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me inspect what routes exist for app.frontend.",
+   "t": 328.906,
+   "cost_usd_cum": 0.042524
+  },
+  {
+   "turn": 17,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='effective_low_priority_routes', path='fastapi/routing.py')",
+   "t": 328.907,
+   "cost_usd_cum": 0.042524
+  },
+  {
+   "turn": 17,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "1596:    _effective_low_priority_routes: list[\"_EffectiveRouteContext\"] = field(\n1599:    _effective_low_priority_routes_version: int | None = None\n1626:    def effective_low_priority_routes(self) -> list[\"_EffectiveRouteContext\"]:\n1628:   ",
+   "t": 328.936,
+   "cost_usd_cum": 0.042524
+  },
+  {
+   "turn": 18,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me see how frontend routes are stored for app.frontend by checking a simpler existing pattern.",
+   "t": 332.593,
+   "cost_usd_cum": 0.042784
+  },
+  {
+   "turn": 18,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='_FrontendStaticFiles|_FrontendRouteGroup', path='fastapi/routing.py')",
+   "t": 332.594,
+   "cost_usd_cum": 0.042784
+  },
+  {
+   "turn": 18,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "1484:        original_route: \"_FrontendRouteGroup\",\n1506:        if isinstance(self.original_route, _FrontendRouteGroup):\n1661:        if isinstance(route, _FrontendRouteGroup):\n1899:class _FrontendStaticFiles(StaticFiles):\n2082:        sel",
+   "t": 332.61,
+   "cost_usd_cum": 0.042784
+  },
+  {
+   "turn": 19,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "The frontend route group lives on `router._frontend_routes`, not in `routes`. Let me fix the test.",
+   "t": 336.438,
+   "cost_usd_cum": 0.043046
+  },
+  {
+   "turn": 19,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_frontend.py')",
+   "t": 336.438,
+   "cost_usd_cum": 0.043046
+  },
+  {
+   "turn": 19,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_frontend.py",
+   "t": 336.441,
+   "cost_usd_cum": 0.043046
+  },
+  {
+   "turn": 20,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the tests again.",
+   "t": 337.361,
+   "cost_usd_cum": 0.043227
+  },
+  {
+   "turn": 20,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_frontend.py')",
+   "t": 337.361,
+   "cost_usd_cum": 0.043227
+  },
+  {
+   "turn": 20,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=1\n...................F\n=================================== FAILURES ===================================\n______________ test_frontend_dependency_background_tasks_compose _______________\n\ntmp_path = PosixPath('/private/var/folders/22/ctp",
+   "t": 338.62,
+   "cost_usd_cum": 0.043227
+  },
+  {
+   "turn": 21,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me look at the _FrontendRouteGroup attributes.",
+   "t": 339.739,
+   "cost_usd_cum": 0.043443
+  },
+  {
+   "turn": 21,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 339.739,
+   "cost_usd_cum": 0.043443
+  },
+  {
+   "turn": 21,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 2070-2140 of 6469)\n2070|         path: str,\n2071|         *,\n2072|         directory: str | os.PathLike[str],\n2073|         fallback: Literal[\"auto\", \"index.html\", \"404.html\"] | None = \"auto\",\n2074|         check_d",
+   "t": 339.742,
+   "cost_usd_cum": 0.043443
+  },
+  {
+   "turn": 22,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Use the first route's app.",
+   "t": 343.856,
+   "cost_usd_cum": 0.043792
+  },
+  {
+   "turn": 22,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_frontend.py')",
+   "t": 343.857,
+   "cost_usd_cum": 0.043792
+  },
+  {
+   "turn": 22,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_frontend.py",
+   "t": 343.858,
+   "cost_usd_cum": 0.043792
+  },
+  {
+   "turn": 23,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the tests again.",
+   "t": 344.841,
+   "cost_usd_cum": 0.043991
+  },
+  {
+   "turn": 23,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_frontend.py')",
+   "t": 344.841,
+   "cost_usd_cum": 0.043991
+  },
+  {
+   "turn": 23,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [ 75%]\n.......................                                                  [100%]\n95 passed in 0.47s",
+   "t": 346.003,
+   "cost_usd_cum": 0.043991
+  },
+  {
+   "turn": 24,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run related test areas to check for regressions.",
+   "t": 349.182,
+   "cost_usd_cum": 0.044256
+  },
+  {
+   "turn": 24,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_dependency_utils.py tests/test_dependencies.py')",
+   "t": 349.182,
+   "cost_usd_cum": 0.044256
+  },
+  {
+   "turn": 24,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=4\nno tests ran in 0.02s\n\nERROR: file or directory not found: tests/test_dependency_utils.py",
+   "t": 349.791,
+   "cost_usd_cum": 0.044256
+  },
+  {
+   "turn": 25,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Find the right test files.",
+   "t": 350.696,
+   "cost_usd_cum": 0.044448
+  },
+  {
+   "turn": 25,
+   "type": "tool_call",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "find_files(glob='tests/*depend*')",
+   "t": 350.696,
+   "cost_usd_cum": 0.044448
+  },
+  {
+   "turn": 25,
+   "type": "tool_result",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "tests/memory_benchmarks/test_dependency_graph.py\ntests/memory_benchmarks/test_route_dependency_graph.py\ntests/test_dependencies_utils.py\ntests/test_dependency_after_yield_raise.py\ntests/test_dependency_after_yield_streaming.py\ntests/test_de",
+   "t": 350.801,
+   "cost_usd_cum": 0.044448
+  },
+  {
+   "turn": 26,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the broader dependency and routing tests.",
+   "t": 352.335,
+   "cost_usd_cum": 0.0447
+  },
+  {
+   "turn": 26,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_dependencies_utils.py tests/test_dependency_overrides.py tests/test_r')",
+   "t": 352.335,
+   "cost_usd_cum": 0.0447
+  },
+  {
+   "turn": 26,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n............................................                             [100%]\n44 passed in 0.32s",
+   "t": 353.268,
+   "cost_usd_cum": 0.0447
+  },
+  {
+   "turn": 27,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "All tests pass, including the new ones and existing dependency/frontend suites.",
+   "t": 357.752,
+   "cost_usd_cum": 0.045002
+  },
+  {
+   "turn": 27,
+   "type": "final",
+   "tool": "finish",
+   "category": "-",
+   "summary": "{\"summary\": \"Fixed app.frontend() to preserve dependency side effects: _FrontendRouteGroup._solve_dependencies now publishes the SolvedDependency in the ASGI scope (and restores it afterwards), and _FrontendStaticFiles.__call__ merges the dependency Response's raw headers/cookies into the served fil",
+   "t": 357.752,
+   "cost_usd_cum": 0.045002
+  },
+  {
+   "t": 357.752,
+   "turn": 27,
+   "type": "pytest",
+   "tool": "pytest",
+   "category": "-",
+   "summary": "hidden tests: F2P 1/1, P2P 3327/3327",
+   "cost_usd_cum": 0.045002,
+   "passed": true
+  }
+ ],
+ "final": {
+  "passed": true,
+  "f2p_pass": true,
+  "p2p_pass": true,
+  "wall_clock_s": 357.75,
+  "total_cost_usd": 0.045002
+ }
+}

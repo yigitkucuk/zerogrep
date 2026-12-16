@@ -1,0 +1,692 @@
+{
+ "task_id": "h02",
+ "arm": "C",
+ "title": "\ud83d\udc1b Fix repeated endpoint wrapping in included routers (#16414)",
+ "kind": "historical",
+ "events": [
+  {
+   "turn": 1,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Investigating where included routers rebuild the request handler per request.",
+   "t": 1.922,
+   "cost_usd_cum": 0.000137
+  },
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "tool": "zerogrep_surgical_brief",
+   "category": "RETRIEVAL",
+   "summary": "zerogrep_surgical_brief(task='In fastapi routing, included routers rebuild the ASGI request handler on every r')",
+   "t": 1.922,
+   "cost_usd_cum": 0.000137
+  },
+  {
+   "turn": 1,
+   "type": "tool_result",
+   "tool": "zerogrep_surgical_brief",
+   "category": "RETRIEVAL",
+   "summary": "## ZeroGrep \u00b7 surgical_brief\nIncluded routers are represented by _IncludedRouter instances whose effective_candidates() builds and memoizes _EffectiveRouteContext objects per inclusion context. Those contexts already contain the fully built",
+   "cache_hit_pct": 100.0,
+   "t": 255.376,
+   "cost_usd_cum": 0.037077
+  },
+  {
+   "turn": 2,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the relevant sections of routing.py to edit precisely.",
+   "t": 257.621,
+   "cost_usd_cum": 0.037729
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 257.621,
+   "cost_usd_cum": 0.037729
+  },
+  {
+   "turn": 2,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 1240-1320 of 6524)\n1240|             methods=methods,\n1241|             operation_id=operation_id,\n1242|             response_model_include=response_model_include,\n1243|             response_model_exclude=response_",
+   "t": 257.628,
+   "cost_usd_cum": 0.037729
+  },
+  {
+   "turn": 3,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the _EffectiveRouteContext dataclass and its helpers.",
+   "t": 258.976,
+   "cost_usd_cum": 0.037947
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 258.976,
+   "cost_usd_cum": 0.037947
+  },
+  {
+   "turn": 3,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 1400-1570 of 6524)\n1400|         )\n1401| \n1402|     def path_for(self, route: _RouteWithPath) -> str:\n1403|         return self.prefix + route.path\n1404| \n1405| \n1406| @dataclass\n1407| class _EffectiveRouteContext:",
+   "t": 258.979,
+   "cost_usd_cum": 0.037947
+  },
+  {
+   "turn": 4,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Checking whether _EffectiveRouteContext instances are ever copied or serialized, which would affect adding a lock field.",
+   "t": 268.435,
+   "cost_usd_cum": 0.038448
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='_EffectiveRouteContext|copy\\\\.(copy|deepcopy)\\\\(effective', path='fastapi/')",
+   "t": 268.435,
+   "cost_usd_cum": 0.038448
+  },
+  {
+   "turn": 4,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py:1407:class _EffectiveRouteContext:\nfastapi/routing.py:1464:    ) -> \"_EffectiveRouteContext\":\nfastapi/routing.py:1519:    ) -> \"_EffectiveRouteContext\":\nfastapi/routing.py:1580:    _route_context: _EffectiveRouteContext |",
+   "t": 268.475,
+   "cost_usd_cum": 0.038448
+  },
+  {
+   "turn": 5,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Adding the cached handler field and accessor to _EffectiveRouteContext, then using it in APIRoute.handle.",
+   "t": 281.296,
+   "cost_usd_cum": 0.038934
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 281.296,
+   "cost_usd_cum": 0.038934
+  },
+  {
+   "turn": 5,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 281.301,
+   "cost_usd_cum": 0.038934
+  },
+  {
+   "turn": 6,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Adding the get_asgi_app method after from_frontend_route_group.",
+   "t": 286.151,
+   "cost_usd_cum": 0.039212
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 286.151,
+   "cost_usd_cum": 0.039212
+  },
+  {
+   "turn": 6,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 286.155,
+   "cost_usd_cum": 0.039212
+  },
+  {
+   "turn": 7,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now using the cached app in APIRoute.handle.",
+   "t": 294.028,
+   "cost_usd_cum": 0.039501
+  },
+  {
+   "turn": 7,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 294.028,
+   "cost_usd_cum": 0.039501
+  },
+  {
+   "turn": 7,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 294.031,
+   "cost_usd_cum": 0.039501
+  },
+  {
+   "turn": 8,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Verifying the edited handle and dataclass, then running the relevant tests.",
+   "t": 296.288,
+   "cost_usd_cum": 0.039666
+  },
+  {
+   "turn": 8,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 296.288,
+   "cost_usd_cum": 0.039666
+  },
+  {
+   "turn": 8,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 1292-1316 of 6539)\n1292|         return match, child_scope\n1293| \n1294|     async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:\n1295|         effective_context = _get_scope_effective_route_c",
+   "t": 296.29,
+   "cost_usd_cum": 0.039666
+  },
+  {
+   "turn": 9,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the relevant existing test suites.",
+   "t": 302.809,
+   "cost_usd_cum": 0.039974
+  },
+  {
+   "turn": 9,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_router_include_context.py tests/test_route_scope.py tests/test_includ')",
+   "t": 302.809,
+   "cost_usd_cum": 0.039974
+  },
+  {
+   "turn": 9,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [ 79%]\n...................                                                      [100%]\n91 passed in 0.95s",
+   "t": 304.952,
+   "cost_usd_cum": 0.039974
+  },
+  {
+   "turn": 10,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running a broader sweep of tests touching routing, SSE, frontend, and dependency overrides.",
+   "t": 307.247,
+   "cost_usd_cum": 0.04015
+  },
+  {
+   "turn": 10,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_sse.py tests/test_stream_bare_type.py tests/test_frontend.py tests/te')",
+   "t": 307.247,
+   "cost_usd_cum": 0.04015
+  },
+  {
+   "turn": 10,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [ 38%]\n........................................................................ [ 77%]\n...........................................                              ",
+   "t": 309.59,
+   "cost_usd_cum": 0.04015
+  },
+  {
+   "turn": 11,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the full test suite to check for regressions.",
+   "t": 311.52,
+   "cost_usd_cum": 0.0403
+  },
+  {
+   "turn": 11,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest()",
+   "t": 311.52,
+   "cost_usd_cum": 0.0403
+  },
+  {
+   "turn": 11,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=1\n........................................................................ [ 20%]\n........................................................................ [ 22%]\n........................................................................ ",
+   "t": 350.797,
+   "cost_usd_cum": 0.0403
+  },
+  {
+   "turn": 12,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "The only failure is an unrelated telemetry integration test (dependency-version conflict in a subprocess). Running the remaining tests past it to confirm nothing else breaks.",
+   "t": 355.735,
+   "cost_usd_cum": 0.040637
+  },
+  {
+   "turn": 12,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_ws_router.py tests/test_webhooks_security.py tests/test_union_body.py')",
+   "t": 355.735,
+   "cost_usd_cum": 0.040637
+  },
+  {
+   "turn": 12,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n.....................................................................    [100%]\n\n\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 inline-snapshot \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Problems \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+   "t": 357.322,
+   "cost_usd_cum": 0.040637
+  },
+  {
+   "turn": 13,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Adding a regression test that verifies included routes build their handler once and cache per inclusion. Checking the test file's conventions first.",
+   "t": 362.242,
+   "cost_usd_cum": 0.040842
+  },
+  {
+   "turn": 13,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='def test_.*include.*(response_class|prefix)|get_request_handler', path='tests/test_router_include_context.py')",
+   "t": 362.242,
+   "cost_usd_cum": 0.040842
+  },
+  {
+   "turn": 13,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "523:def test_router_and_include_prefix_path_params_reach_endpoint_and_openapi():\n697:def test_included_starlette_mount_keeps_prefix_runtime_and_url_path_for():\n723:def test_included_starlette_host_keeps_prefix_runtime_and_url_path_for():\n83",
+   "t": 362.277,
+   "cost_usd_cum": 0.040842
+  },
+  {
+   "turn": 14,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the top of the test file for imports and conventions.",
+   "t": 363.567,
+   "cost_usd_cum": 0.041019
+  },
+  {
+   "turn": 14,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_router_include_context.py')",
+   "t": 363.567,
+   "cost_usd_cum": 0.041019
+  },
+  {
+   "turn": 14,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_router_include_context.py (lines 1-60 of 1076)\n1| import threading\n2| from collections.abc import Sequence\n3| from typing import Annotated, cast\n4| \n5| import pytest\n6| from fastapi import APIRouter, Body, Depends, FastAPI, Reque",
+   "t": 363.569,
+   "cost_usd_cum": 0.041019
+  },
+  {
+   "turn": 15,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the end of the test file to append a regression test.",
+   "t": 368.413,
+   "cost_usd_cum": 0.041351
+  },
+  {
+   "turn": 15,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_router_include_context.py')",
+   "t": 368.413,
+   "cost_usd_cum": 0.041351
+  },
+  {
+   "turn": 15,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_router_include_context.py (lines 1030-1076 of 1076)\n1030| def test_apirouter_matches_fallback_without_include_context():\n1031|     router = APIRouter()\n1032| \n1033|     def read_items(request):  # pragma: no cover\n1034|         r",
+   "t": 368.414,
+   "cost_usd_cum": 0.041351
+  },
+  {
+   "turn": 16,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Appending a regression test that counts handler constructions across repeated requests and multiple inclusions.",
+   "t": 382.308,
+   "cost_usd_cum": 0.04189
+  },
+  {
+   "turn": 16,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_router_include_context.py')",
+   "t": 382.309,
+   "cost_usd_cum": 0.04189
+  },
+  {
+   "turn": 16,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_router_include_context.py",
+   "t": 382.312,
+   "cost_usd_cum": 0.04189
+  },
+  {
+   "turn": 17,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the new test and the whole include-context test file.",
+   "t": 383.348,
+   "cost_usd_cum": 0.042114
+  },
+  {
+   "turn": 17,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_router_include_context.py')",
+   "t": 383.348,
+   "cost_usd_cum": 0.042114
+  },
+  {
+   "turn": 17,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=1\n...........................................F\n=================================== FAILURES ===================================\n____________ test_included_route_builds_handler_once_per_inclusion _____________\n\nmonkeypatch = <_pytest.mo",
+   "t": 384.826,
+   "cost_usd_cum": 0.042114
+  },
+  {
+   "turn": 18,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Included handlers are built lazily on first request, so the test must count after the first requests. Adjusting the test.",
+   "t": 392.881,
+   "cost_usd_cum": 0.043768
+  },
+  {
+   "turn": 18,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_router_include_context.py')",
+   "t": 392.881,
+   "cost_usd_cum": 0.043768
+  },
+  {
+   "turn": 18,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_router_include_context.py",
+   "t": 392.883,
+   "cost_usd_cum": 0.043768
+  },
+  {
+   "turn": 19,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the test file again.",
+   "t": 394.048,
+   "cost_usd_cum": 0.044021
+  },
+  {
+   "turn": 19,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_router_include_context.py')",
+   "t": 394.048,
+   "cost_usd_cum": 0.044021
+  },
+  {
+   "turn": 19,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=1\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n../../venvs/fastapi-0c88ba06de45/lib/python3.13/site-packages/starlette/testclient.py:354: in handle_request\n    raise exc\n../../venvs/fastapi-0c88ba06de45/lib/python3.13/site-packages",
+   "t": 395.661,
+   "cost_usd_cum": 0.044021
+  },
+  {
+   "turn": 20,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "The endpoint returns a list which PlainTextResponse can't render. Making it return a string.",
+   "t": 400.432,
+   "cost_usd_cum": 0.044453
+  },
+  {
+   "turn": 20,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_router_include_context.py')",
+   "t": 400.432,
+   "cost_usd_cum": 0.044453
+  },
+  {
+   "turn": 20,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_router_include_context.py",
+   "t": 400.434,
+   "cost_usd_cum": 0.044453
+  },
+  {
+   "turn": 21,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Updating the assertions for the string response.",
+   "t": 406.766,
+   "cost_usd_cum": 0.044828
+  },
+  {
+   "turn": 21,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_router_include_context.py')",
+   "t": 406.766,
+   "cost_usd_cum": 0.044828
+  },
+  {
+   "turn": 21,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_router_include_context.py",
+   "t": 406.768,
+   "cost_usd_cum": 0.044828
+  },
+  {
+   "turn": 22,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Re-running the test file.",
+   "t": 407.89,
+   "cost_usd_cum": 0.045245
+  },
+  {
+   "turn": 22,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_router_include_context.py')",
+   "t": 407.89,
+   "cost_usd_cum": 0.045245
+  },
+  {
+   "turn": 22,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n............................................                             [100%]\n44 passed in 0.43s",
+   "t": 409.375,
+   "cost_usd_cum": 0.045245
+  },
+  {
+   "turn": 23,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Full suite stopped at an unrelated telemetry failure; running the remaining test files that come after it to be thorough.",
+   "t": 416.301,
+   "cost_usd_cum": 0.045553
+  },
+  {
+   "turn": 23,
+   "type": "tool_call",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "find_files(glob='tests/test_t*.py')",
+   "t": 416.301,
+   "cost_usd_cum": 0.045553
+  },
+  {
+   "turn": 23,
+   "type": "tool_result",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_telemetry/__init__.py\ntests/test_telemetry/_otlp.py\ntests/test_telemetry/_subprocess.py\ntests/test_telemetry/conftest.py\ntests/test_telemetry/test_background.py\ntests/test_telemetry/test_data.py\ntests/test_telemetry/test_environm",
+   "t": 416.41,
+   "cost_usd_cum": 0.045553
+  },
+  {
+   "turn": 24,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Running the tutorial tests and remaining top-level routing-related files to be thorough.",
+   "t": 418.246,
+   "cost_usd_cum": 0.046074
+  },
+  {
+   "turn": 24,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_tutorial tests/test_translate.py tests/test_tuples.py tests/test_top_')",
+   "t": 418.246,
+   "cost_usd_cum": 0.046074
+  },
+  {
+   "turn": 24,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [  5%]\n........................................................................ [ 11%]\n........................................................................ ",
+   "t": 427.03,
+   "cost_usd_cum": 0.046074
+  },
+  {
+   "turn": 25,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Everything relevant passes; only the pre-existing telemetry subprocess test fails due to an environment dependency conflict. Calling finish.",
+   "t": 432.481,
+   "cost_usd_cum": 0.046426
+  },
+  {
+   "turn": 25,
+   "type": "final",
+   "tool": "finish",
+   "category": "-",
+   "summary": "{\"summary\": \"Cached the ASGI request handler per inclusion context so included routes no longer rebuild it on every request. Added `_request_handler` (plus a lock) to `_EffectiveRouteContext` with a `get_asgi_app(original_route)` accessor that builds `request_response(original_route.get_route_handle",
+   "t": 432.481,
+   "cost_usd_cum": 0.046426
+  },
+  {
+   "t": 432.481,
+   "turn": 25,
+   "type": "pytest",
+   "tool": "pytest",
+   "category": "-",
+   "summary": "hidden tests: F2P 2/3, P2P 3549/3549",
+   "cost_usd_cum": 0.046426,
+   "passed": false
+  }
+ ],
+ "final": {
+  "passed": false,
+  "f2p_pass": false,
+  "p2p_pass": true,
+  "wall_clock_s": 432.48,
+  "total_cost_usd": 0.046426
+ }
+}

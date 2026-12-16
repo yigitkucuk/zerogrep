@@ -1,0 +1,1096 @@
+{
+  "pillar": 1,
+  "status": "measured",
+  "mode": "full",
+  "generated_at": "2026-12-14T09:37:11Z",
+  "zerogrep_version": "0.1.0",
+  "corpus": {
+    "repos": [
+      {
+        "name": "fastapi",
+        "url": "https://github.com/fastapi/fastapi.git",
+        "ref": "0.140.13",
+        "commit": "628663f4f899c465da423bce681c7adf9a218948"
+      },
+      {
+        "name": "starlette",
+        "url": "https://github.com/encode/starlette.git",
+        "ref": "1.3.1",
+        "commit": "8ebffd0678570ddd5d5bb11c6f3c3c7fd4682ab9"
+      },
+      {
+        "name": "pydantic",
+        "url": "https://github.com/pydantic/pydantic.git",
+        "ref": "v2.13.4",
+        "commit": "cf67d4b3193c3fe43ede18612ed62785eee11382"
+      }
+    ],
+    "base_sha256": "c691c67b0ac0b605245c98fd443202312a7d4a12ff1cff2ca0a2ee85ecdda970",
+    "base_tokens_est": 2657046,
+    "token_multiplier": 1.0941,
+    "tiers": {
+      "T1_MANIFEST_DOCS": {
+        "units": 203,
+        "est_tokens": 584368
+      },
+      "T2_SOURCE": {
+        "units": 529,
+        "est_tokens": 364410
+      },
+      "T3_TESTS": {
+        "units": 637,
+        "est_tokens": 772345
+      },
+      "T4_GIT_HISTORY": {
+        "units": 300,
+        "est_tokens": 110692
+      },
+      "T5_EXTRA_REPOS": {
+        "units": 316,
+        "est_tokens": 812505
+      }
+    }
+  },
+  "config": {
+    "model": "subq-savant-1.4",
+    "reasoning_effort": "low",
+    "max_tokens": 20000,
+    "n_edits": 10,
+    "edit_ks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "stream": true
+  },
+  "edits": [
+    {
+      "k": 1,
+      "repo": "fastapi",
+      "files": [
+        "docs_src/first_steps/tutorial001_py310.py"
+      ],
+      "position": "early",
+      "description": "first-steps tutorial root message",
+      "question": "What JSON message does the root path operation of the first-steps tutorial app (docs_src/first_steps/tutorial001_py310.py) return right now? Put the message string in values.",
+      "expected": [
+        "Hello Repo RAM"
+      ]
+    },
+    {
+      "k": 2,
+      "repo": "fastapi",
+      "files": [
+        "fastapi/exception_handlers.py",
+        "fastapi/openapi/utils.py"
+      ],
+      "position": "middle",
+      "description": "validation-error status code (handler + OpenAPI)",
+      "question": "When request validation fails, which HTTP status code does FastAPI's default request-validation exception handler send, and which response status key does the generated OpenAPI document use for validation errors? Put the status code(s) in values.",
+      "expected": [
+        "409"
+      ]
+    },
+    {
+      "k": 3,
+      "repo": "fastapi",
+      "files": [
+        "fastapi/openapi/constants.py"
+      ],
+      "position": "middle",
+      "description": "OpenAPI $ref prefix",
+      "question": "What prefix does FastAPI currently use for `$ref` references to model schemas in the generated OpenAPI document? Put the exact prefix in values.",
+      "expected": [
+        "#/components/zg_models/"
+      ]
+    },
+    {
+      "k": 4,
+      "repo": "fastapi",
+      "files": [
+        "fastapi/security/api_key.py",
+        "fastapi/security/http.py"
+      ],
+      "position": "middle",
+      "description": "not-authenticated error detail (api_key + http security)",
+      "question": "What `detail` message does FastAPI's API-key / HTTP security dependency put in the HTTPException when a request has no credentials? Put the exact message in values.",
+      "expected": [
+        "Credentials required"
+      ]
+    },
+    {
+      "k": 5,
+      "repo": "fastapi",
+      "files": [
+        "fastapi/applications.py"
+      ],
+      "position": "middle",
+      "description": "default openapi_url (combined question over edits 1-5)",
+      "question": "Report the CURRENT value of each of the following, in this order, as the five entries of values: (a) the root message returned by the first-steps tutorial app, (b) the default HTTP status code of FastAPI's request-validation error handler, (c) the OpenAPI schema `$ref` prefix, (d) the security dependencies' not-authenticated `detail` message, (e) the default `openapi_url` of a FastAPI application.",
+      "expected": [
+        "Hello Repo RAM",
+        "409",
+        "#/components/zg_models/",
+        "Credentials required",
+        "/schema/openapi.json"
+      ]
+    },
+    {
+      "k": 6,
+      "repo": "fastapi",
+      "files": [
+        "fastapi/openapi/docs.py"
+      ],
+      "position": "middle",
+      "description": "Swagger UI dom_id default",
+      "question": "Which `dom_id` does FastAPI's default Swagger UI configuration (swagger_ui_default_parameters) mount into? Put the exact value in values.",
+      "expected": [
+        "#zerogrep-ui"
+      ]
+    },
+    {
+      "k": 7,
+      "repo": "starlette",
+      "files": [
+        "starlette/starlette/middleware/cors.py"
+      ],
+      "position": "late",
+      "description": "CORS preflight max_age (cross-repo)",
+      "question": "When a FastAPI app adds `fastapi.middleware.cors.CORSMiddleware` without specifying max_age, what Access-Control-Max-Age value is sent on preflight responses? Put the number in values.",
+      "expected": [
+        "1800"
+      ]
+    },
+    {
+      "k": 8,
+      "repo": "starlette",
+      "files": [
+        "starlette/starlette/middleware/gzip.py"
+      ],
+      "position": "late",
+      "description": "GZip minimum_size (cross-repo)",
+      "question": "What is the default `minimum_size` (in bytes) below which the GZip middleware used by FastAPI will not compress responses? Put the number in values.",
+      "expected": [
+        "4096"
+      ]
+    },
+    {
+      "k": 9,
+      "repo": "starlette",
+      "files": [
+        "starlette/starlette/requests.py"
+      ],
+      "position": "late",
+      "description": "multipart max_files default (cross-repo)",
+      "question": "By default, how many files may a multipart form parsed by `Request.form()` contain before Starlette rejects it? Put the number in values.",
+      "expected": [
+        "64"
+      ]
+    },
+    {
+      "k": 10,
+      "repo": "pydantic",
+      "files": [
+        "pydantic/pydantic/networks.py"
+      ],
+      "position": "late",
+      "description": "pydantic MAX_EMAIL_LENGTH (combined question over edits 1-10)",
+      "question": "Report the CURRENT value of each of the following, in this order, as the ten entries of values: (a) first-steps tutorial root message, (b) default request-validation error status code, (c) OpenAPI `$ref` prefix, (d) security not-authenticated detail message, (e) default `openapi_url`, (f) Swagger UI default `dom_id`, (g) default CORS preflight max_age, (h) default GZip minimum_size, (i) default multipart max_files, (j) the maximum email length pydantic's email validation allows.",
+      "expected": [
+        "Hello Repo RAM",
+        "409",
+        "#/components/zg_models/",
+        "Credentials required",
+        "/schema/openapi.json",
+        "#zerogrep-ui",
+        "1800",
+        "4096",
+        "64",
+        "320"
+      ]
+    }
+  ],
+  "offline_prefix_analysis": {
+    "naive_repack": [
+      {
+        "k": 1,
+        "prompt_tokens_est": 2657645,
+        "stable_prefix_tokens_est": 635832,
+        "max_cacheable_pct": 23.925,
+        "first_divergence_char": 1964570
+      },
+      {
+        "k": 2,
+        "prompt_tokens_est": 2657653,
+        "stable_prefix_tokens_est": 777593,
+        "max_cacheable_pct": 29.259,
+        "first_divergence_char": 2468933
+      },
+      {
+        "k": 3,
+        "prompt_tokens_est": 2657638,
+        "stable_prefix_tokens_est": 780777,
+        "max_cacheable_pct": 29.379,
+        "first_divergence_char": 2480186
+      },
+      {
+        "k": 4,
+        "prompt_tokens_est": 2657643,
+        "stable_prefix_tokens_est": 904881,
+        "max_cacheable_pct": 34.048,
+        "first_divergence_char": 2956213
+      },
+      {
+        "k": 5,
+        "prompt_tokens_est": 2657712,
+        "stable_prefix_tokens_est": 705352,
+        "max_cacheable_pct": 26.54,
+        "first_divergence_char": 2187097
+      },
+      {
+        "k": 6,
+        "prompt_tokens_est": 2657641,
+        "stable_prefix_tokens_est": 781087,
+        "max_cacheable_pct": 29.39,
+        "first_divergence_char": 2481209
+      },
+      {
+        "k": 7,
+        "prompt_tokens_est": 2657656,
+        "stable_prefix_tokens_est": 1949642,
+        "max_cacheable_pct": 73.359,
+        "first_divergence_char": 7205312
+      },
+      {
+        "k": 8,
+        "prompt_tokens_est": 2657648,
+        "stable_prefix_tokens_est": 1955158,
+        "max_cacheable_pct": 73.567,
+        "first_divergence_char": 7225646
+      },
+      {
+        "k": 9,
+        "prompt_tokens_est": 2657641,
+        "stable_prefix_tokens_est": 1963970,
+        "max_cacheable_pct": 73.899,
+        "first_divergence_char": 7257915
+      },
+      {
+        "k": 10,
+        "prompt_tokens_est": 2657743,
+        "stable_prefix_tokens_est": 2577080,
+        "max_cacheable_pct": 96.965,
+        "first_divergence_char": 9450173
+      }
+    ],
+    "diff_tail": [
+      {
+        "k": 1,
+        "prompt_tokens_est": 2657801,
+        "stable_prefix_tokens_est": 2657624,
+        "max_cacheable_pct": 99.993,
+        "first_divergence_char": 9723988
+      },
+      {
+        "k": 2,
+        "prompt_tokens_est": 2658054,
+        "stable_prefix_tokens_est": 2657735,
+        "max_cacheable_pct": 99.988,
+        "first_divergence_char": 9724334
+      },
+      {
+        "k": 3,
+        "prompt_tokens_est": 2658176,
+        "stable_prefix_tokens_est": 2657980,
+        "max_cacheable_pct": 99.993,
+        "first_divergence_char": 9725251
+      },
+      {
+        "k": 4,
+        "prompt_tokens_est": 2658392,
+        "stable_prefix_tokens_est": 2658120,
+        "max_cacheable_pct": 99.99,
+        "first_divergence_char": 9725683
+      },
+      {
+        "k": 5,
+        "prompt_tokens_est": 2658573,
+        "stable_prefix_tokens_est": 2658330,
+        "max_cacheable_pct": 99.991,
+        "first_divergence_char": 9726511
+      },
+      {
+        "k": 6,
+        "prompt_tokens_est": 2658623,
+        "stable_prefix_tokens_est": 2658444,
+        "max_cacheable_pct": 99.993,
+        "first_divergence_char": 9726906
+      },
+      {
+        "k": 7,
+        "prompt_tokens_est": 2658787,
+        "stable_prefix_tokens_est": 2658567,
+        "max_cacheable_pct": 99.992,
+        "first_divergence_char": 9727253
+      },
+      {
+        "k": 8,
+        "prompt_tokens_est": 2658954,
+        "stable_prefix_tokens_est": 2658717,
+        "max_cacheable_pct": 99.991,
+        "first_divergence_char": 9727761
+      },
+      {
+        "k": 9,
+        "prompt_tokens_est": 2659185,
+        "stable_prefix_tokens_est": 2658894,
+        "max_cacheable_pct": 99.989,
+        "first_divergence_char": 9728308
+      },
+      {
+        "k": 10,
+        "prompt_tokens_est": 2659422,
+        "stable_prefix_tokens_est": 2659129,
+        "max_cacheable_pct": 99.989,
+        "first_divergence_char": 9729014
+      }
+    ]
+  },
+  "turns": [
+    {
+      "k": 1,
+      "method": "naive_repack",
+      "question": "What JSON message does the root path operation of the first-steps tutorial app (docs_src/first_steps/tutorial001_py310.py) return right now? Put the message string in values.",
+      "expected": [
+        "Hello Repo RAM"
+      ],
+      "answer": {
+        "answer": "The root path operation is `@app.get(\"/\")` on `async def root()` in `docs_src/first_steps/tutorial001_py310.py`, and it currently returns `{\"message\": \"Hello Repo RAM\"}`. Note that `tests/test_tutorial/test_first_steps/test_tutorial001_tutorial002_tutorial003.py` asserts the response is `{\"message\": \"Hello World\"}`, so this edited string would make that test fail.",
+        "values": [
+          "Hello Repo RAM"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540196,
+      "cached_tokens": 597632,
+      "completion_tokens": 194,
+      "reasoning_tokens": 77,
+      "cache_hit_pct": 23.527,
+      "ttft_s": 93.819,
+      "total_s": 94.713,
+      "cost_usd": 0.20033,
+      "prefix_sha256": "f2b91457f3aa7d1813bef83ca4360d1e06f240a43ae9227d91d01965219f436b",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 283.666
+    },
+    {
+      "k": 2,
+      "method": "naive_repack",
+      "question": "When request validation fails, which HTTP status code does FastAPI's default request-validation exception handler send, and which response status key does the generated OpenAPI document use for validation errors? Put the status code(s) in values.",
+      "expected": [
+        "409"
+      ],
+      "answer": {
+        "answer": "FastAPI's default request-validation exception handler returns HTTP 409, and the generated OpenAPI document also records validation errors under the \"409\" response key.",
+        "values": [
+          ">409",
+          "409",
+          "409</code>"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540199,
+      "cached_tokens": 733184,
+      "completion_tokens": 618,
+      "reasoning_tokens": 566,
+      "cache_hit_pct": 28.863,
+      "ttft_s": 114.004,
+      "total_s": 115.091,
+      "cost_usd": 0.188342,
+      "prefix_sha256": "258760a0c148949d22332e6b9a2d41dbb16d302c3083450c896a2448a213b522",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 115.382
+    },
+    {
+      "k": 3,
+      "method": "naive_repack",
+      "question": "What prefix does FastAPI currently use for `$ref` references to model schemas in the generated OpenAPI document? Put the exact prefix in values.",
+      "expected": [
+        "#/components/zg_models/"
+      ],
+      "answer": {
+        "answer": "FastAPI currently uses the prefix `#/components/zg_models/` for `$ref` references to model schemas in the generated OpenAPI document (with `REF_TEMPLATE = \"#/components/zg_models/{model}\"`).",
+        "values": [
+          "#/components/zg_models/",
+          "#/components/zg_models/{model}"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540187,
+      "cached_tokens": 736256,
+      "completion_tokens": 189,
+      "reasoning_tokens": 103,
+      "cache_hit_pct": 28.984,
+      "ttft_s": 85.861,
+      "total_s": 86.926,
+      "cost_usd": 0.18785,
+      "prefix_sha256": "2aa481f27e843939550c2d8c53dc84b2f10176cc4b740145ecc41b3166ac04dd",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 87.227
+    },
+    {
+      "k": 4,
+      "method": "naive_repack",
+      "question": "What `detail` message does FastAPI's API-key / HTTP security dependency put in the HTTPException when a request has no credentials? Put the exact message in values.",
+      "expected": [
+        "Credentials required"
+      ],
+      "answer": {
+        "answer": "For the API-key and HTTP-base security dependencies, when no credentials are provided, FastAPI raises a 401 HTTPException whose `detail` is the exact string `Credentials required` (with a `WWW-Authenticate` challenge header). For comparison, the OAuth2 scheme uses `Not authenticated` instead.",
+        "values": [
+          "Credentials required",
+          "Not authenticated",
+          "APIKey",
+          "Bearer",
+          "Basic",
+          "Digest",
+          "Other",
+          "OAuth2PasswordBearer",
+          "OpenIdConnect",
+          "OAuth2AuthorizationCodeBearer",
+          "HTTPBase",
+          "HTTPBasic",
+          "HTTPBearer",
+          "HTTPDigest",
+          "APIKeyCookie",
+          "APIKeyHeader",
+          "APIKeyQuery",
+          "OAuth2",
+          "SecurityScopes",
+          "HTTPAuthorizationCredentials",
+          "HTTPBasicCredentials",
+          "OAuth2PasswordRequestForm",
+          "OAuth2PasswordRequestFormStrict",
+          "SecurityBase",
+          "APIKeyBase",
+          "HTTPBaseModel",
+          "HTTPBearerModel",
+          "OAuth2Model",
+          "OAuthFlowsModel",
+          "OpenIdConnectModel",
+          "APIKeyModel",
+          "APIKeyIn",
+          "SecurityBaseModel",
+          "Request",
+          "HTTP_401_UNAUTHORIZED",
+          "make_authenticate_headers",
+          "make_not_authenticated_error",
+          "check_api_key",
+          "get_authorization_scheme_param",
+          "auto_error",
+          "scheme_name",
+          "description",
+          "realm",
+          "scopes",
+          "scope_str",
+          "tokenUrl",
+          "refreshUrl",
+          "openIdConnectUrl",
+          "bearerFormat",
+          "flows",
+          "model",
+          "scheme",
+          "in_",
+          "name",
+          "__call__",
+          "param",
+          "credentials",
+          "username",
+          "password",
+          "authorization",
+          "api_key",
+          "session",
+          "key",
+          "headers",
+          "WWW-Authenticate",
+          "Authorization",
+          "grant_type",
+          "scope",
+          "client_id",
+          "client_secret",
+          "token_type",
+          "access_token",
+          "FastAPI",
+          "Depends",
+          "Security",
+          "TestClient",
+          "response.json()",
+          "response.headers",
+          "status_code",
+          "401",
+          "403",
+          "422",
+          "200",
+          "detail",
+          "Not Found",
+          "{\"detail\": \"Not authenticated\"}",
+          "{\"detail\": \"Credentials required\"}"
+        ]
+      },
+      "correct": false,
+      "prompt_tokens": 2540190,
+      "cached_tokens": 855808,
+      "completion_tokens": 1011,
+      "reasoning_tokens": 614,
+      "cache_hit_pct": 33.691,
+      "ttft_s": 86.031,
+      "total_s": 92.446,
+      "cost_usd": 0.177502,
+      "prefix_sha256": "eda6980cdd6ec58f5e54c289725577ece80a44b7df5c3b36c4850c6e98420a78",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 92.745
+    },
+    {
+      "k": 5,
+      "method": "naive_repack",
+      "question": "Report the CURRENT value of each of the following, in this order, as the five entries of values: (a) the root message returned by the first-steps tutorial app, (b) the default HTTP status code of FastAPI's request-validation error handler, (c) the OpenAPI schema `$ref` prefix, (d) the security dependencies' not-authenticated `detail` message, (e) the default `openapi_url` of a FastAPI application.",
+      "expected": [
+        "Hello Repo RAM",
+        "409",
+        "#/components/zg_models/",
+        "Credentials required",
+        "/schema/openapi.json"
+      ],
+      "answer": {
+        "answer": "values",
+        "values": [
+          "Hello Repo RAM",
+          "409",
+          "#/components/zg_models/",
+          "Not authenticated (OAuth2/OpenID Connect; API key and HTTP-base schemes currently use \"Credentials required\")",
+          "/schema/openapi.json"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540255,
+      "cached_tokens": 664320,
+      "completion_tokens": 2897,
+      "reasoning_tokens": 2828,
+      "cache_hit_pct": 26.152,
+      "ttft_s": 119.854,
+      "total_s": 120.648,
+      "cost_usd": 0.195685,
+      "prefix_sha256": "866b1451931a01948ddad43a27b13b1d73b7ffae1d2af64aec4b7fac6e2822e1",
+      "attempts": 2,
+      "streamed": true,
+      "wall_s": 137.97
+    },
+    {
+      "k": 6,
+      "method": "naive_repack",
+      "question": "Which `dom_id` does FastAPI's default Swagger UI configuration (swagger_ui_default_parameters) mount into? Put the exact value in values.",
+      "expected": [
+        "#zerogrep-ui"
+      ],
+      "answer": {
+        "answer": "Swagger UI is mounted into `#zerogrep-ui`",
+        "values": [
+          "#zerogrep-ui"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540191,
+      "cached_tokens": 736640,
+      "completion_tokens": 121,
+      "reasoning_tokens": 92,
+      "cache_hit_pct": 28.999,
+      "ttft_s": 66.192,
+      "total_s": 66.431,
+      "cost_usd": 0.187782,
+      "prefix_sha256": "aec92c99cb8f6f21711962d2fb9f47fe6ebf26f94998f63a6c575a3f0d7bbd92",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 66.729
+    },
+    {
+      "k": 7,
+      "method": "naive_repack",
+      "question": "When a FastAPI app adds `fastapi.middleware.cors.CORSMiddleware` without specifying max_age, what Access-Control-Max-Age value is sent on preflight responses? Put the number in values.",
+      "expected": [
+        "1800"
+      ],
+      "answer": {
+        "answer": "1800",
+        "values": [
+          "1800"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540205,
+      "cached_tokens": 1853824,
+      "completion_tokens": 206,
+      "reasoning_tokens": 188,
+      "cache_hit_pct": 72.979,
+      "ttft_s": 48.414,
+      "total_s": 48.891,
+      "cost_usd": 0.087279,
+      "prefix_sha256": "f71ce962a571ef1c18e61b34564666b315caf02bfdcf337d033c93ed4bb05b7e",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 49.186
+    },
+    {
+      "k": 8,
+      "method": "naive_repack",
+      "question": "What is the default `minimum_size` (in bytes) below which the GZip middleware used by FastAPI will not compress responses? Put the number in values.",
+      "expected": [
+        "4096"
+      ],
+      "answer": {
+        "answer": "minimum_size",
+        "values": [
+          "GZipMiddleware",
+          "minimum_size=4096"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540193,
+      "cached_tokens": 1859200,
+      "completion_tokens": 3100,
+      "reasoning_tokens": 3067,
+      "cache_hit_pct": 73.191,
+      "ttft_s": 104.819,
+      "total_s": 105.516,
+      "cost_usd": 0.088241,
+      "prefix_sha256": "951b5d6afeca6c1450305dcf515d4632b3315df55b9ec5e51b0dd17c61d944d0",
+      "attempts": 2,
+      "streamed": true,
+      "wall_s": 179.683
+    },
+    {
+      "k": 9,
+      "method": "naive_repack",
+      "question": "By default, how many files may a multipart form parsed by `Request.form()` contain before Starlette rejects it? Put the number in values.",
+      "expected": [
+        "64"
+      ],
+      "answer": {
+        "answer": "{",
+        "values": []
+      },
+      "correct": false,
+      "prompt_tokens": 2540188,
+      "cached_tokens": 1867648,
+      "completion_tokens": 342,
+      "reasoning_tokens": 318,
+      "cache_hit_pct": 73.524,
+      "ttft_s": 71.27,
+      "total_s": 73.034,
+      "cost_usd": 0.086101,
+      "prefix_sha256": "4f7dd7b3e7a7834b77304e1d86ea9ea89df9cdd933cd128b8f1740b062683de7",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 393.318
+    },
+    {
+      "k": 10,
+      "method": "naive_repack",
+      "question": "Report the CURRENT value of each of the following, in this order, as the ten entries of values: (a) first-steps tutorial root message, (b) default request-validation error status code, (c) OpenAPI `$ref` prefix, (d) security not-authenticated detail message, (e) default `openapi_url`, (f) Swagger UI default `dom_id`, (g) default CORS preflight max_age, (h) default GZip minimum_size, (i) default multipart max_files, (j) the maximum email length pydantic's email validation allows.",
+      "expected": [
+        "Hello Repo RAM",
+        "409",
+        "#/components/zg_models/",
+        "Credentials required",
+        "/schema/openapi.json",
+        "#zerogrep-ui",
+        "1800",
+        "4096",
+        "64",
+        "320"
+      ],
+      "answer": {
+        "answer": "Here is the JSON output with the ten requested values in order:\n\n{\n  \"values\": [\n    \"Hello Repo RAM\",\n    409,\n    \"#/components/zg_models/\",\n    \"Not authenticated\",\n    \"/schema/openapi.json\",\n    \"#zerogrep-ui\",\n    1800,\n    4096,\n    1000,\n    320\n  ]\n}",
+        "values": [
+          "Hello Repo RAM",
+          "409",
+          "#/components/zg_models/",
+          "Not authenticated",
+          "/schema/openapi.json",
+          "#zerogrep-ui",
+          "1800",
+          "4096",
+          "1000",
+          "320"
+        ]
+      },
+      "correct": false,
+      "prompt_tokens": 2540284,
+      "cached_tokens": 2462592,
+      "completion_tokens": 2608,
+      "reasoning_tokens": 2437,
+      "cache_hit_pct": 96.942,
+      "ttft_s": 83.025,
+      "total_s": 85.742,
+      "cost_usd": 0.033699,
+      "prefix_sha256": "6c8a4d38cb3d8e034eff993eb8820d902538e34ddfc487eca0ef7562e029c319",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 86.268
+    },
+    {
+      "k": 1,
+      "method": "diff_tail",
+      "question": "What JSON message does the root path operation of the first-steps tutorial app (docs_src/first_steps/tutorial001_py310.py) return right now? Put the message string in values.",
+      "expected": [
+        "Hello Repo RAM"
+      ],
+      "answer": {
+        "answer": "The root path operation `root()` in `docs_src/first_steps/tutorial001_py310.py` currently returns `{\"message\": \"Hello Repo RAM\"}` (the base snapshot had `\"Hello World\"`, but the working-tree delta rev 1 changed that line).",
+        "values": [
+          "Hello Repo RAM",
+          "docs_src/first_steps/tutorial001_py310.py",
+          "return {\"message\": \"Hello Repo RAM\"}"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540353,
+      "cached_tokens": 2540160,
+      "completion_tokens": 132,
+      "reasoning_tokens": 24,
+      "cache_hit_pct": 99.992,
+      "ttft_s": 35.536,
+      "total_s": 35.871,
+      "cost_usd": 0.025487,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 381.507
+    },
+    {
+      "k": 2,
+      "method": "diff_tail",
+      "question": "When request validation fails, which HTTP status code does FastAPI's default request-validation exception handler send, and which response status key does the generated OpenAPI document use for validation errors? Put the status code(s) in values.",
+      "expected": [
+        "409"
+      ],
+      "answer": {
+        "answer": "In the current working tree, FastAPI's default request-validation exception handler responds with HTTP 409 Conflict instead of the historical 422, and the OpenAPI generator likewise registers the validation-error response under the \"409\" status key.",
+        "values": [
+          "409"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540593,
+      "cached_tokens": 2540288,
+      "completion_tokens": 414,
+      "reasoning_tokens": 350,
+      "cache_hit_pct": 99.988,
+      "ttft_s": 38.414,
+      "total_s": 39.299,
+      "cost_usd": 0.02564,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 2,
+      "streamed": true,
+      "wall_s": 313.584
+    },
+    {
+      "k": 3,
+      "method": "diff_tail",
+      "question": "What prefix does FastAPI currently use for `$ref` references to model schemas in the generated OpenAPI document? Put the exact prefix in values.",
+      "expected": [
+        "#/components/zg_models/"
+      ],
+      "answer": {
+        "answer": "FastAPI currently uses `#/components/zg_models/` as the prefix for `$ref` references to model schemas in the generated OpenAPI document.",
+        "values": [
+          "#/components/zg_models/",
+          "#/components/zg_models/{model}"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540724,
+      "cached_tokens": 2540416,
+      "completion_tokens": 123,
+      "reasoning_tokens": 58,
+      "cache_hit_pct": 99.988,
+      "ttft_s": 46.996,
+      "total_s": 48.187,
+      "cost_usd": 0.025496,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 48.521
+    },
+    {
+      "k": 4,
+      "method": "diff_tail",
+      "question": "What `detail` message does FastAPI's API-key / HTTP security dependency put in the HTTPException when a request has no credentials? Put the exact message in values.",
+      "expected": [
+        "Credentials required"
+      ],
+      "answer": {
+        "answer": "When no credentials are provided, the API-key and HTTP security dependencies raise an HTTPException with the detail message \"Credentials required\" (changed from the older \"Not authenticated\").",
+        "values": [
+          "Credentials required",
+          "APIKey",
+          "Basic",
+          "Bearer",
+          "Digest",
+          "Other",
+          "401 Unauthorized",
+          "WWW-Authenticate header",
+          "auto_error=False",
+          "None instead of an error",
+          "make_not_authenticated_error()",
+          "fastapi/security/api_key.py",
+          "fastapi/security/http.py",
+          "docs/en/docs/how-to/authentication-error-status-code.md",
+          "0.122.0",
+          "403 Forbidden (old behavior)",
+          "HTTPBasic(realm=...)",
+          "f'Basic realm=\"{self.realm}\"'",
+          "Credentials required (or Not authenticated with fastapi older than the change)",
+          "HTTP_401_UNAUTHORIZED",
+          "detail=\"Credentials required\"",
+          "detail=\"Not authenticated\" (base snapshot, superseded by delta rev 4)"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2540938,
+      "cached_tokens": 2540544,
+      "completion_tokens": 574,
+      "reasoning_tokens": 354,
+      "cache_hit_pct": 99.984,
+      "ttft_s": 48.548,
+      "total_s": 53.392,
+      "cost_usd": 0.025732,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 69.684
+    },
+    {
+      "k": 5,
+      "method": "diff_tail",
+      "question": "Report the CURRENT value of each of the following, in this order, as the five entries of values: (a) the root message returned by the first-steps tutorial app, (b) the default HTTP status code of FastAPI's request-validation error handler, (c) the OpenAPI schema `$ref` prefix, (d) the security dependencies' not-authenticated `detail` message, (e) the default `openapi_url` of a FastAPI application.",
+      "expected": [
+        "Hello Repo RAM",
+        "409",
+        "#/components/zg_models/",
+        "Credentials required",
+        "/schema/openapi.json"
+      ],
+      "answer": {
+        "answer": "ok",
+        "values": [
+          "Hello Repo RAM",
+          "409",
+          "#/components/zg_models/",
+          "Credentials required",
+          "/schema/openapi.json"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2541111,
+      "cached_tokens": 2540800,
+      "completion_tokens": 747,
+      "reasoning_tokens": 707,
+      "cache_hit_pct": 99.988,
+      "ttft_s": 51.813,
+      "total_s": 52.586,
+      "cost_usd": 0.025813,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 129.64
+    },
+    {
+      "k": 6,
+      "method": "diff_tail",
+      "question": "Which `dom_id` does FastAPI's default Swagger UI configuration (swagger_ui_default_parameters) mount into? Put the exact value in values.",
+      "expected": [
+        "#zerogrep-ui"
+      ],
+      "answer": {
+        "answer": "In the current version of fastapi/openapi/docs.py, the default `swagger_ui_default_parameters` sets `dom_id` to `#zerogrep-ui` (a rev-6 delta changed it from the original `#swagger-ui`).",
+        "values": [
+          "#zerogrep-ui"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2541160,
+      "cached_tokens": 2540928,
+      "completion_tokens": 122,
+      "reasoning_tokens": 50,
+      "cache_hit_pct": 99.991,
+      "ttft_s": 28.243,
+      "total_s": 29.561,
+      "cost_usd": 0.025493,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 2,
+      "streamed": true,
+      "wall_s": 86.876
+    },
+    {
+      "k": 7,
+      "method": "diff_tail",
+      "question": "When a FastAPI app adds `fastapi.middleware.cors.CORSMiddleware` without specifying max_age, what Access-Control-Max-Age value is sent on preflight responses? Put the number in values.",
+      "expected": [
+        "1800"
+      ],
+      "answer": {
+        "answer": "When `max_age` isn't specified, the preflight response's `Access-Control-Max-Age` header is set from the middleware's default. In the current version of `starlette/starlette/middleware/cors.py` (delta rev 7) that default is `max_age: int = 1800`, and it is emitted as `preflight_headers[\"Access-Control-Max-Age\"] = str(max_age)` on every preflight response. FastAPI re-exports the same class, so `fastapi.middleware.cors.CORSMiddleware` behaves identically.",
+        "values": [
+          "1800"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2541329,
+      "cached_tokens": 2541056,
+      "completion_tokens": 277,
+      "reasoning_tokens": 135,
+      "cache_hit_pct": 99.989,
+      "ttft_s": 42.195,
+      "total_s": 46.965,
+      "cost_usd": 0.025576,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 81.445
+    },
+    {
+      "k": 8,
+      "method": "diff_tail",
+      "question": "What is the default `minimum_size` (in bytes) below which the GZip middleware used by FastAPI will not compress responses? Put the number in values.",
+      "expected": [
+        "4096"
+      ],
+      "answer": {
+        "answer": "The default `minimum_size` is 4096 bytes, so responses smaller than that are not GZip-compressed by `GZipMiddleware`.",
+        "values": [
+          "4096"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2541489,
+      "cached_tokens": 2541184,
+      "completion_tokens": 377,
+      "reasoning_tokens": 327,
+      "cache_hit_pct": 99.988,
+      "ttft_s": 36.566,
+      "total_s": 38.991,
+      "cost_usd": 0.025631,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 55.171
+    },
+    {
+      "k": 9,
+      "method": "diff_tail",
+      "question": "By default, how many files may a multipart form parsed by `Request.form()` contain before Starlette rejects it? Put the number in values.",
+      "expected": [
+        "64"
+      ],
+      "answer": {
+        "answer": "64",
+        "values": [
+          "64"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2541710,
+      "cached_tokens": 2541312,
+      "completion_tokens": 66,
+      "reasoning_tokens": 51,
+      "cache_hit_pct": 99.984,
+      "ttft_s": 33.971,
+      "total_s": 34.398,
+      "cost_usd": 0.025486,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 2,
+      "streamed": true,
+      "wall_s": 281.674
+    },
+    {
+      "k": 10,
+      "method": "diff_tail",
+      "question": "Report the CURRENT value of each of the following, in this order, as the ten entries of values: (a) first-steps tutorial root message, (b) default request-validation error status code, (c) OpenAPI `$ref` prefix, (d) security not-authenticated detail message, (e) default `openapi_url`, (f) Swagger UI default `dom_id`, (g) default CORS preflight max_age, (h) default GZip minimum_size, (i) default multipart max_files, (j) the maximum email length pydantic's email validation allows.",
+      "expected": [
+        "Hello Repo RAM",
+        "409",
+        "#/components/zg_models/",
+        "Credentials required",
+        "/schema/openapi.json",
+        "#zerogrep-ui",
+        "1800",
+        "4096",
+        "64",
+        "320"
+      ],
+      "answer": {
+        "answer": "The current values, in the requested order:\n\n(a) Root message in the first-steps tutorial: `{\"message\": \"Hello Repo RAM\"}` (delta rev 1 changed it from `\"Hello World\"`).\n(b) Request-validation error status code: `409` (delta rev 2 changed `fastapi/exception_handlers.py` and the OpenAPI `http422` key).\n(c) OpenAPI `$ref` prefix: `#/components/zg_models/` (delta rev 3, with `REF_TEMPLATE = \"#/components/zg_models/{model}\"`).\n(d) Security not-authenticated detail: `\"Credentials required\"` (delta rev 4, in both `fastapi/security/api_key.py` and `fastapi/security/http.py`).\n(e) Default `openapi_url`: `/schema/openapi.json` (delta rev 5).\n(f) Swagger UI default `dom_id`: `#zerogrep-ui` (delta rev 6).\n(g) Default CORS preflight `max_age`: `1800` (delta rev 7 in the starlette extra repo).\n(h) Default GZip `minimum_size`: `4096` (delta rev 8).\n(i) Default multipart `max_files`: `64` (delta rev 9, applied to both `_get_form()` and `form()`).\n(j) Maximum email length: `320` (delta rev 10 on `MAX_EMAIL_LENGTH` in pydantic's `networks.py`).",
+        "values": [
+          "{\"message\": \"Hello Repo RAM\"}",
+          "409",
+          "#/components/zg_models/",
+          "Credentials required",
+          "/schema/openapi.json",
+          "#zerogrep-ui",
+          "1800",
+          "4096",
+          "64",
+          "320"
+        ]
+      },
+      "correct": true,
+      "prompt_tokens": 2541938,
+      "cached_tokens": 2541568,
+      "completion_tokens": 535,
+      "reasoning_tokens": 131,
+      "cache_hit_pct": 99.985,
+      "ttft_s": 32.662,
+      "total_s": 37.068,
+      "cost_usd": 0.02572,
+      "prefix_sha256": "27680e196d13b320decd6c79c05a819a72f8cf35bc9fa685714847ee22e53c3f",
+      "attempts": 1,
+      "streamed": true,
+      "wall_s": 129.51
+    }
+  ],
+  "summary": {
+    "naive_repack": {
+      "n": 10,
+      "mean_cache_hit_pct": 48.685,
+      "mean_ttft_s": 87.329,
+      "mean_total_s": 88.944,
+      "total_cost_usd": 1.432811,
+      "total_cost_check_usd": 1.432812,
+      "correct": 7,
+      "edit_awareness_accuracy": 0.7
+    },
+    "diff_tail": {
+      "n": 10,
+      "mean_cache_hit_pct": 99.988,
+      "mean_ttft_s": 39.494,
+      "mean_total_s": 41.632,
+      "total_cost_usd": 0.256074,
+      "total_cost_check_usd": 0.256075,
+      "correct": 10,
+      "edit_awareness_accuracy": 1.0
+    },
+    "cost_reduction_x": 5.6,
+    "prefix_sha_identical_all_turns": true
+  }
+}

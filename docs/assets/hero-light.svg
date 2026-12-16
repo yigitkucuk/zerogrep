@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="416" viewBox="0 0 1120 416" fill="none">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="22%" r="58%">
+      <stop offset="0%" stop-color="#0B84F3" stop-opacity="0.13"/>
+      <stop offset="55%" stop-color="#0B84F3" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#0B84F3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369C7"/>
+      <stop offset="50%" stop-color="#0B84F3"/>
+      <stop offset="100%" stop-color="#229BF6"/>
+    </linearGradient>
+    <linearGradient id="barBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B84F3"/>
+      <stop offset="100%" stop-color="#38A5F8"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Subtle radial aura only; canvas stays 100% transparent -->
+  <ellipse cx="560" cy="110" rx="500" ry="150" fill="url(#aura)"/>
+
+  <!-- Top bar: ZeroGrep mark left, SubQ pill right -->
+  <g transform="translate(24, 16)">
+    <!-- ZeroGrep faceted hexagon mark -->
+    <g transform="translate(0, 2) scale(1.22)">
+      <path fill-rule="evenodd" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" fill="#FFFFFF"/>
+      <path d="M10 0V4.7L3.4 7.82ZM0 5.86 3.4 7.82 5.99 12 3.4 16.18ZM20 18.14 16.6 16.18 14.01 12 16.6 7.82ZM10 24V19.3L16.6 16.18Z" fill="#E6EBF2"/>
+      <path d="M10 0 0 5.86 3.4 7.82ZM10 0 20 5.86 16.6 7.82ZM10 24 0 18.14 3.4 16.18ZM10 24 20 18.14 16.6 16.18Z" fill="#CED6E2"/>
+      <path d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" fill="none" stroke="#0F1115" stroke-width="1.45" stroke-linejoin="round"/>
+    </g>
+    <text x="36" y="23" class="sans" font-size="22" font-weight="700" letter-spacing="-0.03em" fill="#0F1115">ZeroGrep</text>
+
+    <!-- SubQ pill -->
+    <g transform="translate(766, 0)">
+      <rect x="0" y="0" width="306" height="34" rx="17" fill="#0F1115" fill-opacity="0.045" stroke="#0F1115" stroke-opacity="0.11"/>
+      <text x="16" y="21.5" class="sans" font-size="13" font-weight="500" fill="#4B5059">Built on</text>
+      <!-- Official SubQ 5-square Bauhaus mark -->
+      <g transform="translate(69, 9.5) scale(0.3125)">
+        <rect width="16" height="16" fill="#FFE237"/>
+        <rect x="16" y="16" width="16" height="16" fill="#999489"/>
+        <rect x="32" width="16" height="16" fill="#EB521E"/>
+        <rect y="32" width="16" height="16" fill="#3F7D31"/>
+        <rect x="32" y="32" width="16" height="16" fill="#0834BC"/>
+      </g>
+      <text x="91" y="21.5" class="sans" font-size="13" font-weight="600" fill="#0F1115">SubQ Savant 1.4 &amp; Snap 1.3</text>
+    </g>
+  </g>
+
+  <!-- Main Headline -->
+  <text x="560" y="114" text-anchor="middle" class="sans" font-size="48" font-weight="750" letter-spacing="-0.035em" fill="#0F1115">
+    <tspan fill="url(#accentGrad)">#1</tspan> at finding code across 3 public benchmarks
+  </text>
+  <text x="560" y="149" text-anchor="middle" class="sans" font-size="17.5" font-weight="450" fill="#4B5059">
+    Persistent 2.5M-token Repo RAM on SubQ Savant 1.4 — source, dependencies, and git history kept 99.99% cached.
+  </text>
+
+  <!-- 3 Translucent Metric Cards with Comparative Visual Bars -->
+  <!-- Card 1: SWE-bench Lite -->
+  <g transform="translate(24, 182)">
+    <rect width="340" height="164" rx="14" fill="#0B84F3" fill-opacity="0.04" stroke="#0F1115" stroke-opacity="0.11"/>
+    <rect x="18" y="18" width="38" height="22" rx="11" fill="#0B84F3" fill-opacity="0.13"/>
+    <text x="37" y="33" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0369C7">#1</text>
+    <text x="64" y="33" class="sans" font-size="13.5" font-weight="600" fill="#0F1115">SWE-bench Lite</text>
+    <text x="322" y="33" text-anchor="end" class="mono" font-size="11.5" fill="#4B5059">274 issues</text>
+
+    <text x="18" y="84" class="sans" font-size="42" font-weight="750" letter-spacing="-0.04em" fill="#0369C7">89.0%</text>
+    <text x="150" y="79" class="sans" font-size="13" font-weight="600" fill="#0F7B45">+2.9 pts</text>
+    <text x="18" y="102" class="sans" font-size="12" fill="#4B5059">File Acc@1 · 97.5% Acc@5 (#1)</text>
+
+    <!-- Visual bar comparison -->
+    <rect x="18" y="116" width="204" height="10" rx="5" fill="url(#barBlue)"/>
+    <text x="322" y="125" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#0F1115">ZeroGrep</text>
+
+    <rect x="18" y="134" width="190" height="10" rx="5" fill="#0F1115" fill-opacity="0.18"/>
+    <text x="322" y="143" text-anchor="end" class="mono" font-size="11" fill="#4B5059">86.1% FastCode</text>
+  </g>
+
+  <!-- Card 2: Loc-Bench V1 -->
+  <g transform="translate(390, 182)">
+    <rect width="340" height="164" rx="14" fill="#0B84F3" fill-opacity="0.04" stroke="#0F1115" stroke-opacity="0.11"/>
+    <rect x="18" y="18" width="38" height="22" rx="11" fill="#0B84F3" fill-opacity="0.13"/>
+    <text x="37" y="33" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0369C7">#1</text>
+    <text x="64" y="33" class="sans" font-size="13.5" font-weight="600" fill="#0F1115">Loc-Bench V1</text>
+    <text x="322" y="33" text-anchor="end" class="mono" font-size="11.5" fill="#4B5059">560 issues</text>
+
+    <text x="18" y="84" class="sans" font-size="42" font-weight="750" letter-spacing="-0.04em" fill="#0369C7">93.0%</text>
+    <text x="150" y="79" class="sans" font-size="13" font-weight="600" fill="#0F7B45">+3.2 pts</text>
+    <text x="18" y="102" class="sans" font-size="12" fill="#4B5059">All-gold Acc@10 · 89.5% Acc@5 (#1)</text>
+
+    <rect x="18" y="116" width="208" height="10" rx="5" fill="url(#barBlue)"/>
+    <text x="322" y="125" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#0F1115">ZeroGrep</text>
+
+    <rect x="18" y="134" width="194" height="10" rx="5" fill="#0F1115" fill-opacity="0.18"/>
+    <text x="322" y="143" text-anchor="end" class="mono" font-size="11" fill="#4B5059">89.8% SweRank</text>
+  </g>
+
+  <!-- Card 3: ContextBench -->
+  <g transform="translate(756, 182)">
+    <rect width="340" height="164" rx="14" fill="#0B84F3" fill-opacity="0.04" stroke="#0F1115" stroke-opacity="0.11"/>
+    <rect x="18" y="18" width="38" height="22" rx="11" fill="#0B84F3" fill-opacity="0.13"/>
+    <text x="37" y="33" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0369C7">#1</text>
+    <text x="64" y="33" class="sans" font-size="13.5" font-weight="600" fill="#0F1115">ContextBench</text>
+    <text x="322" y="33" text-anchor="end" class="mono" font-size="11.5" fill="#4B5059">500 tasks · 8 langs</text>
+
+    <text x="18" y="84" class="sans" font-size="42" font-weight="750" letter-spacing="-0.04em" fill="#0369C7">39.4</text>
+    <text x="118" y="79" class="sans" font-size="13" font-weight="600" fill="#0F7B45">+0.5 pts</text>
+    <text x="18" y="102" class="sans" font-size="12" fill="#4B5059">Line F1 (official evaluator · top of 16)</text>
+
+    <rect x="18" y="116" width="202" height="10" rx="5" fill="url(#barBlue)"/>
+    <text x="322" y="125" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#0F1115">ZeroGrep</text>
+
+    <rect x="18" y="134" width="192" height="10" rx="5" fill="#0F1115" fill-opacity="0.18"/>
+    <text x="322" y="143" text-anchor="end" class="mono" font-size="11" fill="#4B5059">38.9 Jiuwen</text>
+  </g>
+
+  <!-- Bottom stat strip -->
+  <line x1="24" y1="368" x2="1096" y2="368" stroke="#0F1115" stroke-opacity="0.10"/>
+  <g transform="translate(24, 394)" class="sans" font-size="13.5">
+    <text x="0" y="0" fill="#4B5059"><tspan font-weight="700" fill="#0F1115">99.99%</tspan> live-edit cache hit (5.6× cheaper)</text>
+    <text x="342" y="0" fill="#4B5059"><tspan font-weight="700" fill="#0F1115">−81%</tspan> Claude Code tokens (1,073-fn audit)</text>
+    <text x="688" y="0" fill="#4B5059"><tspan font-weight="700" fill="#0F1115">91.0%</tspan> Multilingual Acc@1</text>
+    <text x="1072" y="0" text-anchor="end" fill="#4B5059"><tspan font-weight="700" fill="#0F7B45">0</tspan> unverified citations</text>
+  </g>
+</svg>

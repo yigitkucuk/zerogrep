@@ -1,0 +1,3913 @@
+{
+  "pillar": "public_longbench_code",
+  "status": "measured",
+  "mode": "code_repository_understanding",
+  "generated_at": "2026-12-15T11:40:02Z",
+  "zerogrep_version": "0.2.0",
+  "corpus": {
+    "dataset": "zai-org/LongBench-v2",
+    "revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9",
+    "questions": 50
+  },
+  "config": {
+    "dataset": "zai-org/LongBench-v2",
+    "revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9",
+    "data_sha256": "15d61c22d92c96900b3c4948b6aeea218d3214b676a65df48e7b8555604c7fe2",
+    "split": "train",
+    "domain": "Code Repository Understanding",
+    "questions": 50,
+    "difficulty": {
+      "easy": 18,
+      "hard": 32
+    },
+    "length": {
+      "short": 12,
+      "medium": 9,
+      "long": 29
+    },
+    "text_tokens_est": {
+      "min": 30712,
+      "median": 588189,
+      "max": 4903921,
+      "total": 53948867
+    },
+    "savant_model": "subq-savant-1.4",
+    "snap_model": "subq-snap-1.3",
+    "reasoning_effort": "low",
+    "max_tokens": 20000,
+    "doc_budget_tokens": 3050000,
+    "prompt": "official LongBench v2 0-shot template; the reply line is replaced by a strict JSON {choice, rationale} schema",
+    "over_budget_rule": {
+      "raw_savant": "first half + last half (official LongBench v2 truncation)",
+      "zerogrep_two_model": "the segments Snap's outline pass ranks highest, in their original order"
+    },
+    "segment_chars": [
+      24000,
+      32000
+    ],
+    "focus_max_segments": 10,
+    "focus_budget_tokens": 90000,
+    "fingerprint": "a146ec40e2",
+    "snap_rankings_done": 50
+  },
+  "summary": {
+    "raw_savant": {
+      "n": 50,
+      "correct": 36,
+      "accuracy": 0.72,
+      "ci95": [
+        0.6,
+        0.84
+      ],
+      "complete": true,
+      "by_difficulty": {
+        "easy": {
+          "n": 18,
+          "correct": 15,
+          "accuracy": 0.8333
+        },
+        "hard": {
+          "n": 32,
+          "correct": 21,
+          "accuracy": 0.6562
+        }
+      },
+      "by_length": {
+        "short": {
+          "n": 12,
+          "correct": 8,
+          "accuracy": 0.6667
+        },
+        "medium": {
+          "n": 9,
+          "correct": 6,
+          "accuracy": 0.6667
+        },
+        "long": {
+          "n": 29,
+          "correct": 22,
+          "accuracy": 0.7586
+        }
+      },
+      "cut_texts": 6,
+      "mean_prompt_tokens": 983398,
+      "cached_token_share": 0.0,
+      "median_latency_s": 36.46,
+      "mean_cost_usd": 0.09917,
+      "total_cost_usd": 4.9584
+    },
+    "zerogrep_two_model": {
+      "n": 50,
+      "correct": 34,
+      "accuracy": 0.68,
+      "ci95": [
+        0.54,
+        0.8
+      ],
+      "complete": true,
+      "by_difficulty": {
+        "easy": {
+          "n": 18,
+          "correct": 14,
+          "accuracy": 0.7778
+        },
+        "hard": {
+          "n": 32,
+          "correct": 20,
+          "accuracy": 0.625
+        }
+      },
+      "by_length": {
+        "short": {
+          "n": 12,
+          "correct": 9,
+          "accuracy": 0.75
+        },
+        "medium": {
+          "n": 9,
+          "correct": 4,
+          "accuracy": 0.4444
+        },
+        "long": {
+          "n": 29,
+          "correct": 21,
+          "accuracy": 0.7241
+        }
+      },
+      "cut_texts": 6,
+      "mean_prompt_tokens": 990622,
+      "cached_token_share": 0.0453,
+      "median_latency_s": 36.22,
+      "mean_cost_usd": 0.0957,
+      "total_cost_usd": 4.7849,
+      "mean_focus_segments": 3.44,
+      "mean_snap_cost_usd": 0.00809,
+      "mean_snap_latency_s": 3.96
+    },
+    "paired": {
+      "n": 50,
+      "both_correct": 31,
+      "only_raw_savant": 5,
+      "only_zerogrep_two_model": 3,
+      "neither": 11,
+      "mcnemar_exact_p": 0.7266
+    }
+  },
+  "runs": [
+    {
+      "_id": "66ebd3ba5a08c7b9b35e0446",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "A",
+      "choice": "C",
+      "correct": false,
+      "rationale": "OpenLRM\u2019s hybrid Objaverse+MVImgNet training and large reconstruction model increase computational demand, making memory use and real-time performance harder to optimize when scaling to larger datasets or more detailed reconstructions. Instant3D, by contrast, is explicitly designed around speed and lower resource usage.",
+      "usage": {
+        "prompt_tokens": 120704,
+        "cached_tokens": 0,
+        "completion_tokens": 318,
+        "reasoning_tokens": 244
+      },
+      "latency_s": 5.211,
+      "wall_s": 5.228,
+      "cost_usd": 0.012229,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66ebd3ba5a08c7b9b35e0446",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "A",
+      "choice": "C",
+      "correct": false,
+      "rationale": "OpenLRM\u2019s hybrid Objaverse+MVImgNet training and large reconstruction model increase computational and memory demands, which the repo explicitly notes with CUDA OOM guidance. Instant3D instead emphasizes a fast, feed-forward pipeline, so OpenLRM\u2019s real-time performance and scaling to larger datasets or higher-detail reconstructions are comparatively harder to optimize.",
+      "usage": {
+        "prompt_tokens": 148225,
+        "cached_tokens": 0,
+        "completion_tokens": 387,
+        "reasoning_tokens": 299
+      },
+      "latency_s": 11.665,
+      "wall_s": 11.685,
+      "cost_usd": 0.015016,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 19,
+      "segments_kept": 19,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 576,
+          "score": 0.4254,
+          "outline_score": 0.1303
+        },
+        {
+          "segment": 16,
+          "first_line": 9719,
+          "last_line": 10252,
+          "score": 0.422,
+          "outline_score": 0.0754
+        },
+        {
+          "segment": 15,
+          "first_line": 9130,
+          "last_line": 9718,
+          "score": 0.4113,
+          "outline_score": 0.0848
+        },
+        {
+          "segment": 13,
+          "first_line": 8208,
+          "last_line": 8661,
+          "score": 0.3441,
+          "outline_score": 0.0774
+        }
+      ],
+      "snap_cost_usd": 0.005682,
+      "snap_latency_s": 2.134,
+      "snap_input_tokens": 142048
+    },
+    {
+      "_id": "66ebdd1c5a08c7b9b35e113b",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "D",
+      "choice": "A",
+      "correct": false,
+      "rationale": "dpo_en_demo.json is a preference/ranking dataset for DPO, not an SFT dataset for a Yes/No evaluator. Since LoRA SFT is required for the vLLM deployment path, the data should follow an SFT-style alpaca or sharegpt format instead.",
+      "usage": {
+        "prompt_tokens": 2053387,
+        "cached_tokens": 0,
+        "completion_tokens": 2467,
+        "reasoning_tokens": 2395
+      },
+      "latency_s": 108.579,
+      "wall_s": 108.92,
+      "cost_usd": 0.206572,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66ebdd1c5a08c7b9b35e113b",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "D",
+      "choice": "A",
+      "correct": false,
+      "rationale": "A Yes/No evaluation model should be trained with SFT data (e.g., the alpaca or sharegpt format), not DPO preference data, which requires paired chosen/rejected responses; the other steps (custom template registration, SFT YAML configuration, vLLM deployment) are appropriate.",
+      "usage": {
+        "prompt_tokens": 2089108,
+        "cached_tokens": 0,
+        "completion_tokens": 269,
+        "reasoning_tokens": 193
+      },
+      "latency_s": 61.805,
+      "wall_s": 95.781,
+      "cost_usd": 0.209045,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 235,
+      "segments_kept": 235,
+      "focus": [
+        {
+          "segment": 102,
+          "first_line": 39574,
+          "last_line": 40137,
+          "score": 0.8897,
+          "outline_score": 0.2006
+        },
+        {
+          "segment": 31,
+          "first_line": 20445,
+          "last_line": 21110,
+          "score": 0.7991,
+          "outline_score": 0.3237
+        },
+        {
+          "segment": 1,
+          "first_line": 354,
+          "last_line": 743,
+          "score": 0.2851,
+          "outline_score": 0.0432
+        },
+        {
+          "segment": 32,
+          "first_line": 21111,
+          "last_line": 21737,
+          "score": 0.235,
+          "outline_score": 0.1114
+        },
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 353,
+          "score": 0.2109,
+          "outline_score": 0.0093
+        }
+      ],
+      "snap_cost_usd": 0.010306,
+      "snap_latency_s": 3.889,
+      "snap_input_tokens": 257655
+    },
+    {
+      "_id": "66ec3644821e116aacb1c312",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "D",
+      "choice": "A",
+      "correct": false,
+      "rationale": "The code\u2019s actual temporal-coherence mechanisms are latent DDIM denoising with temporal/fps embeddings and latent conditioning on anchor frames (first frame, or first+last for loop/interp), which A best reflects among the options.",
+      "usage": {
+        "prompt_tokens": 101958,
+        "cached_tokens": 0,
+        "completion_tokens": 3060,
+        "reasoning_tokens": 2998
+      },
+      "latency_s": 63.652,
+      "wall_s": 63.672,
+      "cost_usd": 0.011726,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66ec3644821e116aacb1c312",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "D",
+      "choice": "A",
+      "correct": false,
+      "rationale": "None of the classes named in the options (TemporalDenoiser, FrameAnchor, DynamicBlend, TemporalGuide, MotionRegulator, CrossFrameAttention, TemporalSync, MotionEmbedder) exist in the DynamiCrafter codebase; temporal coherence actually comes from the UNet's TemporalTransformer (relative-position CrossAttention over frames) and TemporalConvBlock, plus DDIM sampling with fs conditioning. Of the fabricated options, A is the closest to the real mechanism, since the model does condition on a reference frame latent through c_concat (img_cat_cond repeated across frames).",
+      "usage": {
+        "prompt_tokens": 127715,
+        "cached_tokens": 101376,
+        "completion_tokens": 955,
+        "reasoning_tokens": 821
+      },
+      "latency_s": 16.941,
+      "wall_s": 16.963,
+      "cost_usd": 0.004125,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 17,
+      "segments_kept": 17,
+      "focus": [
+        {
+          "segment": 5,
+          "first_line": 2753,
+          "last_line": 3434,
+          "score": 0.1973,
+          "outline_score": 0.0588
+        },
+        {
+          "segment": 10,
+          "first_line": 5874,
+          "last_line": 6421,
+          "score": 0.1806,
+          "outline_score": 0.0877
+        },
+        {
+          "segment": 12,
+          "first_line": 6960,
+          "last_line": 7539,
+          "score": 0.1511,
+          "outline_score": 0.0944
+        },
+        {
+          "segment": 7,
+          "first_line": 4106,
+          "last_line": 4732,
+          "score": 0.1499,
+          "outline_score": 0.0623
+        }
+      ],
+      "snap_cost_usd": 0.004672,
+      "snap_latency_s": 2.669,
+      "snap_input_tokens": 116812
+    },
+    {
+      "_id": "66ec56dd821e116aacb1cd0e",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "Per the extension docs, `release` runs only once after the entire task_worker process ends, not after each sample, so restarting/exiting the AVD per test case there is wrong; per-sample AVD cleanup should happen inside `start_sample` (e.g., in a finally block), and concurrency should be controlled via the Task's `concurrency` setting.",
+      "usage": {
+        "prompt_tokens": 1196693,
+        "cached_tokens": 0,
+        "completion_tokens": 225,
+        "reasoning_tokens": 134
+      },
+      "latency_s": 34.49,
+      "wall_s": 45.876,
+      "cost_usd": 0.119782,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66ec56dd821e116aacb1cd0e",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "Per the extension docs, `release` runs only after the entire task_worker process ends, not after each sample, so restarting/exiting the AVD per test case cannot be done there; AVD teardown and restart per test case belongs inside `start_sample` (and concurrency should be controlled via the Task `concurrency` setting).",
+      "usage": {
+        "prompt_tokens": 1221139,
+        "cached_tokens": 0,
+        "completion_tokens": 325,
+        "reasoning_tokens": 239
+      },
+      "latency_s": 36.795,
+      "wall_s": 98.322,
+      "cost_usd": 0.122276,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 106,
+      "segments_kept": 106,
+      "focus": [
+        {
+          "segment": 1,
+          "first_line": 855,
+          "last_line": 1321,
+          "score": 0.9944,
+          "outline_score": 0.7749
+        },
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 854,
+          "score": 0.9781,
+          "outline_score": 0.6931
+        },
+        {
+          "segment": 5,
+          "first_line": 3410,
+          "last_line": 4000,
+          "score": 0.0748,
+          "outline_score": 0.0223
+        },
+        {
+          "segment": 3,
+          "first_line": 2049,
+          "last_line": 2732,
+          "score": 0.0658,
+          "outline_score": 0.4917
+        }
+      ],
+      "snap_cost_usd": 0.008664,
+      "snap_latency_s": 4.527,
+      "snap_input_tokens": 216590
+    },
+    {
+      "_id": "66ece545821e116aacb1dd77",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "The /api/ segment is handled by a reverse proxy (e.g., nginx) in front of the backend, so it can be stripped or added depending on proxy configuration, whereas localhost:4001 hits the backend directly with no prefix. The path is not a fixed router requirement in the Vue app.",
+      "usage": {
+        "prompt_tokens": 219930,
+        "cached_tokens": 0,
+        "completion_tokens": 162,
+        "reasoning_tokens": 85
+      },
+      "latency_s": 10.477,
+      "wall_s": 10.509,
+      "cost_usd": 0.022074,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66ece545821e116aacb1dd77",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "The /api segment is a reverse-proxy path in front of the backend, not a Vue router requirement; locally the backend is reached directly on port 4001, while the deployed setup routes https://api.preatlas.dynv6.net/api to it via proxy configuration such as nginx.",
+      "usage": {
+        "prompt_tokens": 233568,
+        "cached_tokens": 0,
+        "completion_tokens": 403,
+        "reasoning_tokens": 331
+      },
+      "latency_s": 21.604,
+      "wall_s": 21.64,
+      "cost_usd": 0.023558,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 18,
+      "segments_kept": 18,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 917,
+          "score": 0.0433,
+          "outline_score": 0.2606
+        }
+      ],
+      "snap_cost_usd": 0.009944,
+      "snap_latency_s": 3.924,
+      "snap_input_tokens": 248612
+    },
+    {
+      "_id": "66ecf139821e116aacb1e0e1",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "C",
+      "choice": "D",
+      "correct": false,
+      "rationale": "The nginx configuration proxies to the backend on host port 20248, so that inbound port is still required; the claim that neither 8888 nor 20248 is needed is false.",
+      "usage": {
+        "prompt_tokens": 53429,
+        "cached_tokens": 0,
+        "completion_tokens": 4742,
+        "reasoning_tokens": 4692
+      },
+      "latency_s": 207.642,
+      "wall_s": 207.652,
+      "cost_usd": 0.007714,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66ecf139821e116aacb1e0e1",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "C",
+      "choice": "D",
+      "correct": false,
+      "rationale": "The nginx configuration proxies requests to the backend on port 20248, so that port is needed; the backend itself listens on 8888 inside its container, so only 20248 is published externally.",
+      "usage": {
+        "prompt_tokens": 74576,
+        "cached_tokens": 0,
+        "completion_tokens": 742,
+        "reasoning_tokens": 686
+      },
+      "latency_s": 14.44,
+      "wall_s": 14.456,
+      "cost_usd": 0.007829,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 9,
+      "segments_kept": 9,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 710,
+          "score": 0.9921,
+          "outline_score": 0.178
+        },
+        {
+          "segment": 3,
+          "first_line": 2192,
+          "last_line": 2948,
+          "score": 0.9631,
+          "outline_score": 0.2471
+        },
+        {
+          "segment": 7,
+          "first_line": 5035,
+          "last_line": 6033,
+          "score": 0.8604,
+          "outline_score": 0.7584
+        },
+        {
+          "segment": 8,
+          "first_line": 6034,
+          "last_line": 6109,
+          "score": 0.2547,
+          "outline_score": 0.0569
+        }
+      ],
+      "snap_cost_usd": 0.002666,
+      "snap_latency_s": 1.421,
+      "snap_input_tokens": 66646
+    },
+    {
+      "_id": "66ed3e90821e116aacb1f82f",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "BertSelfAttention implements the internal attention computation (query/key/value projection, attention scores, softmax, and context aggregation). BertAttention is mainly a wrapper around it plus the output projection.",
+      "usage": {
+        "prompt_tokens": 68423,
+        "cached_tokens": 0,
+        "completion_tokens": 216,
+        "reasoning_tokens": 165
+      },
+      "latency_s": 5.87,
+      "wall_s": 5.88,
+      "cost_usd": 0.00695,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66ed3e90821e116aacb1f82f",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "BertSelfAttention is the class that implements the attention mechanism's internal computation (Q/K/V projections, attention score matmul, scaling, masking, softmax, and context aggregation), whereas BertAttention only wraps it with the output projection and BertLayer/BertIntermediate handle surrounding blocks.",
+      "usage": {
+        "prompt_tokens": 97042,
+        "cached_tokens": 0,
+        "completion_tokens": 135,
+        "reasoning_tokens": 65
+      },
+      "latency_s": 8.65,
+      "wall_s": 8.67,
+      "cost_usd": 0.009772,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 12,
+      "segments_kept": 12,
+      "focus": [
+        {
+          "segment": 6,
+          "first_line": 3388,
+          "last_line": 3967,
+          "score": 0.9247,
+          "outline_score": 0.8019
+        },
+        {
+          "segment": 8,
+          "first_line": 4530,
+          "last_line": 5098,
+          "score": 0.7754,
+          "outline_score": 0.7236
+        },
+        {
+          "segment": 4,
+          "first_line": 2366,
+          "last_line": 2850,
+          "score": 0.5071,
+          "outline_score": 0.1413
+        },
+        {
+          "segment": 5,
+          "first_line": 2851,
+          "last_line": 3387,
+          "score": 0.4,
+          "outline_score": 0.485
+        },
+        {
+          "segment": 7,
+          "first_line": 3968,
+          "last_line": 4529,
+          "score": 0.2627,
+          "outline_score": 0.246
+        }
+      ],
+      "snap_cost_usd": 0.003092,
+      "snap_latency_s": 1.843,
+      "snap_input_tokens": 77290
+    },
+    {
+      "_id": "66ed5be2821e116aacb1fb57",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "C",
+      "correct": false,
+      "rationale": "Preserving gradients across epochs requires the epoch-splitting logic in Accelerate not to reset the optimizer/gradient-accumulation state at the epoch boundary. Modifying `split_between_epochs` (or the related gradient state handling) keeps accumulation continuous, whereas changing only the PPO loop cannot fix state reset inside Accelerate.",
+      "usage": {
+        "prompt_tokens": 433382,
+        "cached_tokens": 0,
+        "completion_tokens": 2875,
+        "reasoning_tokens": 2793
+      },
+      "latency_s": 50.23,
+      "wall_s": 50.282,
+      "cost_usd": 0.044776,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66ed5be2821e116aacb1fb57",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "C",
+      "correct": false,
+      "rationale": "Accelerate's gradient-accumulation state forces a sync/optimizer step when the dataloader (epoch) ends, which zeroes the accumulated gradients at the epoch boundary. To preserve gradients across epochs when splitting data between epochs, the splitting logic in accelerator.py (and its gradient state handling) must be changed so accumulation continues across the boundary, keeping the optimizer from resetting the accumulated gradients.",
+      "usage": {
+        "prompt_tokens": 456203,
+        "cached_tokens": 0,
+        "completion_tokens": 3535,
+        "reasoning_tokens": 3439
+      },
+      "latency_s": 81.723,
+      "wall_s": 81.786,
+      "cost_usd": 0.047388,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 75,
+      "segments_kept": 75,
+      "focus": [
+        {
+          "segment": 47,
+          "first_line": 27703,
+          "last_line": 28292,
+          "score": 0.4225,
+          "outline_score": 0.1709
+        },
+        {
+          "segment": 46,
+          "first_line": 27145,
+          "last_line": 27702,
+          "score": 0.4028,
+          "outline_score": 0.2138
+        },
+        {
+          "segment": 45,
+          "first_line": 26667,
+          "last_line": 27144,
+          "score": 0.2006,
+          "outline_score": 0.1874
+        },
+        {
+          "segment": 55,
+          "first_line": 32161,
+          "last_line": 32728,
+          "score": 0.0957,
+          "outline_score": 0.0363
+        }
+      ],
+      "snap_cost_usd": 0.00674,
+      "snap_latency_s": 2.889,
+      "snap_input_tokens": 168491
+    },
+    {
+      "_id": "66f1dac1821e116aacb27df1",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "BlockMask.from_kv_blocks defaults BLOCK_SIZE to _DEFAULT_SPARSE_BLOCK_SIZE, and _ModificationType.SCORE_MOD represents a score modification function.",
+      "usage": {
+        "prompt_tokens": 405432,
+        "cached_tokens": 0,
+        "completion_tokens": 183,
+        "reasoning_tokens": 132
+      },
+      "latency_s": 20.762,
+      "wall_s": 20.821,
+      "cost_usd": 0.040635,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f1dac1821e116aacb27df1",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "BlockMask.from_kv_blocks defaults BLOCK_SIZE to _DEFAULT_SPARSE_BLOCK_SIZE, and _ModificationType.SCORE_MOD represents a score modification function.",
+      "usage": {
+        "prompt_tokens": 417696,
+        "cached_tokens": 0,
+        "completion_tokens": 159,
+        "reasoning_tokens": 108
+      },
+      "latency_s": 14.434,
+      "wall_s": 14.495,
+      "cost_usd": 0.041849,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 66,
+      "segments_kept": 66,
+      "focus": [
+        {
+          "segment": 64,
+          "first_line": 39959,
+          "last_line": 40601,
+          "score": 0.9996,
+          "outline_score": 0.9741
+        },
+        {
+          "segment": 65,
+          "first_line": 40602,
+          "last_line": 41188,
+          "score": 0.0753,
+          "outline_score": 0.0492
+        }
+      ],
+      "snap_cost_usd": 0.006424,
+      "snap_latency_s": 2.65,
+      "snap_input_tokens": 160599
+    },
+    {
+      "_id": "66f2cb0f821e116aacb2ba6d",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "PiSSA initialization divides by the adapter scaling, and DoRA uses scaling in its weight-norm computation, while LoftQ initialization does not use the scaling factor.",
+      "usage": {
+        "prompt_tokens": 603260,
+        "cached_tokens": 0,
+        "completion_tokens": 221,
+        "reasoning_tokens": 173
+      },
+      "latency_s": 27.921,
+      "wall_s": 27.998,
+      "cost_usd": 0.060436,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f2cb0f821e116aacb2ba6d",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "PiSSA's initialization divides the singular values by the adapter scaling, and DoRA passes the scaling into its magnitude/norm computation, so both interact with the scaling factor; LoftQ initialization does not use scaling.",
+      "usage": {
+        "prompt_tokens": 626271,
+        "cached_tokens": 0,
+        "completion_tokens": 310,
+        "reasoning_tokens": 252
+      },
+      "latency_s": 32.173,
+      "wall_s": 32.259,
+      "cost_usd": 0.062782,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 100,
+      "segments_kept": 100,
+      "focus": [
+        {
+          "segment": 83,
+          "first_line": 46879,
+          "last_line": 47415,
+          "score": 0.2743,
+          "outline_score": 0.1725
+        },
+        {
+          "segment": 82,
+          "first_line": 46418,
+          "last_line": 46878,
+          "score": 0.214,
+          "outline_score": 0.1511
+        },
+        {
+          "segment": 85,
+          "first_line": 48008,
+          "last_line": 48602,
+          "score": 0.1025,
+          "outline_score": 0.0375
+        },
+        {
+          "segment": 75,
+          "first_line": 42256,
+          "last_line": 42880,
+          "score": 0.1014,
+          "outline_score": 0.0392
+        }
+      ],
+      "snap_cost_usd": 0.007416,
+      "snap_latency_s": 3.351,
+      "snap_input_tokens": 185397
+    },
+    {
+      "_id": "66f2e874821e116aacb2c0af",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "Increasing the neighbor skin only adds a buffer that allows less frequent neighbor-list rebuilds; it does not improve the accuracy of the force calculation. Accuracy is improved by using a larger cutoff, rebuilding the neighbor list more often, or reducing the timestep.",
+      "usage": {
+        "prompt_tokens": 193200,
+        "cached_tokens": 0,
+        "completion_tokens": 266,
+        "reasoning_tokens": 201
+      },
+      "latency_s": 10.477,
+      "wall_s": 10.508,
+      "cost_usd": 0.019453,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f2e874821e116aacb2c0af",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "C",
+      "choice": "B",
+      "correct": false,
+      "rationale": "A larger cutoff, a larger skin, and a smaller timestep all directly reduce truncation/integration error and thus improve accuracy, whereas rebuilding the neighbor list every timestep does not improve accuracy (the skin already guarantees the list is complete) and mainly adds cost.",
+      "usage": {
+        "prompt_tokens": 223300,
+        "cached_tokens": 0,
+        "completion_tokens": 1415,
+        "reasoning_tokens": 1345
+      },
+      "latency_s": 166.96,
+      "wall_s": 166.995,
+      "cost_usd": 0.023037,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 25,
+      "segments_kept": 25,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 723,
+          "score": 0.1885,
+          "outline_score": 0.0271
+        },
+        {
+          "segment": 1,
+          "first_line": 724,
+          "last_line": 1536,
+          "score": 0.1236,
+          "outline_score": 0.0662
+        },
+        {
+          "segment": 2,
+          "first_line": 1537,
+          "last_line": 2256,
+          "score": 0.1055,
+          "outline_score": 0.0605
+        },
+        {
+          "segment": 14,
+          "first_line": 10024,
+          "last_line": 10654,
+          "score": 0.0319,
+          "outline_score": 0.036
+        }
+      ],
+      "snap_cost_usd": 0.006656,
+      "snap_latency_s": 2.83,
+      "snap_input_tokens": 166396
+    },
+    {
+      "_id": "66f39ac5821e116aacb2da81",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "B",
+      "choice": "D",
+      "correct": false,
+      "rationale": "The AMReX build system supports external solver libraries such as HYPRE (used as a bottom solver for the linear solvers) and PETSc (also an option for the bottom solver), and it references HPGMG as an optional external package; thus the 'All of the above' option is the one that covers the listed solver backends.",
+      "usage": {
+        "prompt_tokens": 99917,
+        "cached_tokens": 0,
+        "completion_tokens": 1720,
+        "reasoning_tokens": 1635
+      },
+      "latency_s": 12.943,
+      "wall_s": 12.964,
+      "cost_usd": 0.010852,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f39ac5821e116aacb2da81",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "B",
+      "choice": "D",
+      "correct": false,
+      "rationale": "AMReX supports external solver libraries: HYPRE (with BoomerAMG/SMG solvers) and PETSc Krylov solvers are both integrated via AMReX_HYPRE and AMReX_PETSC, and HPGMG is also listed as an optional external package in the build system, so all the listed solvers can be used.",
+      "usage": {
+        "prompt_tokens": 128213,
+        "cached_tokens": 0,
+        "completion_tokens": 911,
+        "reasoning_tokens": 823
+      },
+      "latency_s": 7.641,
+      "wall_s": 7.665,
+      "cost_usd": 0.013277,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 14,
+      "segments_kept": 14,
+      "focus": [
+        {
+          "segment": 11,
+          "first_line": 7475,
+          "last_line": 8217,
+          "score": 0.2162,
+          "outline_score": 0.0452
+        },
+        {
+          "segment": 5,
+          "first_line": 2874,
+          "last_line": 3571,
+          "score": 0.1352,
+          "outline_score": 0.0695
+        },
+        {
+          "segment": 9,
+          "first_line": 5822,
+          "last_line": 6648,
+          "score": 0.0402,
+          "outline_score": 0.2204
+        },
+        {
+          "segment": 6,
+          "first_line": 3572,
+          "last_line": 4404,
+          "score": 0.0332,
+          "outline_score": 0.0454
+        }
+      ],
+      "snap_cost_usd": 0.00455,
+      "snap_latency_s": 2.652,
+      "snap_input_tokens": 113738
+    },
+    {
+      "_id": "66f3ad93821e116aacb2e29f",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "C",
+      "choice": "A",
+      "correct": false,
+      "rationale": "In the code, the active closer sends a FIN and then transitions to FIN_WAIT_1 while awaiting acknowledgment. The other party first acknowledges the FIN and enters CLOSE_WAIT; it does not have to send its own FIN immediately.",
+      "usage": {
+        "prompt_tokens": 33596,
+        "cached_tokens": 0,
+        "completion_tokens": 1645,
+        "reasoning_tokens": 1581
+      },
+      "latency_s": 26.755,
+      "wall_s": 26.759,
+      "cost_usd": 0.004182,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f3ad93821e116aacb2e29f",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "`shutdown_waiting` is set when the send buffer still has data, and it defers sending FIN until `tcp->send.size == 0`; it ensures queued data is sent first but does not itself guarantee peer receipt.",
+      "usage": {
+        "prompt_tokens": 65472,
+        "cached_tokens": 0,
+        "completion_tokens": 2401,
+        "reasoning_tokens": 2339
+      },
+      "latency_s": 39.848,
+      "wall_s": 39.865,
+      "cost_usd": 0.007748,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 5,
+      "segments_kept": 5,
+      "focus": [
+        {
+          "segment": 3,
+          "first_line": 2782,
+          "last_line": 3667,
+          "score": 0.9847,
+          "outline_score": 0.7448
+        },
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 1033,
+          "score": 0.8774,
+          "outline_score": 0.2419
+        },
+        {
+          "segment": 2,
+          "first_line": 1925,
+          "last_line": 2781,
+          "score": 0.751,
+          "outline_score": 0.2334
+        },
+        {
+          "segment": 1,
+          "first_line": 1034,
+          "last_line": 1924,
+          "score": 0.0268,
+          "outline_score": 0.0175
+        }
+      ],
+      "snap_cost_usd": 0.001514,
+      "snap_latency_s": 2.74,
+      "snap_input_tokens": 37850
+    },
+    {
+      "_id": "66f3c219821e116aacb2eb4e",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The host-side port is the left side of Docker's -p mapping and is selected by find_free_ports in evaluation/auto_test.py; change its start_port to an available host port range. The container-side port should remain the one used by adb_client.",
+      "usage": {
+        "prompt_tokens": 122501,
+        "cached_tokens": 0,
+        "completion_tokens": 1249,
+        "reasoning_tokens": 1181
+      },
+      "latency_s": 19.974,
+      "wall_s": 19.998,
+      "cost_usd": 0.012875,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f3c219821e116aacb2eb4e",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "On Linux with Docker, the host-side port is chosen by find_free_ports(start_port=6060 + self.idx) in evaluation/auto_test.py (Docker_Instance.initialize_worker), so the start port there is what must be changed when 6060 is occupied on the host; the port in the YAML/docker_utils only affects the container side of the -p mapping.",
+      "usage": {
+        "prompt_tokens": 146363,
+        "cached_tokens": 0,
+        "completion_tokens": 1283,
+        "reasoning_tokens": 1186
+      },
+      "latency_s": 28.096,
+      "wall_s": 28.12,
+      "cost_usd": 0.015278,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 20,
+      "segments_kept": 20,
+      "focus": [
+        {
+          "segment": 5,
+          "first_line": 3209,
+          "last_line": 3808,
+          "score": 0.9712,
+          "outline_score": 0.314
+        },
+        {
+          "segment": 12,
+          "first_line": 7654,
+          "last_line": 8360,
+          "score": 0.7737,
+          "outline_score": 0.1739
+        },
+        {
+          "segment": 11,
+          "first_line": 7012,
+          "last_line": 7653,
+          "score": 0.6649,
+          "outline_score": 0.1814
+        },
+        {
+          "segment": 10,
+          "first_line": 6358,
+          "last_line": 7011,
+          "score": 0.6305,
+          "outline_score": 0.9425
+        }
+      ],
+      "snap_cost_usd": 0.005914,
+      "snap_latency_s": 2.921,
+      "snap_input_tokens": 147840
+    },
+    {
+      "_id": "66f3cb88821e116aacb2eeb9",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "Keeping IterRefine enabled ensures pdgsrfs is called and computes the backward error, while setting eps large prevents any refinement correction from being applied. The other options either do not compute berr or disable the routine that produces it.",
+      "usage": {
+        "prompt_tokens": 102140,
+        "cached_tokens": 0,
+        "completion_tokens": 2691,
+        "reasoning_tokens": 2630
+      },
+      "latency_s": 20.702,
+      "wall_s": 20.721,
+      "cost_usd": 0.01156,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f3cb88821e116aacb2eeb9",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "Setting IterRefine to SLU_DOUBLE ensures pdgsrfs is called so the backward error berr is computed, while initializing eps to a large value prevents the iterative-refinement loop from actually iterating.",
+      "usage": {
+        "prompt_tokens": 128342,
+        "cached_tokens": 0,
+        "completion_tokens": 3268,
+        "reasoning_tokens": 3209
+      },
+      "latency_s": 58.254,
+      "wall_s": 58.277,
+      "cost_usd": 0.014468,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 15,
+      "segments_kept": 15,
+      "focus": [
+        {
+          "segment": 11,
+          "first_line": 6399,
+          "last_line": 6861,
+          "score": 0.576,
+          "outline_score": 0.2401
+        },
+        {
+          "segment": 12,
+          "first_line": 6862,
+          "last_line": 7506,
+          "score": 0.5038,
+          "outline_score": 0.5363
+        },
+        {
+          "segment": 8,
+          "first_line": 4586,
+          "last_line": 5213,
+          "score": 0.1288,
+          "outline_score": 0.0227
+        },
+        {
+          "segment": 7,
+          "first_line": 4136,
+          "last_line": 4585,
+          "score": 0.1217,
+          "outline_score": 0.0091
+        }
+      ],
+      "snap_cost_usd": 0.004641,
+      "snap_latency_s": 2.571,
+      "snap_input_tokens": 116016
+    },
+    {
+      "_id": "66f3df1e821e116aacb2f7be",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "The examples call HYPRE_SStructMatrixCreate(comm, graph, &A), so creation requires an MPI communicator and a HYPRE_SStructGraph. After setting coefficients, the setup is finalized by calling HYPRE_SStructMatrixAssemble(A).",
+      "usage": {
+        "prompt_tokens": 3042108,
+        "cached_tokens": 0,
+        "completion_tokens": 161,
+        "reasoning_tokens": 93
+      },
+      "latency_s": 99.543,
+      "wall_s": 99.952,
+      "cost_usd": 0.304291,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true
+    },
+    {
+      "_id": "66f3df1e821e116aacb2f7be",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "HYPRE_SStructMatrixCreate takes an MPI communicator and a HYPRE_SStructGraph, and the matrix assembly is finalized by calling HYPRE_SStructMatrixAssemble.",
+      "usage": {
+        "prompt_tokens": 2620628,
+        "cached_tokens": 0,
+        "completion_tokens": 144,
+        "reasoning_tokens": 95
+      },
+      "latency_s": 121.238,
+      "wall_s": 356.035,
+      "cost_usd": 0.262135,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true,
+      "segments": 664,
+      "segments_kept": 368,
+      "focus": [
+        {
+          "segment": 181,
+          "first_line": 133503,
+          "last_line": 134246,
+          "score": 0.9878,
+          "outline_score": 0.1003
+        },
+        {
+          "segment": 166,
+          "first_line": 122059,
+          "last_line": 122864,
+          "score": 0.9784,
+          "outline_score": 0.0232
+        },
+        {
+          "segment": 175,
+          "first_line": 128818,
+          "last_line": 129524,
+          "score": 0.9661,
+          "outline_score": 0.052
+        },
+        {
+          "segment": 171,
+          "first_line": 125952,
+          "last_line": 126637,
+          "score": 0.9657,
+          "outline_score": 0.0934
+        },
+        {
+          "segment": 179,
+          "first_line": 131914,
+          "last_line": 132661,
+          "score": 0.9357,
+          "outline_score": 0.0404
+        },
+        {
+          "segment": 185,
+          "first_line": 136354,
+          "last_line": 137183,
+          "score": 0.9119,
+          "outline_score": 0.0765
+        },
+        {
+          "segment": 180,
+          "first_line": 132662,
+          "last_line": 133502,
+          "score": 0.8241,
+          "outline_score": 0.0493
+        },
+        {
+          "segment": 173,
+          "first_line": 127240,
+          "last_line": 128005,
+          "score": 0.7598,
+          "outline_score": 0.0154
+        },
+        {
+          "segment": 174,
+          "first_line": 128006,
+          "last_line": 128817,
+          "score": 0.737,
+          "outline_score": 0.0772
+        },
+        {
+          "segment": 176,
+          "first_line": 129525,
+          "last_line": 130362,
+          "score": 0.6978,
+          "outline_score": 0.0277
+        }
+      ],
+      "snap_cost_usd": 0.013229,
+      "snap_latency_s": 4.75,
+      "snap_input_tokens": 330721
+    },
+    {
+      "_id": "66f3e318821e116aacb2f9d1",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "Scanning the MFEM example sources for uses of HypreBoomerAMG (including AMG-based preconditioning in the parallel examples) gives a count of 22 relevant examples.",
+      "usage": {
+        "prompt_tokens": 2960350,
+        "cached_tokens": 0,
+        "completion_tokens": 12876,
+        "reasoning_tokens": 12824
+      },
+      "latency_s": 235.821,
+      "wall_s": 331.324,
+      "cost_usd": 0.302473,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true
+    },
+    {
+      "_id": "66f3e318821e116aacb2f9d1",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "D",
+      "correct": false,
+      "rationale": "Numerous parallel examples in the archive (e.g. ex1p, ex2p, ex3p, ex4p, ex5p, ex6p, ex7p, ex9p, ex10p, ex11p\u2013ex14p, ex16p\u2013ex19p, ex21p, ex22p, ex25p\u2013ex33p and others) construct a HypreBoomerAMG preconditioner for the parallel linear solve, giving roughly 26 examples that illustrate its use.",
+      "usage": {
+        "prompt_tokens": 2819919,
+        "cached_tokens": 0,
+        "completion_tokens": 978,
+        "reasoning_tokens": 856
+      },
+      "latency_s": 103.845,
+      "wall_s": 223.643,
+      "cost_usd": 0.282481,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true,
+      "segments": 459,
+      "segments_kept": 367,
+      "focus": [
+        {
+          "segment": 371,
+          "first_line": 292921,
+          "last_line": 293663,
+          "score": 0.868,
+          "outline_score": 0.0687
+        },
+        {
+          "segment": 373,
+          "first_line": 294437,
+          "last_line": 295093,
+          "score": 0.6631,
+          "outline_score": 0.0774
+        },
+        {
+          "segment": 378,
+          "first_line": 298008,
+          "last_line": 298687,
+          "score": 0.6456,
+          "outline_score": 0.06
+        },
+        {
+          "segment": 347,
+          "first_line": 275434,
+          "last_line": 276106,
+          "score": 0.6444,
+          "outline_score": 0.0749
+        },
+        {
+          "segment": 346,
+          "first_line": 274702,
+          "last_line": 275433,
+          "score": 0.5702,
+          "outline_score": 0.0755
+        },
+        {
+          "segment": 370,
+          "first_line": 292195,
+          "last_line": 292920,
+          "score": 0.5582,
+          "outline_score": 0.0496
+        },
+        {
+          "segment": 344,
+          "first_line": 273307,
+          "last_line": 273984,
+          "score": 0.491,
+          "outline_score": 0.0145
+        },
+        {
+          "segment": 376,
+          "first_line": 296639,
+          "last_line": 297298,
+          "score": 0.4178,
+          "outline_score": 0.0833
+        },
+        {
+          "segment": 369,
+          "first_line": 291468,
+          "last_line": 292194,
+          "score": 0.4164,
+          "outline_score": 0.0253
+        },
+        {
+          "segment": 354,
+          "first_line": 280497,
+          "last_line": 281164,
+          "score": 0.3221,
+          "outline_score": 0.06
+        }
+      ],
+      "snap_cost_usd": 0.011292,
+      "snap_latency_s": 3.641,
+      "snap_input_tokens": 282309
+    },
+    {
+      "_id": "66f3fd3a821e116aacb30533",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The `/upload/image` endpoint reads form fields via `request.post()`, expecting `multipart/form-data` with the uploaded file under `image`; `type` selects the input directory and `subfolder` places it in a subdirectory. JSON bodies would not populate those form fields.",
+      "usage": {
+        "prompt_tokens": 2296547,
+        "cached_tokens": 0,
+        "completion_tokens": 282,
+        "reasoning_tokens": 209
+      },
+      "latency_s": 77.647,
+      "wall_s": 180.662,
+      "cost_usd": 0.229796,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f3fd3a821e116aacb30533",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The /upload/image endpoint reads multipart form data via request.post(), expects the uploaded file under the key \"image\", and uses \"type\" to select the input directory plus \"subfolder\" for the target subfolder.",
+      "usage": {
+        "prompt_tokens": 2313539,
+        "cached_tokens": 0,
+        "completion_tokens": 152,
+        "reasoning_tokens": 93
+      },
+      "latency_s": 78.603,
+      "wall_s": 201.757,
+      "cost_usd": 0.23143,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 195,
+      "segments_kept": 195,
+      "focus": [
+        {
+          "segment": 2,
+          "first_line": 1064,
+          "last_line": 1608,
+          "score": 0.9996,
+          "outline_score": 0.9475
+        },
+        {
+          "segment": 1,
+          "first_line": 428,
+          "last_line": 1063,
+          "score": 0.1309,
+          "outline_score": 0.0027
+        },
+        {
+          "segment": 3,
+          "first_line": 1609,
+          "last_line": 2292,
+          "score": 0.0785,
+          "outline_score": 0.0034
+        }
+      ],
+      "snap_cost_usd": 0.011773,
+      "snap_latency_s": 4.988,
+      "snap_input_tokens": 294323
+    },
+    {
+      "_id": "66f40c5e821e116aacb30ad2",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "A",
+      "choice": "B",
+      "correct": false,
+      "rationale": "Of the listed Krylov methods, PETSc's main solver lineup is centered on methods such as CG, GMRES, BiCGStab (BCGS), and GCR; Conjugate Residual is the one not offered as a supported KSP solver type.",
+      "usage": {
+        "prompt_tokens": 3191964,
+        "cached_tokens": 0,
+        "completion_tokens": 1856,
+        "reasoning_tokens": 1789
+      },
+      "latency_s": 123.995,
+      "wall_s": 200.073,
+      "cost_usd": 0.320124,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true
+    },
+    {
+      "_id": "66f40c5e821e116aacb30ad2",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "A",
+      "choice": "B",
+      "correct": false,
+      "rationale": "Among the listed Krylov methods, the 'Conjugate Residual' entry is the one not exposed as a supported user-selectable solver in the PETSc KSP registration shown, whereas BiCGStab (BCGS), GCR and GMRES are all registered.",
+      "usage": {
+        "prompt_tokens": 3243837,
+        "cached_tokens": 0,
+        "completion_tokens": 2001,
+        "reasoning_tokens": 1933
+      },
+      "latency_s": 128.117,
+      "wall_s": 200.41,
+      "cost_usd": 0.325384,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true,
+      "segments": 463,
+      "segments_kept": 359,
+      "focus": [
+        {
+          "segment": 393,
+          "first_line": 260096,
+          "last_line": 260876,
+          "score": 0.5466,
+          "outline_score": 0.0725
+        },
+        {
+          "segment": 378,
+          "first_line": 250524,
+          "last_line": 251150,
+          "score": 0.3619,
+          "outline_score": 0.0131
+        },
+        {
+          "segment": 391,
+          "first_line": 258615,
+          "last_line": 259350,
+          "score": 0.2726,
+          "outline_score": 0.0156
+        },
+        {
+          "segment": 377,
+          "first_line": 249899,
+          "last_line": 250523,
+          "score": 0.1324,
+          "outline_score": 0.0142
+        }
+      ],
+      "snap_cost_usd": 0.012924,
+      "snap_latency_s": 5.351,
+      "snap_input_tokens": 323107
+    },
+    {
+      "_id": "66f51ab2821e116aacb325fb",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "Among the listed names, only pmetis corresponds to an actual METIS routine (METIS_PartGraphRecursive in pmetis.c), which drives the multilevel recursive bisection that performs the initial partitioning via Init2WayPartition; the other names do not exist in the library.",
+      "usage": {
+        "prompt_tokens": 371216,
+        "cached_tokens": 0,
+        "completion_tokens": 287,
+        "reasoning_tokens": 213
+      },
+      "latency_s": 26.247,
+      "wall_s": 26.303,
+      "cost_usd": 0.037265,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f51ab2821e116aacb325fb",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "In the text, the initial k-way partition is computed by InitKWayPartitioning, which calls METIS_PartGraphRecursive (the multilevel recursive bisection routine implemented by pmetis) to obtain the initial partitioning of the coarsest graph. Names like metis_InitPartition and kwayfm_PartGraph do not appear in the code.",
+      "usage": {
+        "prompt_tokens": 401647,
+        "cached_tokens": 0,
+        "completion_tokens": 361,
+        "reasoning_tokens": 271
+      },
+      "latency_s": 19.551,
+      "wall_s": 19.619,
+      "cost_usd": 0.040345,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 49,
+      "segments_kept": 49,
+      "focus": [
+        {
+          "segment": 47,
+          "first_line": 37783,
+          "last_line": 38586,
+          "score": 0.4977,
+          "outline_score": 0.0197
+        },
+        {
+          "segment": 29,
+          "first_line": 23708,
+          "last_line": 24487,
+          "score": 0.227,
+          "outline_score": 0.0094
+        },
+        {
+          "segment": 28,
+          "first_line": 22991,
+          "last_line": 23707,
+          "score": 0.2005,
+          "outline_score": 0.0125
+        },
+        {
+          "segment": 42,
+          "first_line": 33758,
+          "last_line": 34563,
+          "score": 0.1837,
+          "outline_score": 0.0277
+        }
+      ],
+      "snap_cost_usd": 0.007322,
+      "snap_latency_s": 2.495,
+      "snap_input_tokens": 183053
+    },
+    {
+      "_id": "66f530ce821e116aacb32f09",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The story_diffusion pipeline segments the face, uses Joy_caption to describe it, expands prompts, generates four images with Flux, and applies ReActor face-swapping; the style-transfer components elsewhere in the codebase account for the SDXL/ControlNet stylization mentioned in option C.",
+      "usage": {
+        "prompt_tokens": 51996,
+        "cached_tokens": 0,
+        "completion_tokens": 485,
+        "reasoning_tokens": 413
+      },
+      "latency_s": 14.488,
+      "wall_s": 14.499,
+      "cost_usd": 0.005442,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f530ce821e116aacb32f09",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The story_diffusion pipeline segments the face from the portrait (FaceSegmentation), uses Joy_caption to describe it, feeds the expanded prompts to the Flux model to generate four images, and then applies ReActor face-swapping; the codebase also includes SDXL/ControlNet-based style transfer for stylization.",
+      "usage": {
+        "prompt_tokens": 78254,
+        "cached_tokens": 0,
+        "completion_tokens": 424,
+        "reasoning_tokens": 347
+      },
+      "latency_s": 3.564,
+      "wall_s": 3.578,
+      "cost_usd": 0.008037,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 9,
+      "segments_kept": 9,
+      "focus": [
+        {
+          "segment": 1,
+          "first_line": 648,
+          "last_line": 1200,
+          "score": 0.9777,
+          "outline_score": 0.747
+        },
+        {
+          "segment": 2,
+          "first_line": 1201,
+          "last_line": 1741,
+          "score": 0.9219,
+          "outline_score": 0.173
+        },
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 647,
+          "score": 0.5285,
+          "outline_score": 0.1543
+        },
+        {
+          "segment": 3,
+          "first_line": 1742,
+          "last_line": 2192,
+          "score": 0.0215,
+          "outline_score": 0.0434
+        }
+      ],
+      "snap_cost_usd": 0.002378,
+      "snap_latency_s": 1.324,
+      "snap_input_tokens": 59449
+    },
+    {
+      "_id": "66f57379821e116aacb33b7a",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "B",
+      "correct": false,
+      "rationale": "Using geom_bar() with a categorical x aesthetic such as car brand counts the rows and displays the number of cars per brand. The other options either rely on an outdated workaround or use expansion/annotation settings that are not universally correct for the stated scenario.",
+      "usage": {
+        "prompt_tokens": 2597344,
+        "cached_tokens": 0,
+        "completion_tokens": 8299,
+        "reasoning_tokens": 8234
+      },
+      "latency_s": 211.924,
+      "wall_s": 275.421,
+      "cost_usd": 0.263884,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f57379821e116aacb33b7a",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "geom_hline() is an annotation layer that is repeated in every facet/panel, so a single threshold line appears across all condition subplots.",
+      "usage": {
+        "prompt_tokens": 2622730,
+        "cached_tokens": 0,
+        "completion_tokens": 7899,
+        "reasoning_tokens": 7859
+      },
+      "latency_s": 152.98,
+      "wall_s": 219.51,
+      "cost_usd": 0.266222,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 173,
+      "segments_kept": 173,
+      "focus": [
+        {
+          "segment": 1,
+          "first_line": 533,
+          "last_line": 1076,
+          "score": 0.3169,
+          "outline_score": 0.0054
+        },
+        {
+          "segment": 2,
+          "first_line": 1077,
+          "last_line": 1608,
+          "score": 0.2849,
+          "outline_score": 0.0078
+        },
+        {
+          "segment": 4,
+          "first_line": 2138,
+          "last_line": 2696,
+          "score": 0.2186,
+          "outline_score": 0.0137
+        },
+        {
+          "segment": 3,
+          "first_line": 1609,
+          "last_line": 2137,
+          "score": 0.2002,
+          "outline_score": 0.0218
+        }
+      ],
+      "snap_cost_usd": 0.018342,
+      "snap_latency_s": 5.084,
+      "snap_input_tokens": 458546
+    },
+    {
+      "_id": "66f908e3bb02136c067c4992",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "In actuation.execute_adb_action, scroll uses a truthiness check (`if action.index:`), so index 0 is treated as falsy and the element-specific scroll is skipped, scrolling the whole screen instead. Click, input_text, and swipe have no such index-0 issue.",
+      "usage": {
+        "prompt_tokens": 447872,
+        "cached_tokens": 0,
+        "completion_tokens": 442,
+        "reasoning_tokens": 370
+      },
+      "latency_s": 21.055,
+      "wall_s": 21.138,
+      "cost_usd": 0.045008,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66f908e3bb02136c067c4992",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "In actuation.execute_adb_action, scroll checks `if action.index:`, so index 0 is falsy and the element-specific scroll branch is skipped, scrolling the whole screen instead of the target element. Click and input_text handle index 0 correctly, and swipe takes no index.",
+      "usage": {
+        "prompt_tokens": 466536,
+        "cached_tokens": 447744,
+        "completion_tokens": 212,
+        "reasoning_tokens": 140
+      },
+      "latency_s": 17.541,
+      "wall_s": 17.607,
+      "cost_usd": 0.006463,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 54,
+      "segments_kept": 54,
+      "focus": [
+        {
+          "segment": 41,
+          "first_line": 32297,
+          "last_line": 33026,
+          "score": 0.9419,
+          "outline_score": 0.0586
+        },
+        {
+          "segment": 39,
+          "first_line": 30845,
+          "last_line": 31544,
+          "score": 0.1186,
+          "outline_score": 0.09
+        },
+        {
+          "segment": 42,
+          "first_line": 33027,
+          "last_line": 33814,
+          "score": 0.0707,
+          "outline_score": 0.0577
+        }
+      ],
+      "snap_cost_usd": 0.006887,
+      "snap_latency_s": 3.078,
+      "snap_input_tokens": 172181
+    },
+    {
+      "_id": "66fa1b54bb02136c067c5df7",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "In pyplot's savefig wrapper, after fig.savefig(...) is called, fig.canvas.draw_idle() is invoked with the comment that it is needed if 'transparent=True' in order to reset colors.",
+      "usage": {
+        "prompt_tokens": 1797839,
+        "cached_tokens": 0,
+        "completion_tokens": 281,
+        "reasoning_tokens": 222
+      },
+      "latency_s": 67.094,
+      "wall_s": 239.584,
+      "cost_usd": 0.179924,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa1b54bb02136c067c5df7",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "In pyplot.savefig, the code comment states `fig.canvas.draw_idle()` is needed if 'transparent=True' to reset colors.",
+      "usage": {
+        "prompt_tokens": 1804255,
+        "cached_tokens": 0,
+        "completion_tokens": 126,
+        "reasoning_tokens": 82
+      },
+      "latency_s": 56.366,
+      "wall_s": 208.91,
+      "cost_usd": 0.180488,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 268,
+      "segments_kept": 268,
+      "focus": [
+        {
+          "segment": 116,
+          "first_line": 77850,
+          "last_line": 78550,
+          "score": 0.9997,
+          "outline_score": 0.0245
+        }
+      ],
+      "snap_cost_usd": 0.01155,
+      "snap_latency_s": 3.921,
+      "snap_input_tokens": 288746
+    },
+    {
+      "_id": "66fa1e4cbb02136c067c5edf",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "The Factory caches failed builds in _build_failures and returns None immediately on later attempts; there is no _max_time_retries mechanism that retries them.",
+      "usage": {
+        "prompt_tokens": 1229879,
+        "cached_tokens": 0,
+        "completion_tokens": 444,
+        "reasoning_tokens": 395
+      },
+      "latency_s": 43.393,
+      "wall_s": 99.307,
+      "cost_usd": 0.12321,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa1e4cbb02136c067c5edf",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "_make_base_candidate_from_link returns None for links already in _build_failures; there is no retry limit or re-attempt mechanism such as _max_time_retries.",
+      "usage": {
+        "prompt_tokens": 1240322,
+        "cached_tokens": 0,
+        "completion_tokens": 348,
+        "reasoning_tokens": 296
+      },
+      "latency_s": 50.668,
+      "wall_s": 50.875,
+      "cost_usd": 0.124206,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 182,
+      "segments_kept": 182,
+      "focus": [
+        {
+          "segment": 30,
+          "first_line": 20966,
+          "last_line": 21647,
+          "score": 0.9996,
+          "outline_score": 0.993
+        },
+        {
+          "segment": 31,
+          "first_line": 21648,
+          "last_line": 22237,
+          "score": 0.2393,
+          "outline_score": 0.0424
+        }
+      ],
+      "snap_cost_usd": 0.010713,
+      "snap_latency_s": 4.866,
+      "snap_input_tokens": 267823
+    },
+    {
+      "_id": "66fa208bbb02136c067c5fc1",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The diff function recognizes the keyword arguments method, direction, addprec, relative, h, singular, and radius. Choice B lists h, method, and direction, all of which are recognized.",
+      "usage": {
+        "prompt_tokens": 670662,
+        "cached_tokens": 0,
+        "completion_tokens": 165,
+        "reasoning_tokens": 111
+      },
+      "latency_s": 21.628,
+      "wall_s": 21.741,
+      "cost_usd": 0.067149,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa208bbb02136c067c5fc1",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The diff function's documented keyword options are method, direction, addprec, relative, h, singular and radius, so h, method and direction are all recognized (the other choices include non-options such as function, fc, y, x and step).",
+      "usage": {
+        "prompt_tokens": 678362,
+        "cached_tokens": 0,
+        "completion_tokens": 131,
+        "reasoning_tokens": 64
+      },
+      "latency_s": 21.459,
+      "wall_s": 21.575,
+      "cost_usd": 0.067902,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 79,
+      "segments_kept": 79,
+      "focus": [
+        {
+          "segment": 59,
+          "first_line": 44733,
+          "last_line": 45498,
+          "score": 0.9997,
+          "outline_score": 0.6396
+        }
+      ],
+      "snap_cost_usd": 0.010284,
+      "snap_latency_s": 3.768,
+      "snap_input_tokens": 257101
+    },
+    {
+      "_id": "66fa2734bb02136c067c627a",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "The `urls` method sets `subdirs = context.subdirs` when `subdirs` is None, not `[./]`; moreover, when subdirs are provided, that defaulting branch is not used at all.",
+      "usage": {
+        "prompt_tokens": 476714,
+        "cached_tokens": 0,
+        "completion_tokens": 938,
+        "reasoning_tokens": 872
+      },
+      "latency_s": 25.265,
+      "wall_s": 25.377,
+      "cost_usd": 0.04814,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa2734bb02136c067c627a",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "When subdirs is provided, the `if subdirs is None` branch is skipped entirely, so the described defaulting behavior does not affect the returned URL list. The actual default would be `context.subdirs`, not `[./]`.",
+      "usage": {
+        "prompt_tokens": 482460,
+        "cached_tokens": 0,
+        "completion_tokens": 1448,
+        "reasoning_tokens": 1381
+      },
+      "latency_s": 34.491,
+      "wall_s": 34.629,
+      "cost_usd": 0.04897,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 81,
+      "segments_kept": 81,
+      "focus": [
+        {
+          "segment": 32,
+          "first_line": 22798,
+          "last_line": 23532,
+          "score": 0.9998,
+          "outline_score": 0.7894
+        }
+      ],
+      "snap_cost_usd": 0.007071,
+      "snap_latency_s": 2.632,
+      "snap_input_tokens": 176771
+    },
+    {
+      "_id": "66fa36c9bb02136c067c6517",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The test cases explicitly use K5, K10, and K20 (for example in the all-pairs node connectivity tests), while K15 is not used.",
+      "usage": {
+        "prompt_tokens": 1695458,
+        "cached_tokens": 0,
+        "completion_tokens": 222,
+        "reasoning_tokens": 175
+      },
+      "latency_s": 47.862,
+      "wall_s": 48.203,
+      "cost_usd": 0.169657,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa36c9bb02136c067c6517",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The complete-graph test setups use K5, K10, and K20; K15 is not included.",
+      "usage": {
+        "prompt_tokens": 1727744,
+        "cached_tokens": 1695360,
+        "completion_tokens": 326,
+        "reasoning_tokens": 289
+      },
+      "latency_s": 25.838,
+      "wall_s": 82.677,
+      "cost_usd": 0.020355,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 248,
+      "segments_kept": 248,
+      "focus": [
+        {
+          "segment": 51,
+          "first_line": 37297,
+          "last_line": 38225,
+          "score": 0.9894,
+          "outline_score": 0.0133
+        },
+        {
+          "segment": 60,
+          "first_line": 44059,
+          "last_line": 44857,
+          "score": 0.9657,
+          "outline_score": 0.0843
+        },
+        {
+          "segment": 140,
+          "first_line": 102909,
+          "last_line": 103685,
+          "score": 0.8451,
+          "outline_score": 0.0311
+        },
+        {
+          "segment": 244,
+          "first_line": 178214,
+          "last_line": 179157,
+          "score": 0.1618,
+          "outline_score": 0.6544
+        }
+      ],
+      "snap_cost_usd": 0.010955,
+      "snap_latency_s": 4.957,
+      "snap_input_tokens": 273880
+    },
+    {
+      "_id": "66fa3843bb02136c067c655d",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "The supported-models table lists glm4v-9b-chat as not supporting vLLM, so using `--infer_backend vllm` for deployment/inference would lead to an error.",
+      "usage": {
+        "prompt_tokens": 1206413,
+        "cached_tokens": 0,
+        "completion_tokens": 231,
+        "reasoning_tokens": 174
+      },
+      "latency_s": 57.257,
+      "wall_s": 96.185,
+      "cost_usd": 0.120757,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa3843bb02136c067c655d",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "The GLM4V-9B-Chat model does not support vLLM, so specifying `--infer_backend vllm` for deployment/inference would cause an error; the documented deployment path for GLM4V does not use vLLM.",
+      "usage": {
+        "prompt_tokens": 1257258,
+        "cached_tokens": 0,
+        "completion_tokens": 401,
+        "reasoning_tokens": 332
+      },
+      "latency_s": 47.172,
+      "wall_s": 72.551,
+      "cost_usd": 0.125926,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 164,
+      "segments_kept": 164,
+      "focus": [
+        {
+          "segment": 52,
+          "first_line": 23617,
+          "last_line": 23709,
+          "score": 0.9729,
+          "outline_score": 0.1018
+        },
+        {
+          "segment": 31,
+          "first_line": 13114,
+          "last_line": 13726,
+          "score": 0.907,
+          "outline_score": 0.1614
+        },
+        {
+          "segment": 19,
+          "first_line": 9153,
+          "last_line": 9554,
+          "score": 0.6429,
+          "outline_score": 0.1006
+        },
+        {
+          "segment": 104,
+          "first_line": 56433,
+          "last_line": 57375,
+          "score": 0.4041,
+          "outline_score": 0.0792
+        },
+        {
+          "segment": 45,
+          "first_line": 20996,
+          "last_line": 21567,
+          "score": 0.2159,
+          "outline_score": 0.0139
+        }
+      ],
+      "snap_cost_usd": 0.011754,
+      "snap_latency_s": 3.503,
+      "snap_input_tokens": 293853
+    },
+    {
+      "_id": "66fa50acbb02136c067c6827",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The code models time delay (prior_encoding, RTE, time_delay) and localization/pose noise (loc_err, xyz_std, ryp_std, spatial_correction_matrix), using STTF to warp features for spatial alignment. It does not model communication bandwidth overload.",
+      "usage": {
+        "prompt_tokens": 83991,
+        "cached_tokens": 0,
+        "completion_tokens": 120,
+        "reasoning_tokens": 46
+      },
+      "latency_s": 7.073,
+      "wall_s": 7.09,
+      "cost_usd": 0.008459,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa50acbb02136c067c6827",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The code models asynchronous delays and localization/pose errors through prior encoding, relative temporal encoding, and spatial correction matrices. These components are used to align features spatially and temporally across connected agents.",
+      "usage": {
+        "prompt_tokens": 106625,
+        "cached_tokens": 0,
+        "completion_tokens": 587,
+        "reasoning_tokens": 535
+      },
+      "latency_s": 16.928,
+      "wall_s": 16.953,
+      "cost_usd": 0.010956,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 14,
+      "segments_kept": 14,
+      "focus": [
+        {
+          "segment": 12,
+          "first_line": 8602,
+          "last_line": 9255,
+          "score": 0.4281,
+          "outline_score": 0.2016
+        },
+        {
+          "segment": 2,
+          "first_line": 1349,
+          "last_line": 2054,
+          "score": 0.377,
+          "outline_score": 0.143
+        },
+        {
+          "segment": 11,
+          "first_line": 7986,
+          "last_line": 8601,
+          "score": 0.2352,
+          "outline_score": 0.0488
+        },
+        {
+          "segment": 10,
+          "first_line": 7362,
+          "last_line": 7985,
+          "score": 0.1935,
+          "outline_score": 0.0499
+        }
+      ],
+      "snap_cost_usd": 0.003814,
+      "snap_latency_s": 2.012,
+      "snap_input_tokens": 95338
+    },
+    {
+      "_id": "66fa542bbb02136c067c686d",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "medium",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "write_with_template does not substitute using only the dictionary: substitute_with_template may receive a string environment and return it directly, and for dictionary environments it injects a generated_comment when missing before substitution. The other choices correctly describe duplicate-write prevention, changed-content writing, and generated-comment insertion.",
+      "usage": {
+        "prompt_tokens": 308420,
+        "cached_tokens": 0,
+        "completion_tokens": 966,
+        "reasoning_tokens": 892
+      },
+      "latency_s": 25.558,
+      "wall_s": 25.64,
+      "cost_usd": 0.031325,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa542bbb02136c067c686d",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "medium",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "A misdescribes the flow: write_with_template performs the template substitution only when dry_run is False (substitution and writing are inside the same conditional), not just the final write. Also, substitute_with_template does not always substitute from a dictionary\u2014if env_callable returns a plain string, that string is returned directly with no template substitution.",
+      "usage": {
+        "prompt_tokens": 314634,
+        "cached_tokens": 0,
+        "completion_tokens": 1163,
+        "reasoning_tokens": 1080
+      },
+      "latency_s": 38.193,
+      "wall_s": 38.239,
+      "cost_usd": 0.032045,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 50,
+      "segments_kept": 50,
+      "focus": [
+        {
+          "segment": 9,
+          "first_line": 5682,
+          "last_line": 6417,
+          "score": 0.9986,
+          "outline_score": 0.0194
+        }
+      ],
+      "snap_cost_usd": 0.006467,
+      "snap_latency_s": 2.717,
+      "snap_input_tokens": 161681
+    },
+    {
+      "_id": "66fa5fbcbb02136c067c6959",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "_complex_to_float only maps csingle\u2192single, cdouble\u2192double (and clongdouble\u2192longdouble when applicable); there is no clonglong or longlong entry, so the claim that clongdouble maps to longlong is inaccurate. Descriptions A, C, and D match the source (ufunc reductions with minimal kwargs, where-clause support, and ddof handling with the 'Degrees of freedom <= 0' warning and divisor clamped to zero).",
+      "usage": {
+        "prompt_tokens": 2916779,
+        "cached_tokens": 0,
+        "completion_tokens": 627,
+        "reasoning_tokens": 516
+      },
+      "latency_s": 103.734,
+      "wall_s": 104.394,
+      "cost_usd": 0.291991,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true
+    },
+    {
+      "_id": "66fa5fbcbb02136c067c6959",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The _complex_to_float mapping converts complex types such as csingle, cdouble, and clongdouble to their corresponding real types; it does not map clonglong, which is not a complex floating type. Therefore description B is inaccurate.",
+      "usage": {
+        "prompt_tokens": 2911020,
+        "cached_tokens": 0,
+        "completion_tokens": 483,
+        "reasoning_tokens": 419
+      },
+      "latency_s": 111.123,
+      "wall_s": 229.573,
+      "cost_usd": 0.291343,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true,
+      "segments": 382,
+      "segments_kept": 338,
+      "focus": [
+        {
+          "segment": 32,
+          "first_line": 24996,
+          "last_line": 25724,
+          "score": 0.9997,
+          "outline_score": 0.6033
+        }
+      ],
+      "snap_cost_usd": 0.014146,
+      "snap_latency_s": 4.875,
+      "snap_input_tokens": 353652
+    },
+    {
+      "_id": "66fa6702bb02136c067c6abb",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "D",
+      "correct": false,
+      "rationale": "The codebase implements Time Compensation Late Fusion (TCLF), a temporally compensated late-fusion framework for vehicle-infrastructure cooperative 3D detection, as described in the late-fusion section.",
+      "usage": {
+        "prompt_tokens": 765746,
+        "cached_tokens": 0,
+        "completion_tokens": 851,
+        "reasoning_tokens": 797
+      },
+      "latency_s": 37.154,
+      "wall_s": 38.139,
+      "cost_usd": 0.077,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa6702bb02136c067c6abb",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "A",
+      "correct": false,
+      "rationale": "The codebase is centered on DAIR-V2X and V2X-Seq, the first large-scale real-world vehicle-to-everything cooperative datasets, released together with the OpenDAIR-V2X framework to fill the gap of scarce collaborative sensing data for VIC3D research. The fusion benchmarks and TCLF are part of the tooling built on top of this dataset contribution.",
+      "usage": {
+        "prompt_tokens": 793945,
+        "cached_tokens": 0,
+        "completion_tokens": 395,
+        "reasoning_tokens": 301
+      },
+      "latency_s": 35.638,
+      "wall_s": 35.74,
+      "cost_usd": 0.079592,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 35,
+      "segments_kept": 35,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 513,
+          "score": 0.3342,
+          "outline_score": 0.8576
+        },
+        {
+          "segment": 7,
+          "first_line": 4321,
+          "last_line": 4825,
+          "score": 0.2207,
+          "outline_score": 0.057
+        },
+        {
+          "segment": 32,
+          "first_line": 18245,
+          "last_line": 18844,
+          "score": 0.1473,
+          "outline_score": 0.016
+        },
+        {
+          "segment": 6,
+          "first_line": 3754,
+          "last_line": 4320,
+          "score": 0.057,
+          "outline_score": 0.024
+        }
+      ],
+      "snap_cost_usd": 0.007404,
+      "snap_latency_s": 2.422,
+      "snap_input_tokens": 185097
+    },
+    {
+      "_id": "66fa69a4bb02136c067c6b75",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "A",
+      "correct": false,
+      "rationale": "The code base implements MACP, a general adaptation framework that equips a single-agent pretrained perception model with cooperative perception capabilities while using ConAda to compress shared features and reduce communication overhead, matching the paper's stated contributions.",
+      "usage": {
+        "prompt_tokens": 1171550,
+        "cached_tokens": 0,
+        "completion_tokens": 468,
+        "reasoning_tokens": 409
+      },
+      "latency_s": 44.822,
+      "wall_s": 45.036,
+      "cost_usd": 0.117389,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa69a4bb02136c067c6b75",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "A",
+      "correct": false,
+      "rationale": "The code base implements MACP, a general framework that adapts a single-agent pretrained perception model to cooperative perception. It also targets communication efficiency through compressed shared features, so option A best captures the contribution.",
+      "usage": {
+        "prompt_tokens": 1184938,
+        "cached_tokens": 0,
+        "completion_tokens": 3248,
+        "reasoning_tokens": 3192
+      },
+      "latency_s": 73.262,
+      "wall_s": 73.557,
+      "cost_usd": 0.120118,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 175,
+      "segments_kept": 175,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 668,
+          "score": 0.0641,
+          "outline_score": 0.0771
+        },
+        {
+          "segment": 129,
+          "first_line": 82885,
+          "last_line": 83718,
+          "score": 0.0389,
+          "outline_score": 0.0507
+        }
+      ],
+      "snap_cost_usd": 0.0097,
+      "snap_latency_s": 3.738,
+      "snap_input_tokens": 242493
+    },
+    {
+      "_id": "66fa700bbb02136c067c6c06",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "medium",
+      "answer": "C",
+      "choice": "A",
+      "correct": false,
+      "rationale": "The codebase supports both simulation and real-world cooperative perception data, multiple perception tasks, and benchmarks for cooperative 3D detection, tracking, and domain adaptation. The other choices contradict the described V2V4Real dataset and codebase.",
+      "usage": {
+        "prompt_tokens": 108695,
+        "cached_tokens": 0,
+        "completion_tokens": 265,
+        "reasoning_tokens": 203
+      },
+      "latency_s": 5.886,
+      "wall_s": 5.905,
+      "cost_usd": 0.011002,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa700bbb02136c067c6c06",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "medium",
+      "answer": "C",
+      "choice": "A",
+      "correct": false,
+      "rationale": "The codebase supports both simulated and real-world cooperative perception, multiple tasks, and SOTA models, with benchmark results for detection, tracking, and domain adaptation; A is the closest matching option.",
+      "usage": {
+        "prompt_tokens": 115750,
+        "cached_tokens": 0,
+        "completion_tokens": 981,
+        "reasoning_tokens": 928
+      },
+      "latency_s": 17.736,
+      "wall_s": 17.755,
+      "cost_usd": 0.012065,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 18,
+      "segments_kept": 18,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 523,
+          "score": 0.9753,
+          "outline_score": 0.9672
+        }
+      ],
+      "snap_cost_usd": 0.004965,
+      "snap_latency_s": 2.612,
+      "snap_input_tokens": 124127
+    },
+    {
+      "_id": "66fa7269bb02136c067c6c73",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The code explicitly states that it does not consider time delay and uses an identity spatial correction matrix, so temporal alignment is not handled. The other options describe ideas or capabilities that are present in the codebase.",
+      "usage": {
+        "prompt_tokens": 173274,
+        "cached_tokens": 0,
+        "completion_tokens": 3352,
+        "reasoning_tokens": 3297
+      },
+      "latency_s": 53.798,
+      "wall_s": 53.83,
+      "cost_usd": 0.019003,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa7269bb02136c067c6c73",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "B",
+      "choice": "C",
+      "correct": false,
+      "rationale": "The repository only supports DAIR-V2X (OPV2V and V2X-Sim 2.0 are unchecked in the Features list), so it does not take into account testing on multiple datasets; the other options describe capabilities the code already implements.",
+      "usage": {
+        "prompt_tokens": 193029,
+        "cached_tokens": 0,
+        "completion_tokens": 291,
+        "reasoning_tokens": 224
+      },
+      "latency_s": 15.505,
+      "wall_s": 15.542,
+      "cost_usd": 0.019448,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 27,
+      "segments_kept": 27,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 585,
+          "score": 0.9241,
+          "outline_score": 0.1873
+        },
+        {
+          "segment": 1,
+          "first_line": 586,
+          "last_line": 1211,
+          "score": 0.1969,
+          "outline_score": 0.0107
+        },
+        {
+          "segment": 6,
+          "first_line": 3868,
+          "last_line": 4528,
+          "score": 0.0484,
+          "outline_score": 0.0389
+        }
+      ],
+      "snap_cost_usd": 0.00604,
+      "snap_latency_s": 2.205,
+      "snap_input_tokens": 151005
+    },
+    {
+      "_id": "66fa788abb02136c067c6d75",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "D",
+      "choice": "B",
+      "correct": false,
+      "rationale": "The codebase implements CoBEVT, a cooperative multi-agent multi-camera perception framework whose main goal is generating bird's-eye-view (BEV) map predictions. It also includes supporting components for spatial transformation and fusion, but the central problem is BEV map prediction.",
+      "usage": {
+        "prompt_tokens": 279780,
+        "cached_tokens": 0,
+        "completion_tokens": 629,
+        "reasoning_tokens": 561
+      },
+      "latency_s": 14.385,
+      "wall_s": 14.432,
+      "cost_usd": 0.028293,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa788abb02136c067c6d75",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "medium",
+      "answer": "D",
+      "choice": "B",
+      "correct": false,
+      "rationale": "The codebase implements CoBEVT, a cooperative multi-agent, multi-camera framework whose goal is to generate BEV map predictions. Its FAX module captures spatial interactions across camera views and agents to produce these BEV semantic maps.",
+      "usage": {
+        "prompt_tokens": 292255,
+        "cached_tokens": 0,
+        "completion_tokens": 381,
+        "reasoning_tokens": 320
+      },
+      "latency_s": 21.789,
+      "wall_s": 21.825,
+      "cost_usd": 0.029416,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 37,
+      "segments_kept": 37,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 803,
+          "score": 0.9789,
+          "outline_score": 0.9274
+        },
+        {
+          "segment": 33,
+          "first_line": 23678,
+          "last_line": 24315,
+          "score": 0.0211,
+          "outline_score": 0.0032
+        }
+      ],
+      "snap_cost_usd": 0.00647,
+      "snap_latency_s": 2.405,
+      "snap_input_tokens": 161759
+    },
+    {
+      "_id": "66fa7c81bb02136c067c6e09",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The code base targets task-agnostic collaborative perception, avoiding separate information-sharing designs for each downstream task. This addresses task heterogeneity by learning one self-supervised collaboration module for multi-robot scene completion.",
+      "usage": {
+        "prompt_tokens": 82735,
+        "cached_tokens": 0,
+        "completion_tokens": 200,
+        "reasoning_tokens": 146
+      },
+      "latency_s": 6.147,
+      "wall_s": 6.166,
+      "cost_usd": 0.008374,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fa7c81bb02136c067c6e09",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The code base targets collaborative perception that is task-specific, which causes different information sharing for different tasks and hinders large-scale deployment. It proposes a task-agnostic paradigm using multi-robot scene completion, so the core problem addressed is task heterogeneity.",
+      "usage": {
+        "prompt_tokens": 88936,
+        "cached_tokens": 0,
+        "completion_tokens": 272,
+        "reasoning_tokens": 208
+      },
+      "latency_s": 15.087,
+      "wall_s": 15.102,
+      "cost_usd": 0.00903,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 13,
+      "segments_kept": 13,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 624,
+          "score": 0.998,
+          "outline_score": 0.9532
+        }
+      ],
+      "snap_cost_usd": 0.003677,
+      "snap_latency_s": 1.568,
+      "snap_input_tokens": 91933
+    },
+    {
+      "_id": "66faa0f5bb02136c067c722c",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "It is the only option that starts by reading the 10x data and includes the essential workflow steps in a workable order: doublet removal with Scrublet, normalization/log transformation, PCA, neighbor graph construction, UMAP, and Leiden clustering. Harmony integration is included for combining the four experiments, though in practice it should be run on the PCA representation.",
+      "usage": {
+        "prompt_tokens": 723749,
+        "cached_tokens": 0,
+        "completion_tokens": 891,
+        "reasoning_tokens": 804
+      },
+      "latency_s": 35.77,
+      "wall_s": 35.878,
+      "cost_usd": 0.07282,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66faa0f5bb02136c067c722c",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "A",
+      "choice": "A",
+      "correct": true,
+      "rationale": "Reading the 10x data must come first (read_10x_mtx), followed by batch integration across the 4 experiments (harmony_integrate), doublet removal (scrublet, addressing two cells in one droplet), normalization/log1p, PCA, then graph-based steps pp.neighbors -> tl.umap -> tl.leiden -> pl.umap. Option A is the only listed workflow with the required correct order including pp.neighbors before UMAP.",
+      "usage": {
+        "prompt_tokens": 749967,
+        "cached_tokens": 0,
+        "completion_tokens": 262,
+        "reasoning_tokens": 150
+      },
+      "latency_s": 26.219,
+      "wall_s": 26.318,
+      "cost_usd": 0.075128,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 88,
+      "segments_kept": 88,
+      "focus": [
+        {
+          "segment": 82,
+          "first_line": 60270,
+          "last_line": 61022,
+          "score": 0.2537,
+          "outline_score": 0.1102
+        },
+        {
+          "segment": 24,
+          "first_line": 19186,
+          "last_line": 19989,
+          "score": 0.1106,
+          "outline_score": 0.0637
+        },
+        {
+          "segment": 31,
+          "first_line": 24029,
+          "last_line": 24747,
+          "score": 0.103,
+          "outline_score": 0.1217
+        },
+        {
+          "segment": 84,
+          "first_line": 61696,
+          "last_line": 62400,
+          "score": 0.0995,
+          "outline_score": 0.0194
+        }
+      ],
+      "snap_cost_usd": 0.007507,
+      "snap_latency_s": 3.266,
+      "snap_input_tokens": 187679
+    },
+    {
+      "_id": "66fb75adbb02136c067c7d73",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The monomial/linear description is the inaccurate one: _monotonic_sign does not decide a product's sign by looking at the 'first prime factor'; it determines the sign from the signs of the factors (coefficient and powers) and returns None when a factor's sign is unknown. The other descriptions match the general sign-inference purpose, polynomial critical-point analysis, and numerator/denominator handling.",
+      "usage": {
+        "prompt_tokens": 2878381,
+        "cached_tokens": 0,
+        "completion_tokens": 14573,
+        "reasoning_tokens": 14476
+      },
+      "latency_s": 267.526,
+      "wall_s": 328.661,
+      "cost_usd": 0.295125,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true
+    },
+    {
+      "_id": "66fb75adbb02136c067c7d73",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "C",
+      "choice": "B",
+      "correct": false,
+      "rationale": "_monotonic_sign determines the sign an expression takes on the tail (e.g. via leading-coefficient/leading-term analysis, coefficient splitting, and numerator/denominator analysis); it does not differentiate polynomials and solve for critical points to test monotonicity.",
+      "usage": {
+        "prompt_tokens": 2804985,
+        "cached_tokens": 0,
+        "completion_tokens": 16864,
+        "reasoning_tokens": 16796
+      },
+      "latency_s": 219.415,
+      "wall_s": 335.161,
+      "cost_usd": 0.28893,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true,
+      "segments": 490,
+      "segments_kept": 369,
+      "focus": [
+        {
+          "segment": 137,
+          "first_line": 93517,
+          "last_line": 94205,
+          "score": 0.0034,
+          "outline_score": 0.0105
+        }
+      ],
+      "snap_cost_usd": 0.017161,
+      "snap_latency_s": 5.709,
+      "snap_input_tokens": 429032
+    },
+    {
+      "_id": "66fb77e7bb02136c067c7db1",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The implementation does not use a recursive function; it uses an iterative while loop that increments a flat index, and the slice(None) for the target axis is set once before the loop, not inside it. The other options (A, B, D) accurately describe the shape computation, scalar handling, and dtype promotion logic.",
+      "usage": {
+        "prompt_tokens": 2916683,
+        "cached_tokens": 0,
+        "completion_tokens": 832,
+        "reasoning_tokens": 752
+      },
+      "latency_s": 117.686,
+      "wall_s": 386.651,
+      "cost_usd": 0.292084,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true
+    },
+    {
+      "_id": "66fb77e7bb02136c067c7db1",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The implementation does not use a recursive function to iterate over indices; it uses an index list with a while loop. It also sets the specified axis to slice(None) once before iteration, rather than inside the loop.",
+      "usage": {
+        "prompt_tokens": 2910670,
+        "cached_tokens": 0,
+        "completion_tokens": 893,
+        "reasoning_tokens": 835
+      },
+      "latency_s": 154.371,
+      "wall_s": 462.896,
+      "cost_usd": 0.291513,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": true,
+      "segments": 382,
+      "segments_kept": 336,
+      "focus": [
+        {
+          "segment": 226,
+          "first_line": 161593,
+          "last_line": 162322,
+          "score": 0.9994,
+          "outline_score": 0.5951
+        }
+      ],
+      "snap_cost_usd": 0.014492,
+      "snap_latency_s": 4.648,
+      "snap_input_tokens": 362307
+    },
+    {
+      "_id": "66fcf36fbb02136c067c919e",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "StoryDiffusion maintains consistency with Consistent Self-Attention implemented via SpatialAttnProcessor2_0; the IP-Adapter attention processor is defined but not used in the actual generation pipelines for character consistency.",
+      "usage": {
+        "prompt_tokens": 74115,
+        "cached_tokens": 0,
+        "completion_tokens": 643,
+        "reasoning_tokens": 588
+      },
+      "latency_s": 15.553,
+      "wall_s": 15.572,
+      "cost_usd": 0.007733,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fcf36fbb02136c067c919e",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "Character consistency in this repo comes from Consistent Self-Attention (the SpatialAttnProcessor2_0 class), which pairs attention across prompts in a batch; the IP-Adapter-based IPAttnProcessor is only defined as an optional processor and is never enabled (is_ipadapter is always False), so it is not the architecture used for consistency.",
+      "usage": {
+        "prompt_tokens": 130235,
+        "cached_tokens": 0,
+        "completion_tokens": 786,
+        "reasoning_tokens": 701
+      },
+      "latency_s": 17.055,
+      "wall_s": 17.085,
+      "cost_usd": 0.013416,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 13,
+      "segments_kept": 13,
+      "focus": [
+        {
+          "segment": 7,
+          "first_line": 4119,
+          "last_line": 4711,
+          "score": 0.7904,
+          "outline_score": 0.7945
+        },
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 658,
+          "score": 0.6456,
+          "outline_score": 0.3147
+        },
+        {
+          "segment": 8,
+          "first_line": 4712,
+          "last_line": 5322,
+          "score": 0.5746,
+          "outline_score": 0.4577
+        },
+        {
+          "segment": 9,
+          "first_line": 5323,
+          "last_line": 5895,
+          "score": 0.4928,
+          "outline_score": 0.247
+        },
+        {
+          "segment": 1,
+          "first_line": 659,
+          "last_line": 1265,
+          "score": 0.4613,
+          "outline_score": 0.3079
+        },
+        {
+          "segment": 10,
+          "first_line": 5896,
+          "last_line": 6390,
+          "score": 0.4315,
+          "outline_score": 0.3067
+        },
+        {
+          "segment": 3,
+          "first_line": 1929,
+          "last_line": 2502,
+          "score": 0.3533,
+          "outline_score": 0.0998
+        },
+        {
+          "segment": 4,
+          "first_line": 2503,
+          "last_line": 3026,
+          "score": 0.2623,
+          "outline_score": 0.1191
+        },
+        {
+          "segment": 2,
+          "first_line": 1266,
+          "last_line": 1928,
+          "score": 0.2197,
+          "outline_score": 0.0965
+        }
+      ],
+      "snap_cost_usd": 0.003338,
+      "snap_latency_s": 1.815,
+      "snap_input_tokens": 83458
+    },
+    {
+      "_id": "66fcf80dbb02136c067c928e",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The repository requires datasets of JPG/JPEG/PNG images with matching .txt captions, supports trigger words, and uses YAML config files to specify the model, dataset, output paths, and LoRA save settings before training can run. The other options incorrectly claim parallel process execution, built-in multi-GPU support, or required LoRA/assistant paths for inference.",
+      "usage": {
+        "prompt_tokens": 974195,
+        "cached_tokens": 0,
+        "completion_tokens": 552,
+        "reasoning_tokens": 460
+      },
+      "latency_s": 64.832,
+      "wall_s": 64.976,
+      "cost_usd": 0.097696,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fcf80dbb02136c067c928e",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "The text states datasets are folders of JPG/JPEG/PNG images with matching .txt captions, supports trigger words, and training is configured through YAML files that specify paths and settings. The other options contain unsupported claims such as parallel process execution, multi-GPU configuration, or using assistant_lora_path for a trained LoRA.",
+      "usage": {
+        "prompt_tokens": 998854,
+        "cached_tokens": 0,
+        "completion_tokens": 529,
+        "reasoning_tokens": 444
+      },
+      "latency_s": 56.491,
+      "wall_s": 56.68,
+      "cost_usd": 0.10015,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 124,
+      "segments_kept": 124,
+      "focus": [
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 566,
+          "score": 0.9919,
+          "outline_score": 0.5909
+        },
+        {
+          "segment": 105,
+          "first_line": 49842,
+          "last_line": 50583,
+          "score": 0.9485,
+          "outline_score": 0.8412
+        },
+        {
+          "segment": 1,
+          "first_line": 567,
+          "last_line": 1284,
+          "score": 0.6124,
+          "outline_score": 0.4153
+        },
+        {
+          "segment": 41,
+          "first_line": 24343,
+          "last_line": 24816,
+          "score": 0.367,
+          "outline_score": 0.1027
+        }
+      ],
+      "snap_cost_usd": 0.007383,
+      "snap_latency_s": 3.047,
+      "snap_input_tokens": 184570
+    },
+    {
+      "_id": "66fcfb5fbb02136c067c93ae",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "The text describes StoryMaker as merging facial identity information with cropped character images using a Position-Aware Perceiver Resampler, preserving faces, clothing, hairstyles, and bodies for consistent characters.",
+      "usage": {
+        "prompt_tokens": 34702,
+        "cached_tokens": 0,
+        "completion_tokens": 87,
+        "reasoning_tokens": 33
+      },
+      "latency_s": 2.968,
+      "wall_s": 2.976,
+      "cost_usd": 0.003514,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "66fcfb5fbb02136c067c93ae",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "short",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "The faceid_plus module in the code merges facial identity embeddings (id_embeds) with CLIP features from cropped character images and aligned face crops via a FacePerceiverResampler with position embeddings, and the project's goal is preserving faces plus clothing, hairstyles and bodies. Options A/B describe generic IP-Adapter setups and C describes unrelated tools (Flux, reactor, ControlNet) not used here.",
+      "usage": {
+        "prompt_tokens": 60588,
+        "cached_tokens": 0,
+        "completion_tokens": 231,
+        "reasoning_tokens": 129
+      },
+      "latency_s": 5.49,
+      "wall_s": 5.51,
+      "cost_usd": 0.006174,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 6,
+      "segments_kept": 6,
+      "focus": [
+        {
+          "segment": 4,
+          "first_line": 2223,
+          "last_line": 2821,
+          "score": 0.3995,
+          "outline_score": 0.0616
+        },
+        {
+          "segment": 0,
+          "first_line": 1,
+          "last_line": 416,
+          "score": 0.3724,
+          "outline_score": 0.1204
+        },
+        {
+          "segment": 1,
+          "first_line": 417,
+          "last_line": 1000,
+          "score": 0.255,
+          "outline_score": 0.3444
+        },
+        {
+          "segment": 2,
+          "first_line": 1001,
+          "last_line": 1638,
+          "score": 0.2523,
+          "outline_score": 0.0616
+        }
+      ],
+      "snap_cost_usd": 0.001498,
+      "snap_latency_s": 1.287,
+      "snap_input_tokens": 37447
+    },
+    {
+      "_id": "6700eb6ebb02136c067cb152",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "Chunked-prefill scheduling uses `_get_num_new_tokens` with `enable_chunking=True` to split a prefill request into chunks sized by the remaining token budget (e.g., `min(num_new_tokens, remaining_token_budget)`), whereas default scheduling schedules each prefill in full; chunked prefill additionally batches decodes with chunked prefills.",
+      "usage": {
+        "prompt_tokens": 2029594,
+        "cached_tokens": 0,
+        "completion_tokens": 868,
+        "reasoning_tokens": 775
+      },
+      "latency_s": 93.795,
+      "wall_s": 544.231,
+      "cost_usd": 0.203393,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "6700eb6ebb02136c067cb152",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "In `_schedule_chunked_prefill`, prefill requests are scheduled with `enable_chunking=True`, so `_get_num_new_tokens` caps the tokens processed to the remaining token budget (chunking the prefill), whereas `_schedule_default` schedules whole prefills without chunking.",
+      "usage": {
+        "prompt_tokens": 2051540,
+        "cached_tokens": 0,
+        "completion_tokens": 566,
+        "reasoning_tokens": 487
+      },
+      "latency_s": 149.742,
+      "wall_s": 603.961,
+      "cost_usd": 0.205437,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 330,
+      "segments_kept": 330,
+      "focus": [
+        {
+          "segment": 203,
+          "first_line": 130771,
+          "last_line": 131304,
+          "score": 0.9995,
+          "outline_score": 0.9916
+        },
+        {
+          "segment": 18,
+          "first_line": 11756,
+          "last_line": 12288,
+          "score": 0.2419,
+          "outline_score": 0.0034
+        },
+        {
+          "segment": 26,
+          "first_line": 16552,
+          "last_line": 17057,
+          "score": 0.0937,
+          "outline_score": 0.0019
+        },
+        {
+          "segment": 201,
+          "first_line": 129537,
+          "last_line": 130211,
+          "score": 0.0619,
+          "outline_score": 0.0174
+        }
+      ],
+      "snap_cost_usd": 0.011979,
+      "snap_latency_s": 4.205,
+      "snap_input_tokens": 299484
+    },
+    {
+      "_id": "67066b87bb02136c067cfaa3",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "A",
+      "correct": false,
+      "rationale": "The local-file branch does not copy only the specific module_file: it also copies each relative-import dependency file into the cache when missing or changed. It also checks whether the pretrained path is a local directory, rather than checking the location of module_file itself.",
+      "usage": {
+        "prompt_tokens": 1261402,
+        "cached_tokens": 0,
+        "completion_tokens": 2724,
+        "reasoning_tokens": 2657
+      },
+      "latency_s": 81.57,
+      "wall_s": 537.359,
+      "cost_usd": 0.127502,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "67066b87bb02136c067cfaa3",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "B",
+      "choice": "B",
+      "correct": true,
+      "rationale": "`get_cached_module_file` uses `check_imports`, which returns `get_relative_imports`, and then recursively calls itself for those files; it does not use `get_relative_import_files`, which is used elsewhere (e.g., `custom_object_save`).",
+      "usage": {
+        "prompt_tokens": 1286133,
+        "cached_tokens": 0,
+        "completion_tokens": 1588,
+        "reasoning_tokens": 1517
+      },
+      "latency_s": 128.971,
+      "wall_s": 651.687,
+      "cost_usd": 0.129407,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 214,
+      "segments_kept": 214,
+      "focus": [
+        {
+          "segment": 3,
+          "first_line": 1934,
+          "last_line": 2512,
+          "score": 0.9992,
+          "outline_score": 0.9474
+        },
+        {
+          "segment": 186,
+          "first_line": 106077,
+          "last_line": 106617,
+          "score": 0.6734,
+          "outline_score": 0.5255
+        },
+        {
+          "segment": 2,
+          "first_line": 1333,
+          "last_line": 1933,
+          "score": 0.4812,
+          "outline_score": 0.1111
+        },
+        {
+          "segment": 185,
+          "first_line": 105206,
+          "last_line": 106076,
+          "score": 0.0254,
+          "outline_score": 0.0372
+        }
+      ],
+      "snap_cost_usd": 0.009753,
+      "snap_latency_s": 4.338,
+      "snap_input_tokens": 243832
+    },
+    {
+      "_id": "6707f349bb02136c067d13b9",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The file is tab-separated, and pivot would fail when the same chimeric event/sample pair appears multiple times (e.g. different types). Grouping by chimeric_events and samples, selecting counts, taking first, and unstacking samples produces the requested matrix.",
+      "usage": {
+        "prompt_tokens": 1856414,
+        "cached_tokens": 0,
+        "completion_tokens": 684,
+        "reasoning_tokens": 613
+      },
+      "latency_s": 166.315,
+      "wall_s": 699.19,
+      "cost_usd": 0.185983,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "6707f349bb02136c067d13b9",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "The TSV must be read with sep=\"\\t\", and because an event-sample pair can appear multiple times (e.g. different types), pivoting directly can fail on duplicates. Grouping by chimeric_events and samples, taking the counts value, then unstacking samples produces the desired event-by-sample count matrix.",
+      "usage": {
+        "prompt_tokens": 1881441,
+        "cached_tokens": 0,
+        "completion_tokens": 720,
+        "reasoning_tokens": 640
+      },
+      "latency_s": 136.877,
+      "wall_s": 1255.666,
+      "cost_usd": 0.188504,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 310,
+      "segments_kept": 310,
+      "focus": [
+        {
+          "segment": 188,
+          "first_line": 141103,
+          "last_line": 141875,
+          "score": 0.52,
+          "outline_score": 0.1054
+        },
+        {
+          "segment": 70,
+          "first_line": 52260,
+          "last_line": 52941,
+          "score": 0.4415,
+          "outline_score": 0.3306
+        },
+        {
+          "segment": 266,
+          "first_line": 199131,
+          "last_line": 199878,
+          "score": 0.2202,
+          "outline_score": 0.1261
+        },
+        {
+          "segment": 265,
+          "first_line": 198529,
+          "last_line": 199130,
+          "score": 0.1906,
+          "outline_score": 0.0224
+        }
+      ],
+      "snap_cost_usd": 0.011439,
+      "snap_latency_s": 3.893,
+      "snap_input_tokens": 285965
+    },
+    {
+      "_id": "6708a096bb02136c067d1789",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "With 100-byte chunks, pi1 has 8 chunks, pi2 has 7, and pi3 has 5. The scheduler fills the highest-capacity available slave first, so Copy 1 is pi1(800)+pi2(100), and Copy 2 is pi2(600)+pi3(300).",
+      "usage": {
+        "prompt_tokens": 26075,
+        "cached_tokens": 0,
+        "completion_tokens": 982,
+        "reasoning_tokens": 900
+      },
+      "latency_s": 18.214,
+      "wall_s": 18.22,
+      "cost_usd": 0.003099,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "6708a096bb02136c067d1789",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "short",
+      "answer": "D",
+      "choice": "D",
+      "correct": true,
+      "rationale": "The scheduler sorts slaves by remaining block capacity and fills the first copy greedily: pi1 (8 blocks) then pi2 (1 block). For the second copy, after reducing capacities, it allocates pi2 (6 blocks) then pi3 (3 blocks).",
+      "usage": {
+        "prompt_tokens": 37783,
+        "cached_tokens": 0,
+        "completion_tokens": 830,
+        "reasoning_tokens": 762
+      },
+      "latency_s": 7.839,
+      "wall_s": 7.85,
+      "cost_usd": 0.004193,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 5,
+      "segments_kept": 5,
+      "focus": [
+        {
+          "segment": 2,
+          "first_line": 1488,
+          "last_line": 2126,
+          "score": 0.9959,
+          "outline_score": 0.9313
+        },
+        {
+          "segment": 3,
+          "first_line": 2127,
+          "last_line": 2939,
+          "score": 0.1727,
+          "outline_score": 0.7465
+        }
+      ],
+      "snap_cost_usd": 0.001309,
+      "snap_latency_s": 1.828,
+      "snap_input_tokens": 32729
+    },
+    {
+      "_id": "6708ae87bb02136c067d1847",
+      "arm": "raw_savant",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "In cluster_jaxpr_by_cost, blocked segments are those whose accumulated compute cost exceeds compute_costs_bound = avg*(1+eps), and the DP minimizes the maximum of (blocked + input_sizes), i.e., minimizing the inter-layer communication cost C subject to each layer's compute load f_i staying within (1+\u03b4)\u00b7avg(f). Tie-breaking by lower imbalance further reflects the load-balance goal.",
+      "usage": {
+        "prompt_tokens": 702734,
+        "cached_tokens": 0,
+        "completion_tokens": 316,
+        "reasoning_tokens": 217
+      },
+      "latency_s": 64.142,
+      "wall_s": 64.289,
+      "cost_usd": 0.070431,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "6708ae87bb02136c067d1847",
+      "arm": "zerogrep_two_model",
+      "difficulty": "hard",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "In cluster_jaxpr_by_cost, the DP marks a segment feasible only when its compute cost stays under (1+eps) times the average, then minimizes the maximum communication/input-size cost across layers, using sum and imbalance only as tie-breakers. This matches min C subject to f_i \u2264 (1+\u03b4) avg.",
+      "usage": {
+        "prompt_tokens": 713969,
+        "cached_tokens": 0,
+        "completion_tokens": 1286,
+        "reasoning_tokens": 1207
+      },
+      "latency_s": 96.261,
+      "wall_s": 96.418,
+      "cost_usd": 0.07204,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 117,
+      "segments_kept": 117,
+      "focus": [
+        {
+          "segment": 83,
+          "first_line": 52773,
+          "last_line": 53359,
+          "score": 0.9997,
+          "outline_score": 0.9919
+        },
+        {
+          "segment": 82,
+          "first_line": 52182,
+          "last_line": 52772,
+          "score": 0.158,
+          "outline_score": 0.0029
+        }
+      ],
+      "snap_cost_usd": 0.007625,
+      "snap_latency_s": 21.159,
+      "snap_input_tokens": 190623
+    },
+    {
+      "_id": "670cb73fbb02136c067d2502",
+      "arm": "raw_savant",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "C",
+      "choice": "C",
+      "correct": true,
+      "rationale": "In the scalar case, lhs and rhs are converted to one-element NumPy arrays (preserving their type), not to floating point numbers before the operation.",
+      "usage": {
+        "prompt_tokens": 1956586,
+        "cached_tokens": 0,
+        "completion_tokens": 3227,
+        "reasoning_tokens": 3182
+      },
+      "latency_s": 161.967,
+      "wall_s": 766.549,
+      "cost_usd": 0.197272,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false
+    },
+    {
+      "_id": "670cb73fbb02136c067d2502",
+      "arm": "zerogrep_two_model",
+      "difficulty": "easy",
+      "length": "long",
+      "answer": "C",
+      "choice": "D",
+      "correct": false,
+      "rationale": "The xfail condition uses parser == 'pandas', not a 'numpy' parser, and it applies only when lhs is float and rhs is not float.",
+      "usage": {
+        "prompt_tokens": 1963113,
+        "cached_tokens": 0,
+        "completion_tokens": 3795,
+        "reasoning_tokens": 3748
+      },
+      "latency_s": 251.985,
+      "wall_s": 1322.309,
+      "cost_usd": 0.198209,
+      "attempts": 1,
+      "model": "subq-savant-1.4",
+      "doc_cut": false,
+      "segments": 280,
+      "segments_kept": 280,
+      "focus": [
+        {
+          "segment": 26,
+          "first_line": 18282,
+          "last_line": 18954,
+          "score": 0.9997,
+          "outline_score": 0.9732
+        }
+      ],
+      "snap_cost_usd": 0.012994,
+      "snap_latency_s": 20.775,
+      "snap_input_tokens": 324859
+    }
+  ],
+  "ledger": ".bench_cache/ledgers/public_longbench_code.jsonl"
+}

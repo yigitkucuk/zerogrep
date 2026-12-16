@@ -1,0 +1,545 @@
+{
+ "task_id": "h05",
+ "arm": "E",
+ "title": "\ud83d\udc1b Treat unselected browser file inputs as missing (#16534)",
+ "kind": "historical",
+ "events": [
+  {
+   "turn": 1,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Locate the multipart form parsing code for file uploads.",
+   "t": 5.164,
+   "cost_usd_cum": 0.000104
+  },
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "tool": "zerogrep_locate",
+   "category": "RETRIEVAL",
+   "summary": "zerogrep_locate(task='Treat multipart file parts with empty filename and empty content as missing in F')",
+   "t": 5.164,
+   "cost_usd_cum": 0.000104
+  },
+  {
+   "turn": 1,
+   "type": "tool_result",
+   "tool": "zerogrep_locate",
+   "category": "RETRIEVAL",
+   "summary": "# ZeroGrep locate (fast)\n\n**Task:** Treat multipart file parts with empty filename and empty content as missing in FastAPI form parsing (UploadFile, bytes, list of files, pydantic form models)\n\nSwept the 1500 likeliest of 1669 files (the ta",
+   "t": 14.078,
+   "cost_usd_cum": 0.02514
+  },
+  {
+   "turn": 2,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Read the surrounding code to understand how form values are consumed, plus UploadFile definition.",
+   "t": 20.29,
+   "cost_usd_cum": 0.025841
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/dependencies/utils.py')",
+   "t": 20.291,
+   "cost_usd_cum": 0.025841
+  },
+  {
+   "turn": 2,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py (lines 990-1045 of 1095)\n990| \n991| \n992| async def request_body_to_args(\n993|     body_fields: list[ModelField],\n994|     received_body: dict[str, Any] | FormData | bytes | None,\n995|     embed_body_fields: bo",
+   "t": 20.295,
+   "cost_usd_cum": 0.025841
+  },
+  {
+   "turn": 3,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Inspect the existing test file and related file tests.",
+   "t": 25.167,
+   "cost_usd_cum": 0.026672
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_request_params/test_file/test_nullable_and_defaults.py')",
+   "t": 25.167,
+   "cost_usd_cum": 0.026672
+  },
+  {
+   "turn": 3,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_request_params/test_file/test_nullable_and_defaults.py (lines 1-250 of 545)\n1| from typing import Annotated\n2| \n3| import pytest\n4| from fastapi import FastAPI, File, UploadFile\n5| from fastapi.testclient import TestClient\n6| fro",
+   "t": 25.17,
+   "cost_usd_cum": 0.026672
+  },
+  {
+   "turn": 4,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Check how UploadFile tracks size and filename in the installed Starlette.",
+   "t": 31.802,
+   "cost_usd_cum": 0.027237
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='class UploadFile|def write|self.size', path='starlette/starlette/datastructures.py')",
+   "t": 31.802,
+   "cost_usd_cum": 0.027237
+  },
+  {
+   "turn": 4,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "410:class UploadFile:\n425:        self.size = size\n451:    async def write(self, data: bytes) -> None:\n453:        if self.size is not None:\n454:            self.size += new_data_len\n479:        return f\"{self.__class__.__name__}(filename={",
+   "t": 31.845,
+   "cost_usd_cum": 0.027237
+  },
+  {
+   "turn": 5,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Find all usages of _get_multidict_value to decide where to filter.",
+   "t": 40.833,
+   "cost_usd_cum": 0.027716
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='_get_multidict_value', path='fastapi')",
+   "t": 40.833,
+   "cost_usd_cum": 0.027716
+  },
+  {
+   "turn": 5,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py:750:def _get_multidict_value(\nfastapi/dependencies/utils.py:820:        value = _get_multidict_value(field, received_params, alias=alias)\nfastapi/dependencies/utils.py:852:        value = _get_multidict_value(f",
+   "t": 40.857,
+   "cost_usd_cum": 0.027716
+  },
+  {
+   "turn": 6,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Implement filtering of unselected file inputs in `_get_multidict_value`, which is used both for individual file params and for model fields during form extraction.",
+   "t": 58.297,
+   "cost_usd_cum": 0.029465
+  },
+  {
+   "turn": 7,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Filter unselected file inputs in `_get_multidict_value`, adding a small helper.",
+   "t": 69.302,
+   "cost_usd_cum": 0.030359
+  },
+  {
+   "turn": 7,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/dependencies/utils.py')",
+   "t": 69.302,
+   "cost_usd_cum": 0.030359
+  },
+  {
+   "turn": 7,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/dependencies/utils.py",
+   "t": 69.305,
+   "cost_usd_cum": 0.030359
+  },
+  {
+   "turn": 8,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the targeted tests plus the file test suite.",
+   "t": 72.663,
+   "cost_usd_cum": 0.030597
+  },
+  {
+   "turn": 8,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_request_params/test_file/')",
+   "t": 72.663,
+   "cost_usd_cum": 0.030597
+  },
+  {
+   "turn": 8,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=1\n..................................F\n=================================== FAILURES ===================================\n______ test_missing_required_nullable_files[no-selection-/required-bytes] ______\n[XPASS(strict)] A file with an empt",
+   "t": 74.2,
+   "cost_usd_cum": 0.030597
+  },
+  {
+   "turn": 9,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "The fix works; now the xfail markers are stale (strict XPASS). Update the tests to expect the fixed behaviour.",
+   "t": 78.347,
+   "cost_usd_cum": 0.031685
+  },
+  {
+   "turn": 9,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='xfail', path='tests/test_request_params/test_file/test_nullable_and_defaults.py')",
+   "t": 78.347,
+   "cost_usd_cum": 0.031685
+  },
+  {
+   "turn": 9,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "86:            marks=pytest.mark.xfail(\n114:            marks=pytest.mark.xfail(\n164:            marks=pytest.mark.xfail(",
+   "t": 78.379,
+   "cost_usd_cum": 0.031685
+  },
+  {
+   "turn": 10,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Replace the three strict xfail markers with plain params now that the behaviour is fixed.",
+   "t": 86.693,
+   "cost_usd_cum": 0.032069
+  },
+  {
+   "turn": 10,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_request_params/test_file/test_nullable_and_defaults.py')",
+   "t": 86.693,
+   "cost_usd_cum": 0.032069
+  },
+  {
+   "turn": 10,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_request_params/test_file/test_nullable_and_defaults.py",
+   "t": 86.695,
+   "cost_usd_cum": 0.032069
+  },
+  {
+   "turn": 11,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now update the remaining two xfail markers, each in its own test.",
+   "t": 88.848,
+   "cost_usd_cum": 0.032306
+  },
+  {
+   "turn": 11,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_request_params/test_file/test_nullable_and_defaults.py')",
+   "t": 88.848,
+   "cost_usd_cum": 0.032306
+  },
+  {
+   "turn": 11,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_request_params/test_file/test_nullable_and_defaults.py",
+   "t": 88.851,
+   "cost_usd_cum": 0.032306
+  },
+  {
+   "turn": 12,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Read the updated region to craft unique replacements for the remaining two xfail blocks.",
+   "t": 91.821,
+   "cost_usd_cum": 0.032521
+  },
+  {
+   "turn": 12,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_request_params/test_file/test_nullable_and_defaults.py')",
+   "t": 91.821,
+   "cost_usd_cum": 0.032521
+  },
+  {
+   "turn": 12,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_request_params/test_file/test_nullable_and_defaults.py (lines 95-160 of 538)\n95|         (\"missing\", [\"body\", \"files\"]),\n96|     ]\n97| \n98| \n99| @pytest.mark.parametrize(\"path\", [\"/optional-bytes\", \"/optional-uploadfile\"])\n100| @",
+   "t": 91.823,
+   "cost_usd_cum": 0.032521
+  },
+  {
+   "turn": 13,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Replace the optional-nullable xfail block.",
+   "t": 97.287,
+   "cost_usd_cum": 0.033019
+  },
+  {
+   "turn": 13,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_request_params/test_file/test_nullable_and_defaults.py')",
+   "t": 97.287,
+   "cost_usd_cum": 0.033019
+  },
+  {
+   "turn": 13,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_request_params/test_file/test_nullable_and_defaults.py",
+   "t": 97.288,
+   "cost_usd_cum": 0.033019
+  },
+  {
+   "turn": 14,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Replace the bytes-defaults xfail block.",
+   "t": 102.203,
+   "cost_usd_cum": 0.03338
+  },
+  {
+   "turn": 14,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_request_params/test_file/test_nullable_and_defaults.py')",
+   "t": 102.203,
+   "cost_usd_cum": 0.03338
+  },
+  {
+   "turn": 14,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited tests/test_request_params/test_file/test_nullable_and_defaults.py",
+   "t": 102.205,
+   "cost_usd_cum": 0.03338
+  },
+  {
+   "turn": 15,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the file tests again, plus form tests.",
+   "t": 107.176,
+   "cost_usd_cum": 0.033691
+  },
+  {
+   "turn": 15,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_request_params/test_file/')",
+   "t": 107.176,
+   "cost_usd_cum": 0.033691
+  },
+  {
+   "turn": 15,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [ 48%]\n........................................................................ [ 96%]\n.....                                                                    ",
+   "t": 108.845,
+   "cost_usd_cum": 0.033691
+  },
+  {
+   "turn": 16,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the broader request params and forms suites to check for regressions.",
+   "t": 113.58,
+   "cost_usd_cum": 0.033849
+  },
+  {
+   "turn": 16,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_request_params/')",
+   "t": 113.58,
+   "cost_usd_cum": 0.033849
+  },
+  {
+   "turn": 16,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................x...x.............xx........x.x. [  6%]\n........................................................................ [ 12%]\n........................................................................ ",
+   "t": 117.249,
+   "cost_usd_cum": 0.033849
+  },
+  {
+   "turn": 17,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Check for other tests or code referencing empty-filename parts, and run the forms-related tests.",
+   "t": 124.777,
+   "cost_usd_cum": 0.034233
+  },
+  {
+   "turn": 17,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='filename=\"\"|filename=\"\"|empty filename', path='tests')",
+   "t": 124.777,
+   "cost_usd_cum": 0.034233
+  },
+  {
+   "turn": 17,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_request_params/test_file/test_nullable_and_defaults.py:66:# HTTPX drops empty filenames, so send the browser's multipart representation directly.\ntests/test_request_params/test_file/test_nullable_and_defaults.py:69:    b'Content-",
+   "t": 124.826,
+   "cost_usd_cum": 0.034233
+  },
+  {
+   "turn": 18,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the remaining form-related and tutorial file tests to confirm no regressions.",
+   "t": 132.772,
+   "cost_usd_cum": 0.034768
+  },
+  {
+   "turn": 18,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_tutorial/test_request_files/')",
+   "t": 132.772,
+   "cost_usd_cum": 0.034768
+  },
+  {
+   "turn": 18,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n................................................                         [100%]\n48 passed in 0.52s",
+   "t": 134.329,
+   "cost_usd_cum": 0.034768
+  },
+  {
+   "turn": 19,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run form model tests as a final regression check.",
+   "t": 137.154,
+   "cost_usd_cum": 0.034937
+  },
+  {
+   "turn": 19,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_forms_single_model.py')",
+   "t": 137.154,
+   "cost_usd_cum": 0.034937
+  },
+  {
+   "turn": 19,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n......                                                                   [100%]\n6 passed in 0.27s",
+   "t": 138.34,
+   "cost_usd_cum": 0.034937
+  },
+  {
+   "turn": 20,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "All targeted and regression tests pass; the fix filters empty-filename, zero-size file parts in form parsing.",
+   "t": 143.227,
+   "cost_usd_cum": 0.035248
+  },
+  {
+   "turn": 20,
+   "type": "final",
+   "tool": "finish",
+   "category": "-",
+   "summary": "{\"summary\": \"Added `_is_unselected_file` and filtering in `_get_multidict_value` (fastapi/dependencies/utils.py) so multipart file parts with an empty filename and empty content are treated as missing: optional UploadFile/bytes params get their defaults, unselected entries are dropped from file list",
+   "t": 143.227,
+   "cost_usd_cum": 0.035248
+  },
+  {
+   "t": 143.227,
+   "turn": 20,
+   "type": "pytest",
+   "tool": "pytest",
+   "category": "-",
+   "summary": "hidden tests: F2P 9/9, P2P 4050/4050",
+   "cost_usd_cum": 0.035248,
+   "passed": true
+  }
+ ],
+ "briefs": [
+  {
+   "primitive": "locate",
+   "markdown": "# ZeroGrep locate (fast)\n\n**Task:** Treat multipart file parts with empty filename and empty content as missing in FastAPI form parsing (UploadFile, bytes, list of files, pydantic form models)\n\nSwept the 1500 likeliest of 1669 files (the task's own words chose them; the other 169 were not read) in 4.6s for $0.0228 (1575 Snap questions).\n\n## Files to change\n\n- `tests/test_request_params/test_file/test_nullable_and_defaults.py` - score 0.98 (snap)\n  - `test_missing_files_use_bytes_defaults` (L171-L178): `def test_missing_files_use_bytes_defaults(content):`\n  - `test_missing_required_nullable_files` (L93-L103): `def test_missing_required_nullable_files(path, content):`\n  - `test_missing_optional_nullable_files` (L121-L128): `def test_missing_optional_nullable_files(path, content):`\n  - `read_required_uploadfile` (L22-L28): `def read_required_uploadfile( file: Annotated[UploadFile | None, File()],`\n  - `read_optional_uploadfile` (L43-L50): `def read_optional_uploadfile( file: Annotated[UploadFile | None, File()] = None,`\n  - `test_named_file_is_supplied_even_when_empty` (L141-L154): `def test_named_file_is_supplied_even_when_empty(path, content):`\n- `fastapi/dependencies/utils.py` - score 0.96 (snap)\n  - `_extract_form_body` (L911-L989): `async def _extract_form_body( body_fields: list[ModelField], received_body: FormData, ) -> dict[str, Any]:`\n  - `request_body_to_args` (L992-L1039): `async def request_body_to_args( body_fields: list[ModelField], received_body: dict[str, Any] | FormData | bytes | Non...`\n  - `is_union_of_base_models` (L868-L884): `def is_union_of_base_models(field_type: Any) -> bool:`\n  - `ensure_multipart_is_installed` (L103-L129): `def ensure_multipart_is_installed() -> None:`\n  - `solve_dependencies` (L586-L731): `async def solve_dependencies( *, request: Request | WebSocket, dependant: Dependant,`\n  - `_should_embed_body_fields` (L887-L908): `def _should_embed_body_fields(fields: list[ModelField]) -> bool:`\n- `starlette/starlette/formparsers.py` - score 0.29 (snap)\n  - `FormParser.parse` (L108-L146): `async def parse(self) -> FormData:`\n  - `FormParser.__init__` (L61-L76): `def __init__( self, headers: Headers, stream: AsyncGenerator[bytes, None],`\n  - `MultiPartParser.__init__` (L155-L179): `def __init__( self, headers: Headers, stream: AsyncGenerator[bytes, None],`\n  - `MultiPartParser.parse` (L250-L301): `async def parse(self) -> FormData:`\n  - `FormParser.on_field_name` (L83-L88): `def on_field_name(self, data: bytes, start: int, end: int) -> None:`\n  - `FormParser.on_field_data` (L90-L95): `def on_field_data(self, data: bytes, start: int, end: int) -> None:`\n- `starlette/tests/test_formparsers.py` - score 0.28 (snap)\n- `tests/test_request_params/test_file/test_required.py` - score 0.24 (snap)\n- `tests/test_request_params/test_file/test_optional.py` - score 0.24 (snap)\n\n## Next-ranked (not selected)\n`starlette/docs/release-notes.md` 0.16, `tests/test_tutorial/test_request_files/test_tutorial001.py` 0.16, `tests/test_optional_file_list.py` 0.15, `tests/test_request_params/test_file/test_optional_list.py` 0.14, `fastapi/datastructures.py` 0.10, `tests/test_request_params/test_form/test_nullable_and_defaults.py` 0.09, `tests/test_tutorial/test_request_files/test_tutorial002.py` 0.07, `starlette/starlette/datastructures.py` 0.07\n\n## Top matched functions (verbatim from disk \u2014 edit directly without re-reading)\n\n### `starlette/starlette/formparsers.py:193-206` `MultiPartParser.on_part_end` (score 0.53)\n```\n193|     def on_part_end(self) -> None:\n194|         if self._current_part.file is None:\n195|             self.items.append(\n196|                 (\n197|                     self._current_part.field_name,\n198|                     _user_safe_decode(self._current_part.data, self._charset),\n199|                 )\n200|             )\n201|         else:\n202|             self._file_parts_to_finish.append(self._current_part)\n203|             # The file can be added to the items right now even though it's not\n204|             # finished yet, because it will be finished in the `parse()` method, before\n205|             # self.items is used in the return value.\n206|             self.items.append((self._current_part.field_name, self._current_part.file))\n```\n### `starlette/starlette/formparsers.py:222-245` `MultiPartParser.on_headers_finished` (score 0.49)\n```\n222|     def on_headers_finished(self) -> None:\n223|         disposition, options = parse_options_header(self._current_part.content_disposition)\n224|         try:\n225|             self._current_part.field_name = _user_safe_decode(options[b\"name\"], self._charset)\n226|         except KeyError:\n227|             raise MultiPartException('The Content-Disposition header field \"name\" must be provided.')\n228|         if b\"filename\" in options:\n229|             self._current_files += 1\n230|             if self._current_files > self.max_files:\n231|                 raise MultiPartException(f\"Too many files. Maximum number of files is {self.max_files}.\")\n232|             filename = _user_safe_decode(options[b\"filename\"], self._charset)\n233|             tempfile = SpooledTemporaryFile(max_size=self.spool_max_size)\n234|             self._files_to_close_on_error.append(tempfile)\n235|             self._current_part.file = UploadFile(\n236|                 file=tempfile,  # type: ignore[arg-type]\n237|                 size=0,\n238|                 filename=filename,\n239|                 headers=Headers(raw=self._current_part.item_headers),\n240|             )\n241|         else:\n242|             self._current_fields += 1\n243|             if self._current_fields > self.max_fields:\n244|                 raise MultiPartException(f\"Too many fields. Maximum number of fields is {self.max_fields}.\")\n245|             self._current_part.file = None\n```\n### `tests/test_request_params/test_file/test_nullable_and_defaults.py:171-178` `test_missing_files_use_bytes_defaults` (score 0.45)\n```\n157| @pytest.mark.parametrize(\n158|     \"content\",\n159|     [\n160|         pytest.param(b\"\", id=\"omitted\"),\n161|         pytest.param(\n162|             EMPTY_FILE_FORM,\n163|             id=\"no-selection\",\n164|             marks=pytest.mark.xfail(\n165|                 reason=\"A file with an empty filename and content is treated as supplied\",\n166|                 raises=AssertionError,\n167|             ),\n168|         ),\n169|     ],\n170| )\n171| def test_missing_files_use_bytes_defaults(content):\n172|     response = client.post(\n173|         \"/bytes-defaults\",\n174|         content=content,\n175|         headers={\"content-type\": \"multipart/form-data; boundary=boundary\"},\n176|     )\n177|     assert response.status_code == 200\n178|     assert response.json() == {\"file\": 7, \"files\": [7]}\n```\n### `fastapi/dependencies/utils.py:750-776` `_get_multidict_value` (score 0.40)\n```\n750| def _get_multidict_value(\n751|     field: ModelField, values: Mapping[str, Any], alias: str | None = None\n752| ) -> Any:\n753|     alias = alias or get_validation_alias(field)\n754|     if (\n755|         (not _is_json_field(field))\n756|         and field_annotation_is_sequence(field.field_info.annotation)\n757|         and isinstance(values, (ImmutableMultiDict, Headers))\n758|     ):\n759|         value = values.getlist(alias)\n760|     else:\n761|         value = values.get(alias, None)\n762|     if (\n763|         value is None\n764|         or (\n765|             isinstance(values, FormData)\n766|             and isinstance(value, str)  # For type checks\n767|             and value == \"\"\n768|         )\n769|         or (\n770|             field_annotation_is_sequence(field.field_info.annotation)\n771|             and len(value) == 0\n772|         )\n773|     ):\n774|         # Apply defaults during validation, not while extracting request data.\n775|         return None\n776|     return value\n```\n### `tests/test_request_params/test_file/test_nullable_and_defaults.py:93-103` `test_missing_required_nullable_files` (score 0.24)\n```\n 78| @pytest.mark.parametrize(\"path\", [\"/required-bytes\", \"/required-uploadfile\"])\n 79| @pytest.mark.parametrize(\n 80|     \"content\",\n 81|     [\n 82|         pytest.param(b\"\", id=\"omitted\"),\n 83|         pytest.param(\n 84|             EMPTY_FILE_FORM,\n 85|             id=\"no-selection\",\n 86|             marks=pytest.mark.xfail(\n 87|                 reason=\"A file with an empty filename and content is treated as supplied\",\n 88|                 raises=AssertionError,\n 89|             ),\n 90|         ),\n 91|     ],\n 92| )\n 93| def test_missing_required_nullable_files(path, content):\n 94|     response = client.post(\n 95|         path,\n 96|         content=content,\n 97|         headers={\"content-type\": \"multipart/form-data; boundary=boundary\"},\n 98|     )\n 99|     assert response.status_code == 422\n100|     assert [(error[\"type\"], error[\"loc\"]) for error in response.json()[\"detail\"]] == [\n101|         (\"missing\", [\"body\", \"file\"]),\n102|         (\"missing\", [\"body\", \"files\"]),\n103|     ]\n```\n### `tests/test_request_params/test_file/test_nullable_and_defaults.py:121-128` `test_missing_optional_nullable_files` (score 0.19)\n```\n106| @pytest.mark.parametrize(\"path\", [\"/optional-bytes\", \"/optional-uploadfile\"])\n107| @pytest.mark.parametrize(\n108|     \"content\",\n109|     [\n110|         pytest.param(b\"\", id=\"omitted\"),\n111|         pytest.param(\n112|             EMPTY_FILE_FORM,\n113|             id=\"no-selection\",\n114|             marks=pytest.mark.xfail(\n115|                 reason=\"A file with an empty filename and content is treated as supplied\",\n116|                 raises=AssertionError,\n117|             ),\n118|         ),\n119|     ],\n120| )\n121| def test_missing_optional_nullable_files(path, content):\n122|     response = client.post(\n123|         path,\n124|         content=content,\n125|         headers={\"content-type\": \"multipart/form-data; boundary=boundary\"},\n126|     )\n127|     assert response.status_code == 200\n128|     assert response.json() == {\"file\": None, \"files\": None}\n```\n### `starlette/starlette/formparsers.py:250-301` `MultiPartParser.parse` (score 0.17)\n```\n250|     async def parse(self) -> FormData:\n251|         # Parse the Content-Type header to get the multipart boundary.\n252|         _, params = parse_options_header(self.headers[\"Content-Type\"])\n253|         charset = params.get(b\"charset\", \"utf-8\")\n254|         if isinstance(charset, bytes):\n255|             charset = charset.decode(\"latin-1\")\n256|         self._charset = charset\n257|         try:\n258|             boundary = params[b\"boundary\"]\n259|         except KeyError:\n260|             raise MultiPartException(\"Missing boundary in multipart.\")\n261| \n262|         # Callbacks dictionary.\n263|         callbacks: MultipartCallbacks = {\n264|             \"on_part_begin\": self.on_part_begin,\n265|             \"on_part_data\": self.on_part_data,\n266|             \"on_part_end\": self.on_part_end,\n267|             \"on_header_field\": self.on_header_field,\n268|             \"on_header_value\": self.on_header_value,\n269|             \"on_header_end\": self.on_header_end,\n270|             \"on_headers_finished\": self.on_headers_finished,\n271|             \"on_end\": self.on_end,\n272|         }\n273| \n274|         try:\n275|             parser = multipart.MultipartParser(boundary, callbacks)\n276|             # Feed the parser with data from the request.\n277|             async for chunk in self.stream:\n278|                 parser.write(chunk)\n279|                 # Write file data, it needs to use await with the UploadFile methods\n280|                 # that call the corresponding file methods *in a threadpool*,\n281|                 # otherwise, if they were called directly in the callback methods above\n282|                 # (regular, non-async functions), that would block the event loop in\n283|                 # the main thread.\n284|                 for part, data in self._file_parts_to_write:\n285|                     assert part.file  # for type checkers\n286|                     await part.file.write(data)\n287|                 for part in self._file_parts_to_finish:\n288|                     assert part.file  # for type checkers\n289|                     await part.file.seek(0)\n290|                 self._file_parts_to_write.clear()\n291|                 self._file_parts_to_finish.clear()\n292|             parser.finalize()\n293|         except BaseException as exc:\n294|             # Close all the files if parsing or reading the request stream fails.\n295|             for file in self._files_to_close_on_error:\n296|                 file.close()\n297|             if isinstance(exc, FormParserError):\n298|                 raise MultiPartException(\"Invalid multipart data.\") from exc\n299|             raise\n300| \n301|         return FormData(self.items)\n```\n### `fastapi/dependencies/utils.py:911-989` `_extract_form_body` (score 0.16)\n```\n911| async def _extract_form_body(\n912|     body_fields: list[ModelField],\n913|     received_body: FormData,\n914| ) -> dict[str, Any]:\n915|     values: dict[str, Any] = {}\n916|     field_aliases: set[str] = set()\n917| \n918|     for field in body_fields:\n919|         aliases = [get_validation_alias(field)]\n920|         validation_alias = field.field_info.validation_alias\n921|         has_alias_path = isinstance(validation_alias, AliasPath) or (\n922|             isinstance(validation_alias, AliasChoices)\n923|             and any(\n924|                 isinstance(choice, AliasPath) for choice in validation_alias.choices\n925|             )\n926|         )\n927|         if not has_alias_path:\n928|             if isinstance(validation_alias, AliasChoices):\n929|                 aliases = list(cast(list[str], validation_alias.choices))\n930|             config = field.config or {}\n931|             if config.get(\"validate_by_name\", config.get(\"populate_by_name\", False)):\n932|                 if config.get(\"validate_by_alias\") is False:\n933|                     aliases = [field.name]\n934|                 elif field.name not in aliases:\n935|                     aliases.append(field.name)\n936|         # Interpret missing boolean form fields as unchecked HTML checkboxes.\n937|         infer_false_if_missing = (\n938|             not has_alias_path\n939|             and field.field_info.annotation in (bool, bool | None)\n940|             and not any(alias in received_body for alias in aliases)\n941|         )\n942|         if field.config is None or infer_false_if_missing:\n943|             selected_alias = aliases[0]\n944|             for alias in aliases:\n945|                 if _get_multidict_value(field, received_body, alias=alias) is not None:\n946|                     selected_alias = alias\n947|                     break\n948|             aliases = [selected_alias]\n949|         for alias in aliases:\n950|             field_aliases.add(alias)\n951|             if infer_false_if_missing:\n952|                 value: Any = False\n953|             else:\n954|                 value = _get_multidict_value(field, received_body, alias=alias)\n955|             field_info = field.field_info\n956|             if (\n957|                 isinstance(field_info, params.File)\n958|                 and is_bytes_or_nonable_bytes_annotation(field.field_info.annotation)\n959|                 and isinstance(value, UploadFile)\n960|             ):\n961|                 value = await value.read()\n962|             elif (\n963|                 is_bytes_sequence_annotation(field.field_info.annotation)\n964|                 and isinstance(field_info, params.File)\n965|                 and value_is_sequence(value)\n966|             ):\n967|                 # For types\n968|                 assert isinstance(value, sequence_types)\n969|                 results: list[bytes | str] = []\n970|                 for sub_value in value:\n971|                     if isinstance(sub_value, UploadFile):\n972|                         results.append(await sub_value.read())\n973|                     else:\n974|                         results.append(sub_value)\n975|                 value = serialize_sequence_value(field=field, value=results)\n976|             if field.config is None:\n977|                 # Individual parameters are later looked up by their declared alias.\n978|                 alias = get_validation_alias(field)\n979|                 field_aliases.add(alias)\n980|             if value is not None:\n981|                 values[alias] = value\n982|     for key in received_body.keys():\n983|         if key not in field_aliases:\n984|             param_values = received_body.getlist(key)\n985|             if len(param_values) == 1:\n986|                 values[key] = param_values[0]\n987|             else:\n988|                 values[key] = param_values\n989|     return values\n```\n\n## Next-ranked functions in located files\n- `starlette/starlette/formparsers.py:184-191` `MultiPartParser.on_part_data` (score 0.05): `def on_part_data(self, data: bytes, start: int, end: int) -> None:`\n- `starlette/starlette/formparsers.py:78-81` `FormParser.on_field_start` (score 0.05): `def on_field_start(self) -> None:`\n- `starlette/starlette/formparsers.py:247-248` `MultiPartParser.on_end` (score 0.05): `def on_end(self) -> None:`\n- `starlette/starlette/formparsers.py:83-88` `FormParser.on_field_name` (score 0.04): `def on_field_name(self, data: bytes, start: int, end: int) -> None:`\n- `starlette/starlette/formparsers.py:90-95` `FormParser.on_field_data` (score 0.04): `def on_field_data(self, data: bytes, start: int, end: int) -> None:`\n- `fastapi/dependencies/utils.py:992-1039` `request_body_to_args` (score 0.04): `async def request_body_to_args( body_fields: list[ModelField], received_body: dict[str, Any] | FormData | bytes | Non...`\n\n## Existing tests to run\n- `tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_files_use_bytes_defaults`\n- `tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_optional_nullable_files`\n- `tests/test_request_params/test_file/test_nullable_and_defaults.py::test_missing_required_nullable_files`\n- `tests/test_forms_single_model.py::test_invalid_data`\n- `tests/test_multi_query_errors.py::test_multi_query_incorrect`\n- `tests/test_path.py::test_path_float_True`\n- `tests/test_path.py::test_path_float_foobar`\n- `tests/test_path.py::test_path_int_42_5`\n- `tests/test_query.py::test_query_int_default_query_foo`\n- `tests/test_query.py::test_query_int_optional_query_foo`\n\n_Workflow: inspect the hydrated functions above, edit directly (avoid re-reading lines already shown), and run the listed existing tests before finishing._\n"
+  }
+ ],
+ "final_diff": "diff --git a/fastapi/dependencies/utils.py b/fastapi/dependencies/utils.py\nindex 0ca505841..31282b9e4 100644\n--- a/fastapi/dependencies/utils.py\n+++ b/fastapi/dependencies/utils.py\n@@ -747,6 +747,15 @@ def _is_json_field(field: ModelField) -> bool:\n     return any(type(item) is Json for item in field.field_info.metadata)\n \n \n+def _is_unselected_file(value: Any) -> bool:\n+    # Browsers submit an empty part for file inputs left unselected.\n+    return (\n+        isinstance(value, UploadFile)\n+        and value.filename == \"\"\n+        and value.size == 0\n+    )\n+\n+\n def _get_multidict_value(\n     field: ModelField, values: Mapping[str, Any], alias: str | None = None\n ) -> Any:\n@@ -759,6 +768,11 @@ def _get_multidict_value(\n         value = values.getlist(alias)\n     else:\n         value = values.get(alias, None)\n+    if isinstance(values, FormData):\n+        if _is_unselected_file(value):\n+            value = None\n+        elif isinstance(value, list):\n+            value = [item for item in value if not _is_unselected_file(item)]\n     if (\n         value is None\n         or (\n",
+ "final": {
+  "passed": true,
+  "f2p_pass": true,
+  "p2p_pass": true,
+  "wall_clock_s": 143.23,
+  "total_cost_usd": 0.035248
+ }
+}

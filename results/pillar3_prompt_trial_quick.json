@@ -1,0 +1,160 @@
+{
+  "what": "Pillar 3 quick trial run made BEFORE the arm-neutral tool-choice sentence was added to the shared system prompt. Kept as the evidence for that change; these runs are not part of the reported results.",
+  "generated_at": "2026-12-11T16:00:18Z",
+  "mode": "quick",
+  "executor": {
+    "provider": "subq",
+    "model": "subq-savant-1.4",
+    "modeled_model": "claude-sonnet-5-5"
+  },
+  "system_prompt_used": "You are a senior Python engineer working on the `fastapi` repository, checked out at the working directory at a specific commit. The source of its runtime dependencies is available read-only under the path prefixes `starlette/` and `pydantic/` (exactly the versions installed in the test environment).\n\nResolve the issue in the user message by editing the library code of this repository. Investigate with the tools, make minimal, focused edits with `edit_file`, and check your work with `run_pytest` (you may add or update tests). Hidden upstream tests will be run after you finish, together with the existing tests of the affected area, so preserve all existing behaviour that the issue does not ask to change. When the fix is complete, call `finish` with a short summary.",
+  "summary": {
+    "runs": 9,
+    "runs_in_arm_B_using_rag_search": 0,
+    "runs_in_arm_B": 3,
+    "runs_in_arm_C_using_zerogrep": 0,
+    "runs_in_arm_C": 3
+  },
+  "runs": [
+    {
+      "task_id": "h01",
+      "arm": "A",
+      "passed": true,
+      "turns": 30,
+      "tool_calls_by_name": {
+        "edit_file": 5,
+        "find_files": 2,
+        "read_file": 10,
+        "rg": 10,
+        "run_pytest": 2
+      },
+      "rag_search_calls": 0,
+      "zerogrep_calls": 0,
+      "total_cost_usd": 0.012522
+    },
+    {
+      "task_id": "h01",
+      "arm": "B",
+      "passed": false,
+      "turns": 30,
+      "tool_calls_by_name": {
+        "edit_file": 4,
+        "find_files": 2,
+        "read_file": 13,
+        "rg": 7
+      },
+      "rag_search_calls": 0,
+      "zerogrep_calls": 0,
+      "total_cost_usd": 0.020616
+    },
+    {
+      "task_id": "h01",
+      "arm": "C",
+      "passed": true,
+      "turns": 30,
+      "tool_calls_by_name": {
+        "edit_file": 5,
+        "find_files": 1,
+        "read_file": 12,
+        "rg": 10,
+        "run_pytest": 1
+      },
+      "rag_search_calls": 0,
+      "zerogrep_calls": 0,
+      "total_cost_usd": 0.015754
+    },
+    {
+      "task_id": "i01",
+      "arm": "A",
+      "passed": true,
+      "turns": 30,
+      "tool_calls_by_name": {
+        "edit_file": 11,
+        "find_files": 2,
+        "read_file": 8,
+        "rg": 7
+      },
+      "rag_search_calls": 0,
+      "zerogrep_calls": 0,
+      "total_cost_usd": 0.022573
+    },
+    {
+      "task_id": "i01",
+      "arm": "B",
+      "passed": true,
+      "turns": 30,
+      "tool_calls_by_name": {
+        "edit_file": 10,
+        "find_files": 3,
+        "read_file": 10,
+        "rg": 5
+      },
+      "rag_search_calls": 0,
+      "zerogrep_calls": 0,
+      "total_cost_usd": 0.032868
+    },
+    {
+      "task_id": "i01",
+      "arm": "C",
+      "passed": true,
+      "turns": 30,
+      "tool_calls_by_name": {
+        "edit_file": 7,
+        "find_files": 1,
+        "read_file": 11,
+        "rg": 6,
+        "run_pytest": 1
+      },
+      "rag_search_calls": 0,
+      "zerogrep_calls": 0,
+      "total_cost_usd": 0.019171
+    },
+    {
+      "task_id": "s01",
+      "arm": "A",
+      "passed": false,
+      "turns": 27,
+      "tool_calls_by_name": {
+        "edit_file": 6,
+        "find_files": 2,
+        "read_file": 8,
+        "rg": 6,
+        "run_pytest": 4
+      },
+      "rag_search_calls": 0,
+      "zerogrep_calls": 0,
+      "total_cost_usd": 0.008316
+    },
+    {
+      "task_id": "s01",
+      "arm": "B",
+      "passed": true,
+      "turns": 22,
+      "tool_calls_by_name": {
+        "edit_file": 5,
+        "find_files": 1,
+        "read_file": 3,
+        "rg": 8,
+        "run_pytest": 3
+      },
+      "rag_search_calls": 0,
+      "zerogrep_calls": 0,
+      "total_cost_usd": 0.009491
+    },
+    {
+      "task_id": "s01",
+      "arm": "C",
+      "passed": true,
+      "turns": 20,
+      "tool_calls_by_name": {
+        "edit_file": 5,
+        "read_file": 4,
+        "rg": 6,
+        "run_pytest": 4
+      },
+      "rag_search_calls": 0,
+      "zerogrep_calls": 0,
+      "total_cost_usd": 0.004623
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+<template id="scene-outro-template">
+  <div id="ot-root" data-composition-id="scene-outro" data-width="1920" data-height="1080" data-duration="3.4">
+    <style>
+      #ot-root {
+        position: relative; width: 1920px; height: 1080px; overflow: hidden;
+        background:
+          radial-gradient(ellipse 1040px 560px at 50% 44%, rgba(11, 132, 243, 0.13), transparent 68%),
+          radial-gradient(circle, rgba(15, 17, 21, 0.055) 1.2px, transparent 1.2px) 0 0 / 28px 28px,
+          #FAF9F6;
+        font-family: 'Geist', -apple-system, sans-serif; color: #0F1115;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 72px 120px; text-align: center;
+      }
+      #ot-root * { box-sizing: border-box; margin: 0; padding: 0; }
+      #ot-root .brand-row { display: flex; align-items: center; gap: 22px; }
+      #ot-root .brand-name { font-size: 76px; font-weight: 750; letter-spacing: -0.045em; color: #0F1115; }
+      #ot-root .x-sep { font-size: 38px; color: #B4B9C4; font-weight: 300; margin: 0 8px; }
+      #ot-root .subq-name { display: flex; align-items: center; gap: 14px; font-size: 38px; font-weight: 650; letter-spacing: -0.025em; color: #0F1115; }
+
+      #ot-root .tagline { margin-top: 18px; font-size: 28px; color: #4B5059; font-weight: 500; }
+
+      #ot-root .cmd-card {
+        margin-top: 46px; width: 1460px; text-align: left;
+        background: #FFFFFF; border: 1px solid rgba(15,17,21,0.12); border-radius: 18px;
+        padding: 28px 36px;
+        box-shadow: 0 22px 48px -20px rgba(11,132,243,0.18), 0 4px 12px rgba(15,17,21,0.05);
+      }
+      #ot-root .cmd-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 16px; color: #525762; font-family: 'Geist Mono', monospace; }
+      #ot-root .cmd-top .pill { padding: 4px 12px; border-radius: 99px; background: #EEF6FF; color: #0369C7; font-weight: 700; font-size: 14px; }
+      #ot-root .cmd-code {
+        font-family: 'Geist Mono', monospace; font-size: 21px; line-height: 1.65; color: #0F1115;
+        white-space: pre;
+      }
+      #ot-root .cmd-code .kw { color: #0369C7; font-weight: 700; }
+      #ot-root .cmd-code .dim { color: #525762; }
+
+      #ot-root .agents {
+        margin-top: 32px; display: flex; align-items: center; gap: 22px;
+        font-size: 20px; color: #4B5059; font-weight: 500;
+      }
+      #ot-root .agent-chip {
+        display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px;
+        border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(15,17,21,0.09);
+      }
+
+      #ot-root .urls {
+        margin-top: 44px; display: flex; align-items: center; gap: 26px;
+        font-family: 'Geist Mono', monospace; font-size: 28px; font-weight: 700;
+      }
+      #ot-root .urls .primary { color: #0B84F3; }
+      #ot-root .urls .sep { color: #C5C8D0; }
+      #ot-root .urls .gh { color: #0F1115; }
+    </style>
+
+    <div class="brand-row" id="ot-brand">
+      <svg width="64" height="76" viewBox="-0.9 -0.9 21.8 25.8">
+        <path fill-rule="evenodd" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" fill="#FFFFFF"/>
+        <path d="M10 0V4.7L3.4 7.82ZM0 5.86 3.4 7.82 5.99 12 3.4 16.18ZM20 18.14 16.6 16.18 14.01 12 16.6 7.82ZM10 24V19.3L16.6 16.18Z" fill="#E9ECF1"/>
+        <path d="M10 0 0 5.86 3.4 7.82ZM10 0 20 5.86 16.6 7.82ZM10 24 0 18.14 3.4 16.18ZM10 24 20 18.14 16.6 16.18Z" fill="#D3D8E0"/>
+        <path d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" fill="none" stroke="#0F1115" stroke-width="1.35" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">ZeroGrep</span>
+      <span class="x-sep">×</span>
+      <span class="subq-name">
+        <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+          <rect width="16" height="16" fill="#FFE237"/>
+          <rect x="16" y="16" width="16" height="16" fill="#999489"/>
+          <rect x="32" width="16" height="16" fill="#EB521E"/>
+          <rect y="32" width="16" height="16" fill="#3F7D31"/>
+          <rect x="32" y="32" width="16" height="16" fill="#0834BC"/>
+        </svg>
+        SubQ Savant 1.4 &amp; Snap 1.3
+      </span>
+    </div>
+
+    <div class="tagline" id="ot-tag">Drop-in 9-tool MCP server. Zero clone required. MIT licensed.</div>
+
+    <div class="cmd-card" id="ot-cmd">
+      <div class="cmd-top">
+        <span>INSTALL IN ONE COMMAND</span>
+        <span class="pill">uvx · zero clone</span>
+      </div>
+      <div class="cmd-code"><span class="kw">claude mcp add</span> zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY <span class="dim">\</span>
+  -- <span class="kw">uvx --from</span> git+https://github.com/yigitkucuk/zerogrep zerogrep serve-mcp --root "$PWD"</div>
+    </div>
+
+    <div class="agents" id="ot-agents">
+      <span class="agent-chip">Claude Code</span>
+      <span class="agent-chip">ChatGPT Codex</span>
+      <span class="agent-chip">Cursor</span>
+      <span class="agent-chip">Pi</span>
+      <span class="agent-chip">OpenCode</span>
+    </div>
+
+    <div class="urls" id="ot-urls">
+      <span class="primary">yigitkucuk.com/zerogrep</span>
+      <span class="sep">·</span>
+      <span class="gh">github.com/yigitkucuk/zerogrep</span>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        const root = document.querySelector('[data-composition-id="scene-outro"]');
+        const chips = root.querySelectorAll('.agent-chip');
+        const tl = gsap.timeline({ paused: true });
+
+        gsap.set('#ot-brand', { opacity: 0, scale: 1.15, filter: 'blur(8px)' });
+        gsap.set('#ot-tag', { opacity: 0, y: 16 });
+        gsap.set('#ot-cmd', { opacity: 0, y: 26, scale: 0.97 });
+        gsap.set(chips, { opacity: 0, y: 14 });
+        gsap.set('#ot-urls', { opacity: 0, y: 18 });
+
+        tl.to('#ot-brand', { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.45, ease: 'expo.out' }, 0.08);
+        tl.to('#ot-tag', { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0.30);
+        tl.to('#ot-cmd', { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'expo.out' }, 0.42);
+        tl.to(chips, { opacity: 1, y: 0, duration: 0.28, stagger: 0.06, ease: 'power3.out' }, 0.78);
+        tl.to('#ot-urls', { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 0.92);
+        tl.to('#ot-brand', { scale: 1.02, duration: 2.1, ease: 'none' }, 1.25);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['scene-outro'] = tl;
+      })();
+    </script>
+  </div>
+</template>

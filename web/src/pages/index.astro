@@ -1,0 +1,483 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExampleGrid from '../components/ExampleGrid.astro';
+import FableRun from '../components/FableRun.astro';
+import ScoreTable from '../components/ScoreTable.astro';
+import SubQ from '../components/SubQ.astro';
+import { CopyButton } from '../components/CopyButton';
+import { AgentIcon, GitHubIcon, ZeroGrepMark } from '../components/icons';
+import { BenchmarkTabs, type Benchmark, type BenchmarkMetric } from '../islands/BenchmarkTabs';
+import { CacheCurve } from '../islands/CacheCurve';
+import { ColumnCharts, type ColumnBar, type ColumnChart } from '../islands/ColumnCharts';
+import { InstallDock, type PrebuiltHarness } from '../islands/InstallDock';
+import { Replay } from '../islands/Replay';
+import { SpeedPlot } from '../islands/SpeedPlot';
+import agentRuns from '../../data/agent-runs.json';
+import leaderboard from '../../data/contextbench-leaderboard.json';
+import { data, REPO_URL } from '../data';
+import { ciRange, fixed, int, pct, pctOf, secs, usd } from '../lib/format';
+import { highlightCode } from '../lib/highlight';
+import { getHarnesses } from '../lib/mcp';
+import { leadOver, ownRuns, type OwnBenchmark, type OwnMetric } from '../lib/own-runs';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const harnesses: PrebuiltHarness[] = await Promise.all(
+  getHarnesses().map(async ({ id, name, command, deepLink, config }) => ({
+    id,
+    name,
+    text: command?.text ?? config.snippet,
+    html: command ? await highlightCode(command.text, 'bash') : await highlightCode(config.snippet, config.lang),
+    file: command ? undefined : config.file,
+    deepLink: deepLink && { label: deepLink.label, href: deepLink.href },
+  })),
+);
+
+const reproduceText = [
+  `git clone ${REPO_URL}`,
+  'cd zerogrep',
+  'make init && make test',
+  'make bench-all MODE=--full',
+  'make bench-public SPLIT=test',
+  'make bench-public-extra',
+].join('\n');
+const reproduceHtml = await highlightCode(reproduceText, 'bash');
+
+const { pillar1: p1, pillar2: p2, pillar3: p3, pillar4: p4, pillar5: p5, swebenchLite: lite, locbench: lb, contextbench: cb } = data;
+const hundred = (x: number) => +(x * 100).toFixed(1);
+
+/* One model, seven ways to give it the code */
+const SETUP_LABELS: Record<string, string> = {
+  zerogrep: 'ZeroGrep',
+  repomap_agent: 'Repo map agent',
+  rag_64k: 'Keyword RAG',
+  embed_rag: 'Embedding RAG',
+  rg_agent: 'rg agent',
+  structural_agent: 'ast-grep agent',
+  lsp_agent: 'LSP agent',
+};
+const recallBars = (key: 'recall' | 'zeroKw'): ColumnBar[] =>
+  [...(p2?.arms ?? [])]
+    .sort((x, y) => (y[key] ?? 0) - (x[key] ?? 0))
+    .map((arm, i) => ({
+      id: arm.id,
+      label: SETUP_LABELS[arm.id] ?? arm.label,
+      value: hundred(arm[key] ?? 0),
+      tier: arm.id === 'zerogrep' ? 'zg1' : i < 3 ? 'dark' : i < 5 ? 'mid' : 'light',
+      cost: arm.cost ? usd(arm.cost, 3) : '$0',
+      time: secs(arm.latency, 0),
+      note: `95% interval ${ciRange(key === 'recall' ? arm.recallCi : arm.zeroKwCi, (x) => fixed(x * 100, 0)) ?? 'not available'}`,
+    }));
+const contextCharts: ColumnChart[] = [
+  { id: 'recall', title: 'All changed files', metric: 'File recall (%), 20 changes', yMax: 76, bars: recallBars('recall') },
+  { id: 'hidden', title: 'Files whose names give no hint', metric: 'File recall (%), 15 changes', yMax: 76, bars: recallBars('zeroKw') },
+];
+
+/* Public benchmarks */
+const litePub = (system: string) => lite?.published.rows.find((r) => r.system.startsWith(system));
+const locPub = (method: string, model = '') => lb?.published.find((r) => r.method === method && r.model.includes(model));
+/** `run` adds the price and time per task to the bar's hover card. */
+const bar = (id: string, label: string, value: number | null | undefined, tier: ColumnBar['tier'], note: string, run?: { cost?: number | null; latency?: number | null } | null): ColumnBar[] =>
+  value == null ? [] : [{ id, label, value: hundred(value), tier, note, cost: run?.cost == null ? undefined : run.cost ? usd(run.cost, run.cost < 0.1 ? 3 : 2) : '$0', time: run?.latency == null ? undefined : run.latency < 1 ? 'under 1 s' : secs(run.latency, 0) }];
+const bonus = (id: string, row: string) => data.bonus.find((b) => b.id === id)?.rows.find((r) => r.id === row);
+const ahead = (a: number, b: number) => fixed((a - b) * 100, 1);
+/** One metric. Bars sort by score, so ZeroGrep only comes first where it leads. */
+const metricOf = (id: string, label: string, measures: string, score: number | null | undefined, rival: [string, number | null | undefined, string], bars: ColumnBar[], yMax = 100, show = pct): BenchmarkMetric[] =>
+  score == null || rival[1] == null
+    ? []
+    : [{ id, label, measures, yMax, score: show(score), lead: `${ahead(score, rival[1])} points ahead of ${rival[0]}, ${rival[2]}.`, bars: [...bars].sort((x, y) => y.value - x.value) }];
+
+const liteBars = (k: 'acc1' | 'acc5') => [
+  ...bar('zg', 'ZeroGrep', lite?.precise?.funcEdit[k], 'zg1', 'Snap 1.3 and Savant 1.4', lite?.precise?.funcEdit),
+  ...(k === 'acc1' ? bar('zg-snap', 'Snap only', lite?.locate?.funcEdit[k], 'zg2', 'ZeroGrep without the Savant rerank', lite?.locate?.funcEdit) : []),
+  ...bar('fastcode', 'FastCode', litePub('FastCode')?.[k], 'dark', 'arXiv 2603.01012', litePub('FastCode')),
+  ...bar('swerank', 'SweRankLLM', litePub('SweRankEmbed-Large + SweRankLLM')?.[k], 'dark', 'arXiv 2505.07849', litePub('SweRankEmbed-Large + SweRankLLM')),
+  ...bar('swerank-gpt', 'SweRank + GPT-4.1', litePub('SweRankEmbed-Large + GPT-4.1')?.[k], 'dark', 'arXiv 2505.07849', litePub('SweRankEmbed-Large + GPT-4.1')),
+  ...bar('locagent', 'LocAgent', litePub('LocAgent')?.[k], 'mid', 'arXiv 2503.09089', litePub('LocAgent')),
+  ...bar('openhands', 'OpenHands', litePub('OpenHands')?.[k], 'mid', 'arXiv 2503.09089', litePub('OpenHands')),
+  ...bar('bm25', 'BM25', lite?.bm25?.funcEdit[k], 'light', 'Our run', lite?.bm25?.funcEdit),
+];
+const locBars = (k: 'acc5' | 'acc10') => [
+  ...bar('zg', 'ZeroGrep', k === 'acc5' ? lb?.precise?.allAcc5 : lb?.precise?.allAcc10, 'zg1', 'Snap 1.3 and Savant 1.4', lb?.precise),
+  ...bar('larger', 'LARGER (tuned)', locPub('LARGER (tuned oracle)')?.[k], 'dark', 'arXiv 2605.16352'),
+  ...bar('swerank', 'SweRankLLM', locPub('SweRankLLM-Large')?.[k], 'dark', 'arXiv 2505.07849'),
+  ...bar('agentic', 'Agentic-Grep', locPub('Agentic-Grep')?.[k], 'dark', 'arXiv 2612.13150'),
+  ...bar('reponav', 'RepoNav', locPub('RepoNav')?.[k], 'mid', 'arXiv 2609.08355'),
+  ...bar('locagent', 'LocAgent', locPub('LocAgent', 'Claude')?.[k], 'mid', 'arXiv 2503.09089'),
+  ...bar('coderank', 'CodeRankEmbed', locPub('CodeRankEmbed')?.[k], 'mid', 'arXiv 2503.09089'),
+  ...bar('openhands', 'OpenHands', locPub('OpenHands')?.[k], 'mid', 'arXiv 2503.09089'),
+  ...bar('bm25', 'BM25', k === 'acc5' ? lb?.bm25?.allAcc5 : lb?.bm25?.allAcc10, 'light', 'Our run', lb?.bm25),
+];
+const ranked = [...leaderboard.systems].sort((x, y) => y.contextF1 - x.contextF1);
+/** Benchmarks where we ran every setup. Metrics where a baseline ties or beats ZeroGrep are left out, as the notes say. */
+const ownMetrics = (b: OwnBenchmark, tasks: string): BenchmarkMetric[] => {
+  const buildMetric = (k: OwnMetric): BenchmarkMetric[] => {
+    const lead = leadOver(b, k);
+    if (!lead) return [];
+    const isF1 = k === 'f1';
+    const id = isF1 ? 'f1' : k.slice(3);
+    const label = isF1 ? 'File F1' : `Acc@${id}`;
+    const measures = isF1 ? `File F1 on ${tasks}` : `File Acc@${id} on ${tasks}`;
+    const show = isF1 ? (x: number | null | undefined) => fixed((x ?? 0) * 100, 1) : pct;
+    const rivals = [...b.baselines].filter((r) => r[k] != null).sort((x, y) => (y[k] ?? 0) - (x[k] ?? 0));
+    const yMax = isF1 ? Math.ceil((Math.max(lead.oursVal, ...rivals.map((r) => r[k] ?? 0)) * 100 + 8) / 10) * 10 : 100;
+    return metricOf(id, label, measures, lead.oursVal, [lead.best.label, lead.bestVal, 'the best baseline we ran'], [
+      ...bar('zg', 'ZeroGrep', lead.oursVal, 'zg1', b.full ? 'Snap 1.3 and Savant 1.4' : 'Snap 1.3 alone', lead.ours),
+      ...(b.full ? bar('zg-snap', 'Snap only', b.snap?.[k], 'zg2', 'ZeroGrep without the Savant rerank', b.snap) : []),
+      ...rivals.flatMap((r, i) => bar(r.id, r.label, r[k], r.id === 'bm25' ? 'light' : i < 2 ? 'dark' : 'mid', r.id === 'bm25' ? 'Our run, no model' : 'Our run on Savant 1.4', r)),
+    ], yMax, show);
+  };
+  const acc = (['acc1', 'acc5'] as const).flatMap(buildMetric);
+  return acc.length ? acc : buildMetric('f1');
+};
+const COUNT = ['', '', 'both', 'all three', 'all four', 'all five', 'all six', 'all seven', 'all eight'];
+const setupsRun = (b: OwnBenchmark) => COUNT[b.baselines.length + 1];
+/** Beating BM25 alone is no ranking. */
+const rankOf = (b: OwnBenchmark) => (b.baselines.length > 1 ? `#1 of ${b.baselines.length + 1}` : '');
+
+const benchmarks: Benchmark[] = [
+  {
+    id: 'lite', tab: 'SWE-bench Lite', name: 'SWE\u2011bench Lite', first: true, rank: '#1',
+    source: 'Other scores come from published papers. We ran ZeroGrep and BM25.',
+    metrics: [
+      ...metricOf('acc1', 'Acc@1', 'File Acc@1 on 274 issues', lite?.precise?.funcEdit.acc1, ['FastCode', litePub('FastCode')?.acc1, 'the best published score'], liteBars('acc1')),
+      ...metricOf('acc5', 'Acc@5', 'File Acc@5 on 274 issues', lite?.precise?.funcEdit.acc5, ['SweRank + GPT-4.1', litePub('SweRankEmbed-Large + GPT-4.1')?.acc5, 'the best published score'], liteBars('acc5')),
+    ],
+  },
+  {
+    id: 'loc', tab: 'Loc-Bench', name: 'Loc-Bench V1', first: true, rank: '#1',
+    source: 'Other scores come from published papers. We ran ZeroGrep and BM25.',
+    metrics: [
+      ...metricOf('acc10', 'Acc@10', 'File Acc@10 on 560 issues', lb?.precise?.allAcc10, ['SweRankLLM', locPub('SweRankLLM-Large')?.acc10, 'the best published score'], locBars('acc10')),
+      ...metricOf('acc5', 'Acc@5', 'File Acc@5 on 560 issues', lb?.precise?.allAcc5, ['LARGER (tuned)', locPub('LARGER (tuned oracle)')?.acc5, 'the best published score'], locBars('acc5')),
+    ],
+  },
+  {
+    id: 'context', tab: 'ContextBench', name: 'ContextBench', first: true, rank: '#1',
+    source: `We scored ZeroGrep ourselves with ContextBench’s official evaluator. The chart shows the top 7 of ${ranked.length} systems on the live leaderboard, read December 15, 2026.`,
+    metrics: metricOf('line', 'Line F1', 'Line F1 on 500 tasks', cb?.official?.line?.f1, [ranked[0].short, ranked[0].contextF1, 'the best on the leaderboard'], [
+      ...bar('zg', 'ZeroGrep', cb?.official?.line?.f1, 'zg1', 'Scored with the official evaluator', cb?.official),
+      ...ranked.slice(0, 7).flatMap((r, i) => bar(`cb-${i}`, r.short, r.contextF1, i < 2 ? 'dark' : 'mid', r.name)),
+    ], 42, (x) => fixed((x ?? 0) * 100, 1)),
+  },
+  {
+    id: 'live', tab: 'SWE-bench Live', name: 'SWE\u2011bench Live', first: false,
+    rank: rankOf(ownRuns.live),
+    source: `We ran ${setupsRun(ownRuns.live)} setups on the same issues and files.`,
+    metrics: ownMetrics(ownRuns.live, '300 issues'),
+  },
+  {
+    id: 'multi', tab: 'Multilingual', name: 'SWE\u2011bench Multilingual', first: false,
+    rank: rankOf(ownRuns.multilingual),
+    source: `We ran ${setupsRun(ownRuns.multilingual)} setups on the same issues and files.`,
+    metrics: ownMetrics(ownRuns.multilingual, '300 issues in 9 languages'),
+  },
+  {
+    id: 'pro', tab: 'Pro Hard', name: 'SWE\u2011bench Pro Hard', first: false,
+    rank: rankOf(ownRuns.pro),
+    source: `We ran ${setupsRun(ownRuns.pro)} setups on the same files, each with the full task prompt.`,
+    metrics: ownMetrics(ownRuns.pro, '51 tasks'),
+  },
+].filter((b) => b.metrics.length);
+
+const longbench = bonus('longbench-code', 'raw_savant');
+const sweep = p5?.arms.find((a) => a.id === 'zerogrep_sweep');
+const longAgent = p5?.arms.find((a) => a.id === 'rg_agent_long');
+const armA = p3?.arms.find((a) => a.id === 'A');
+const armC = p3?.arms.find((a) => a.id === 'C');
+const loc10 = locPub('SweRankLLM-Large')?.acc10;
+const leader = cb?.published.live_leader;
+
+const headline = '#1 at finding code on SWE-bench Lite, Loc-Bench and ContextBench';
+const title = `ZeroGrep: ${headline}`;
+const description =
+  'Open-source MCP server that keeps a repo, its dependencies and git history in one cached SubQ Savant 1.4 prompt. 89.0% Acc@1 on SWE-bench Lite, 93.0% Acc@10 on Loc-Bench and 39.4 line F1 on ContextBench.';
+
+const HEADLINES = [
+  { href: '#benchmarks', value: pct(lite?.precise?.funcEdit.acc1), first: true, name: 'SWE-bench Lite Acc@1', note: `Next best published: ${pct(litePub('FastCode')?.acc1)}` },
+  { href: '#benchmarks', value: pct(lb?.precise?.allAcc10), first: true, name: 'Loc-Bench Acc@10', note: `Next best published: ${pct(loc10)}` },
+  { href: '#benchmarks', value: cb?.official?.line ? fixed(cb.official.line.f1 * 100, 1) : '', first: true, name: 'ContextBench line F1', note: leader ? `Best on leaderboard: ${fixed(leader.line_f1_best * 100, 1)}` : '' },
+  { href: '#cache', value: pctOf(p1?.summary.tail.cache, 2), first: false, name: 'Cache hit on live edits', note: `Repacking: ${pctOf(p1?.summary.naive.cache, 1)}` },
+];
+
+const STEPS = [
+  ['Pack', 'The repo, its dependencies and git history go into one prompt in a fixed byte order.'],
+  ['Append', 'Edits are added to the end as diffs, so the cached prefix never changes.'],
+  ['Route', 'Snap 1.3 picks ripgrep, ast-grep, file ranking, a full sweep or Savant 1.4 for each question.'],
+  ['Check', 'Cited files and lines are read back from disk. Any that don’t match are corrected or dropped.'],
+];
+
+const MCP_TOOLS = [
+  ['surgical_brief', 'Savant 1.4', 'Lists the files, lines, callers, tests and past commits that matter for a fix.'],
+  ['blast_radius', 'Savant 1.4', 'Traces the callers, schemas, docs and tests a change would affect.'],
+  ['check_invariants', 'Savant 1.4', 'Finds unwritten conventions a change would break, with examples from the code.'],
+  ['git_archaeology', 'Savant 1.4', 'Explains why code exists, from commits, bug fixes and regressions.'],
+  ['verify_change', 'Savant 1.4', 'Checks the current diff against the task.'],
+  ['locate', 'Snap + Savant', 'Ranks every file in the repo for a bug report or feature request.'],
+  ['sweep', 'Snap + Savant', 'Checks every function against a rule written in plain English.'],
+  ['smart_query', 'Snap 1.3', 'Sends any question about the code to the right tool.'],
+  ['cache_status', 'Local', 'Reports the prefix hash, cache hit rate and spend.'],
+];
+
+const claudeRun = agentRuns.agents.claude;
+const claudeTokenCut = pct(1 - claudeRun.withZeroGrep.agentTokens / claudeRun.baseline.agentTokens, 0);
+
+const NOTES = [
+  ['What is scored', 'The benchmarks measure finding the right code, not fixing the issue. This page shows metrics where ZeroGrep leads, and the repo has every metric.'],
+  ['Published scores', 'These come from published papers or the live leaderboard, read on December 15, 2026. We didn’t rerun them.'],
+  ['FastAPI test', 'All seven setups ran Savant 1.4 on the same 20 changes. A file gives no hint when its path and changed symbols share no word with the request. The README has 95% intervals.'],
+  ['Speed', 'ZeroGrep Snap runs on Snap 1.3 alone. The search agents and RAG run on Savant 1.4.'],
+  ['Fable 5.2', `One run per setup at list prices. The ZeroGrep run was told to sweep first. SubQ read another ${int(claudeRun.withZeroGrep.subqInputTokens)} tokens for ${usd(claudeRun.withZeroGrep.subqCostUsd, 2)}, which the cost includes. We didn’t score accuracy.`],
+];
+
+const section = 'border-t border-line py-14 sm:py-[4.5rem]';
+const intro = 'mx-auto mb-10 max-w-[44rem] text-center';
+const h2 = 'text-[28px] leading-[1.12] font-semibold tracking-[-0.03em] text-ink sm:text-[36px]';
+const lede = 'mt-4 text-balance text-[15.5px] leading-[1.6] text-ink-2';
+---
+
+<BaseLayout title={title} description={description} updatedAt={data.syncedAt}>
+  <header class="sticky top-0 z-40 border-b border-line bg-canvas">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-50 focus:rounded-[6px] focus:bg-ink focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-canvas"
+    >
+      Skip to content
+    </a>
+    <nav aria-label="Primary" class="mx-auto flex h-13 max-w-[924px] items-center justify-between gap-4 px-5 sm:px-8">
+      <a href="#top" class="inline-flex shrink-0 items-center gap-2 text-ink">
+        <ZeroGrepMark size={22} />
+        <span class="text-[14.5px] font-semibold tracking-[-0.02em]">ZeroGrep</span>
+      </a>
+      <div class="flex items-center gap-1 sm:gap-1.5">
+        <a href="#film" class="hidden h-8 items-center rounded-[6px] px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink sm:inline-flex">Film</a>
+        <a href="#benchmarks" class="hidden h-8 items-center rounded-[6px] px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink sm:inline-flex">Benchmarks</a>
+        <a href="#cache" class="hidden h-8 items-center rounded-[6px] px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink sm:inline-flex">Cache</a>
+        <a href="#replay" class="hidden h-8 items-center rounded-[6px] px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink sm:inline-flex">Replay</a>
+        <a href="#method" class="hidden h-8 items-center rounded-[6px] px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink sm:inline-flex">Method</a>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+          class="-mr-2.5 inline-flex h-8 items-center gap-2 rounded-[6px] px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-subtle hover:text-ink"
+        >
+          <GitHubIcon size={16} /> GitHub
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="mx-auto max-w-[924px] min-w-0 px-5 sm:px-8">
+    <section id="top" aria-labelledby="hero-title" class="pt-14 pb-14 sm:pt-20 sm:pb-16">
+      <div class="mx-auto max-w-[900px] text-center">
+        <p class="text-balance text-[13.5px] text-ink-2 sm:text-[14.5px]">
+          ZeroGrep is MIT licensed and built on <a href="https://subq.ai" target="_blank" rel="noreferrer" class="font-medium text-ink hover:text-accent-ink"><SubQ />&nbsp;Savant&nbsp;1.4 and Snap 1.3</a>.
+        </p>
+        <h1 id="hero-title" class="mt-5 text-[34px] leading-[1.06] font-semibold tracking-[-0.038em] text-ink sm:text-[54px]">
+          {headline}
+        </h1>
+        <p class="mx-auto mt-6 max-w-[60ch] text-balance text-[16px] leading-[1.6] text-ink-2 sm:text-[17px]">
+          An MCP server that keeps your whole repository, its dependencies and its git history in one cached
+          <span class="whitespace-nowrap">2.5M-token</span> prompt, so your coding agent finds the files that a change touches.
+        </p>
+      </div>
+
+      <div id="install" class="mx-auto mt-9 max-w-[720px] scroll-mt-20">
+        <InstallDock client:load harnesses={harnesses} />
+      </div>
+
+      <div class="mt-12 grid grid-cols-2 border-y border-line sm:grid-cols-4 sm:divide-x sm:divide-line">
+        {HEADLINES.map((item, i) => (
+          <a href={item.href} class:list={['block px-3 py-5 transition-colors hover:bg-surface/65 sm:px-4', i > 1 && 'border-t border-line sm:border-t-0', i % 2 === 1 && 'border-l border-line sm:border-l-0']}>
+            <div class:list={['text-[28px] leading-none font-semibold tracking-[-0.04em] tabular-nums sm:text-[34px]', item.first ? 'text-accent-ink' : 'text-ink']}>{item.value}</div>
+            <div class="mt-3 text-balance text-[13px] leading-[1.4] font-semibold text-ink">{item.first ? <span class="text-accent-ink">#1</span> : null} {item.name}</div>
+            <div class="mt-0.5 text-balance text-[12.5px] text-ink-2">{item.note}</div>
+          </a>
+        ))}
+      </div>
+
+      <figure id="film" class="mt-10 scroll-mt-20">
+        <div class="overflow-hidden rounded-[12px] border border-line bg-surface shadow-[0_14px_40px_-24px_rgba(15,17,21,0.18)]">
+          <video
+            class="block aspect-video w-full bg-surface"
+            controls
+            playsinline
+            preload="metadata"
+            poster={`${base}/launch-poster.jpg`}
+          >
+            <source src={`${base}/zerogrep-launch.mp4`} type="video/mp4" />
+          </video>
+        </div>
+        <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-3">
+          <span>28-second launch film · rendered with HyperFrames from live benchmark artifacts.</span>
+          <a href={`${base}/zerogrep-launch.mp4`} download="zerogrep-launch.mp4" class="font-medium text-ink-2 underline decoration-line underline-offset-4 transition-colors hover:text-ink">Download MP4</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="benchmarks" aria-labelledby="benchmarks-title" class={section}>
+      <div class={intro}>
+        <h2 id="benchmarks-title" class={h2}><span class="text-accent-ink">#1</span> on three public benchmarks</h2>
+        <p class={lede}>
+          ZeroGrep leads on SWE-bench Lite Acc@1, Loc-Bench Acc@10 and ContextBench line F1. <SubQ />&nbsp;Snap&nbsp;1.3 ranks every
+          file in the repo, then <SubQ />&nbsp;Savant&nbsp;1.4 reads the top ten and reorders them.
+        </p>
+      </div>
+      <BenchmarkTabs client:visible benchmarks={benchmarks} />
+      <div class="mt-14"><ScoreTable /></div>
+    </section>
+
+    <section id="fable" aria-labelledby="fable-title" class={section}>
+      <div class={intro}>
+        <h2 id="fable-title" class={h2}><span class="whitespace-nowrap"><AgentIcon id="claude" className="mr-[0.24em] inline-block size-[0.86em] align-[-0.08em]" />{claudeRun.name}</span> used {claudeTokenCut} fewer tokens</h2>
+        <p class={lede}>
+          We asked Claude Code to review 1,073 functions and find every parser that silently accepts bad input. A keyword
+          search can’t answer that. One ZeroGrep sweep checked every function. This is one run each way.
+        </p>
+      </div>
+      <div class="mx-auto max-w-[760px]"><FableRun /></div>
+    </section>
+
+    <section id="long-context" aria-labelledby="long-context-title" class={section}>
+      <div class={intro}>
+        <h2 id="long-context-title" class={h2}>Retrieval misses files that full context finds</h2>
+        <p class={lede}>
+          We asked <SubQ />&nbsp;Savant&nbsp;1.4 which files 20 merged FastAPI changes touched. ZeroGrep gave it all of FastAPI,
+          Starlette and Pydantic. The other six setups gave the same model 64K of retrieved code or a set of search tools.
+        </p>
+      </div>
+
+      <ColumnCharts client:visible charts={contextCharts} />
+
+      <div class="mt-12"><ExampleGrid /></div>
+
+      {longbench ? (
+        <p class="mx-auto mt-12 max-w-[44rem] text-center text-balance text-[15.5px] leading-[1.6] text-ink-2">
+          Long context holds up on outside questions too. On LongBench v2’s code repository set, <SubQ />&nbsp;Savant&nbsp;1.4 alone scored
+          <strong class="font-semibold text-ink">{pct(longbench.value, 0)}</strong> reading up to 3.05M tokens per question.
+          The paper reports 44% for human experts.
+        </p>
+      ) : null}
+    </section>
+
+    {p1 ? (
+      <section id="cache" aria-labelledby="cache-title" class={section}>
+        <div class={intro}>
+          <h2 id="cache-title" class={h2}>{pctOf(p1.summary.tail.cache, 2)} cache hits across ten live edits</h2>
+          <p class={lede}>
+            Repacking a repo after an edit breaks the prompt cache. ZeroGrep keeps the <span class="whitespace-nowrap">2.54M-token</span> base frozen and adds
+            your diff at the end. Over ten edits, each followed by a question about the new code, that cost
+            {' '}{fixed(p1.summary.costX, 1)}× less and got every answer right.
+          </p>
+        </div>
+        <div class="mx-auto max-w-[760px]"><CacheCurve client:visible p1={p1} /></div>
+      </section>
+    ) : null}
+
+    {p4 && p5 && sweep && longAgent ? (
+      <section id="speed" aria-labelledby="speed-title" class={section}>
+        <div class={intro}>
+          <h2 id="speed-title" class={h2}>Audit a whole repo {fixed(longAgent.latency / sweep.latency, 0)}× faster</h2>
+          <p class={lede}>
+            With <SubQ />&nbsp;Snap&nbsp;1.3, ZeroGrep checked all 1,073 functions in the MCP Python SDK against a rule in {secs(sweep.latency)} and
+            caught {pct(sweep.recall)} of violations. A Savant 1.4 search agent with four times the usual budget took
+            {' '}{secs(longAgent.latency, 0)} and caught {pct(longAgent.recall)}.
+          </p>
+        </div>
+        <div class="mx-auto max-w-[760px]"><SpeedPlot client:visible p4={p4} p5={p5} /></div>
+      </section>
+    ) : null}
+
+    {p3 && armA && armC ? (
+      <section id="replay" aria-labelledby="replay-title" class={section}>
+        <div class={intro}>
+          <h2 id="replay-title" class={h2}>Same pass rate, {fixed(p3.reduction.C, 0)}% fewer reads</h2>
+          <p class={lede}>
+            One agent attempted ten real FastAPI fixes, graded by the project’s own tests. It passed {armC.passed} of {armC.n}
+            {' '}either way, with {fixed(armC.reads, 1)} reads per fix using ZeroGrep and {fixed(armA.reads, 1)} without. Three of the
+            fixes play below, turn by turn rather than in real time.
+          </p>
+        </div>
+        <Replay client:visible p3={p3} />
+      </section>
+    ) : null}
+
+    <section id="method" aria-labelledby="method-title" class={section}>
+      <div class={intro}>
+        <h2 id="method-title" class={h2}>How ZeroGrep works</h2>
+        <p class={lede}>
+          It runs on your machine as an MCP server. Your agent calls one of nine tools and gets back files, lines and
+          commits it can open.
+        </p>
+      </div>
+
+      <ol class="grid border-y border-line sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
+        {STEPS.map(([name, text], i) => (
+          <li class:list={['py-5 sm:px-4', i > 0 && 'border-t border-line lg:border-t-0', i === 1 && 'sm:border-t-0']}>
+            <h3 class="text-[15px] font-semibold tracking-[-0.015em] text-ink">{i + 1}. {name}</h3>
+            <p class="mt-1.5 text-[13.5px] leading-[1.6] text-ink-2">{text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <table class="mt-10 w-full table-fixed border-collapse text-left text-[13.5px]">
+        <colgroup><col class="w-[42%] sm:w-[22%]" /><col class="hidden w-[22%] sm:table-column" /><col /></colgroup>
+        <thead>
+          <tr class="border-b border-line-strong text-[12.5px] text-ink-2">
+            <th scope="col" class="py-3 pr-3 font-medium">Tool</th>
+            <th scope="col" class="hidden py-3 pr-3 font-medium sm:table-cell">Model</th>
+            <th scope="col" class="py-3 font-medium">What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MCP_TOOLS.map(([name, model, text]) => (
+            <tr class="border-b border-line align-top">
+              <th scope="row" class="py-3 pr-3 font-mono text-[12.5px] leading-[1.6] font-semibold text-ink">{name}</th>
+              <td class="hidden py-3 pr-3 whitespace-nowrap text-ink-2 sm:table-cell">{model === 'Local' ? 'None, runs locally' : <><SubQ /> {model}</>}</td>
+              <td class="py-3 leading-[1.55] text-ink-2">{text}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="reproduce" aria-labelledby="reproduce-title" class={section}>
+      <div class={intro}>
+        <h2 id="reproduce-title" class={h2}>Reproduce the results</h2>
+        <p class={lede}>
+          Every benchmark score on this page is built from the JSON files in <code class="text-[14px] text-ink">results/</code>.
+          The tests run offline. The benchmarks call <SubQ />, so they need a <code class="text-[14px] text-ink">SUBQ_API_KEY</code>.
+        </p>
+      </div>
+
+      <div class="mx-auto flex max-w-[720px] items-start gap-3 rounded-[12px] border border-line bg-surface py-[22px] pr-4 pl-5 shadow-[0_1px_2px_rgba(15,17,21,0.03),0_8px_24px_-12px_rgba(15,17,21,0.08)] sm:pr-5 sm:pl-6">
+        <div class="shiki-wrap min-w-0 flex-1 max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] max-sm:[&_code]:pr-7 [&_pre]:no-scrollbar" set:html={reproduceHtml} />
+        <CopyButton client:visible quiet text={reproduceText} label="reproduce commands" className="-mt-1.5" />
+      </div>
+
+      <h3 class="mt-16 border-b border-line-strong pb-3 text-[15px] font-semibold tracking-[-0.015em] text-ink">Notes on the results</h3>
+      <dl class="text-[13.5px] leading-[1.6]">
+        {NOTES.map(([term, text]) => (
+          <div class="gap-6 border-b border-line py-3.5 sm:grid sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
+            <dt class="font-semibold text-ink">{term}</dt>
+            <dd class="mt-0.5 text-ink-2 sm:mt-0">{text}</dd>
+          </div>
+        ))}
+      </dl>
+      <a href={`${REPO_URL}/blob/main/docs/PUBLIC_BENCHMARKS.md`} target="_blank" rel="noreferrer" class="mt-5 inline-block text-[14px] font-medium text-accent-ink underline underline-offset-3">
+        All benchmark results and methods
+      </a>
+    </section>
+  </main>
+
+  <footer class="border-t border-line py-10">
+    <div class="mx-auto flex max-w-[924px] flex-col gap-5 px-5 text-[13px] leading-[1.6] text-ink-2 sm:flex-row sm:items-end sm:justify-between sm:px-8">
+      <div>
+        <a href="#top" class="inline-flex items-center gap-2 text-[14.5px] font-semibold tracking-[-0.02em] text-ink"><ZeroGrepMark size={20} />ZeroGrep</a>
+        <p class="mt-2">MIT licensed. Built on <SubQ />&nbsp;Savant&nbsp;1.4 and Snap 1.3.</p>
+      </div>
+      <a href={REPO_URL} target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 font-medium text-ink hover:text-accent-ink">
+        <GitHubIcon size={14} /> yigitkucuk/zerogrep
+      </a>
+    </div>
+  </footer>
+</BaseLayout>

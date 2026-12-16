@@ -1,0 +1,824 @@
+{
+ "task_id": "s02",
+ "arm": "E",
+ "title": "\ud83d\udc1b Preserve Pydantic `Field()` attributes in request parameters (#16547)",
+ "kind": "seam",
+ "events": [
+  {
+   "turn": 1,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Locating the code that builds request parameters from FastAPI markers and Pydantic Field attributes.",
+   "t": 3.919,
+   "cost_usd_cum": 7.6e-05
+  },
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "tool": "zerogrep_locate",
+   "category": "RETRIEVAL",
+   "summary": "zerogrep_locate(task='Preserve Pydantic Field() attributes (default_factory, validate_default) in requ')",
+   "t": 3.919,
+   "cost_usd_cum": 7.6e-05
+  },
+  {
+   "turn": 1,
+   "type": "tool_result",
+   "tool": "zerogrep_locate",
+   "category": "RETRIEVAL",
+   "summary": "# ZeroGrep locate (fast)\n\n**Task:** Preserve Pydantic Field() attributes (default_factory, validate_default) in request parameters built from Annotated with Query/Header/Cookie/Form/File/Body markers\n\nSwept the 1500 likeliest of 1671 files ",
+   "t": 15.524,
+   "cost_usd_cum": 0.028983
+  },
+  {
+   "turn": 2,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the ModelField implementation in the pydantic v2 compat layer.",
+   "t": 19.405,
+   "cost_usd_cum": 0.029844
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/_compat/v2.py')",
+   "t": 19.405,
+   "cost_usd_cum": 0.029844
+  },
+  {
+   "turn": 2,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/_compat/v2.py (lines 1-200 of 494)\n1| import re\n2| import warnings\n3| from collections.abc import Sequence\n4| from copy import copy\n5| from dataclasses import dataclass, is_dataclass\n6| from enum import Enum\n7| from functools import",
+   "t": 19.408,
+   "cost_usd_cum": 0.029844
+  },
+  {
+   "turn": 3,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading analyze_param and how copy_field_info is used.",
+   "t": 23.476,
+   "cost_usd_cum": 0.030237
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='copy_field_info|from_annotation|FieldInfo.from', path='fastapi')",
+   "t": 23.476,
+   "cost_usd_cum": 0.030237
+  },
+  {
+   "turn": 3,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/_compat/v2.py:357:def copy_field_info(*, field_info: FieldInfo, annotation: Any) -> FieldInfo:\nfastapi/_compat/v2.py:359:    merged_field_info = cls.from_annotation(annotation)\nfastapi/_compat/v2.py:446:def get_flat_models_from_anno",
+   "t": 23.518,
+   "cost_usd_cum": 0.030237
+  },
+  {
+   "turn": 4,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading analyze_param in dependencies/utils.py.",
+   "t": 26.047,
+   "cost_usd_cum": 0.030398
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/dependencies/utils.py')",
+   "t": 26.047,
+   "cost_usd_cum": 0.030398
+  },
+  {
+   "turn": 4,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py (lines 360-500 of 1177)\n360|     elif lenient_issubclass(type_annotation, HTTPConnection):\n361|         dependant.http_connection_param_name = param_name\n362|         return True\n363|     elif lenient_issubclas",
+   "t": 26.049,
+   "cost_usd_cum": 0.030398
+  },
+  {
+   "turn": 5,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Inspect Pydantic's FieldInfo.from_annotation merging behavior.",
+   "t": 34.747,
+   "cost_usd_cum": 0.030886
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='def from_annotation|def _collect_metadata|def _merge_field_infos|_attributes_set', path='pydantic/pydantic/fields.py')",
+   "t": 34.748,
+   "cost_usd_cum": 0.030886
+  },
+  {
+   "turn": 5,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "200:        '_attributes_set',\n237:        self._attributes_set = {k: v for k, v in kwargs.items() if v is not _Unset and k not in self.metadata_lookup}\n245:            self._attributes_set.pop('default', None)\n319:    def from_annotation(a",
+   "t": 34.778,
+   "cost_usd_cum": 0.030886
+  },
+  {
+   "turn": 6,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading Pydantic's from_annotation and merge logic.",
+   "t": 36.241,
+   "cost_usd_cum": 0.031075
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='pydantic/pydantic/fields.py')",
+   "t": 36.241,
+   "cost_usd_cum": 0.031075
+  },
+  {
+   "turn": 6,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "pydantic/pydantic/fields.py (lines 319-460 of 1893)\n319|     def from_annotation(annotation: type[Any], *, _source: AnnotationSource = AnnotationSource.ANY) -> FieldInfo:\n320|         \"\"\"Creates a `FieldInfo` instance from a bare annotation",
+   "t": 36.244,
+   "cost_usd_cum": 0.031075
+  },
+  {
+   "turn": 7,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading FieldInfo._construct and merge logic.",
+   "t": 41.397,
+   "cost_usd_cum": 0.031507
+  },
+  {
+   "turn": 7,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='pydantic/pydantic/fields.py')",
+   "t": 41.397,
+   "cost_usd_cum": 0.031507
+  },
+  {
+   "turn": 7,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "pydantic/pydantic/fields.py (lines 520-620 of 1893)\n520|                         if isinstance(current_js_extra, dict):\n521|                             new_js_extra = {\n522|                                 **existing_js_extra,\n523|        ",
+   "t": 41.4,
+   "cost_usd_cum": 0.031507
+  },
+  {
+   "turn": 8,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the start of _construct in Pydantic's fields.py.",
+   "t": 72.589,
+   "cost_usd_cum": 0.032427
+  },
+  {
+   "turn": 8,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='pydantic/pydantic/fields.py')",
+   "t": 72.589,
+   "cost_usd_cum": 0.032427
+  },
+  {
+   "turn": 8,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "pydantic/pydantic/fields.py (lines 470-525 of 1893)\n470|             attr_overrides['default'] = default\n471| \n472|         field_info = FieldInfo._construct(\n473|             prepend_metadata + metadata if prepend_metadata is not None else",
+   "t": 72.593,
+   "cost_usd_cum": 0.032427
+  },
+  {
+   "turn": 9,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Finding where field.default is accessed in FastAPI, to ensure the factory isn't called at import time.",
+   "t": 101.922,
+   "cost_usd_cum": 0.033416
+  },
+  {
+   "turn": 10,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Finding where field.default and get_default are accessed in FastAPI.",
+   "t": 103.153,
+   "cost_usd_cum": 0.033623
+  },
+  {
+   "turn": 10,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='\\\\.default\\\\b|get_default', path='fastapi')",
+   "t": 103.153,
+   "cost_usd_cum": 0.033623
+  },
+  {
+   "turn": 10,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/openapi/utils.py:414:                    if isinstance(status_code_param.default, int):\nfastapi/openapi/utils.py:415:                        status_code = str(status_code_param.default)\nfastapi/dependencies/utils.py:222:            ",
+   "t": 103.192,
+   "cost_usd_cum": 0.033623
+  },
+  {
+   "turn": 11,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading around line 537 in dependencies/utils.py.",
+   "t": 108.133,
+   "cost_usd_cum": 0.033946
+  },
+  {
+   "turn": 11,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/dependencies/utils.py')",
+   "t": 108.134,
+   "cost_usd_cum": 0.033946
+  },
+  {
+   "turn": 11,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py (lines 500-580 of 1177)\n500|             type_annotation\n501|         ) or is_uploadfile_sequence_annotation(type_annotation):\n502|             field_info = params.File(annotation=use_annotation, default=defaul",
+   "t": 108.136,
+   "cost_usd_cum": 0.033946
+  },
+  {
+   "turn": 12,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading create_model_field in _compat/v2.py.",
+   "t": 109.759,
+   "cost_usd_cum": 0.034248
+  },
+  {
+   "turn": 12,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='def create_model_field', path='fastapi')",
+   "t": 109.759,
+   "cost_usd_cum": 0.034248
+  },
+  {
+   "turn": 12,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/utils.py:58:def create_model_field(",
+   "t": 109.784,
+   "cost_usd_cum": 0.034248
+  },
+  {
+   "turn": 13,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading create_model_field in fastapi/utils.py.",
+   "t": 111.118,
+   "cost_usd_cum": 0.036081
+  },
+  {
+   "turn": 13,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/utils.py')",
+   "t": 111.118,
+   "cost_usd_cum": 0.036081
+  },
+  {
+   "turn": 13,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/utils.py (lines 1-130 of 137)\n1| import re\n2| import warnings\n3| from typing import (\n4|     TYPE_CHECKING,\n5|     Any,\n6|     Literal,\n7| )\n8| \n9| import fastapi\n10| from fastapi._compat import (\n11|     ModelField,\n12|     Pydanti",
+   "t": 111.12,
+   "cost_usd_cum": 0.036081
+  },
+  {
+   "turn": 14,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Checking how request_params_to_args and _validate_value_with_model_field handle defaults.",
+   "t": 112.629,
+   "cost_usd_cum": 0.036435
+  },
+  {
+   "turn": 14,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/dependencies/utils.py')",
+   "t": 112.629,
+   "cost_usd_cum": 0.036435
+  },
+  {
+   "turn": 14,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py (lines 720-900 of 1177)\n720|     if dependant.background_tasks_param_name:\n721|         if background_tasks is None:\n722|             background_tasks = BackgroundTasks()\n723|         values[dependant.backgroun",
+   "t": 112.633,
+   "cost_usd_cum": 0.036435
+  },
+  {
+   "turn": 15,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading FieldInfo.__init__ and the default property/setter in Pydantic.",
+   "t": 138.059,
+   "cost_usd_cum": 0.037421
+  },
+  {
+   "turn": 15,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='pydantic/pydantic/fields.py')",
+   "t": 138.059,
+   "cost_usd_cum": 0.037421
+  },
+  {
+   "turn": 15,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "pydantic/pydantic/fields.py (lines 195-320 of 1893)\n195|         'repr',\n196|         'init',\n197|         'init_var',\n198|         'kw_only',\n199|         'metadata',\n200|         '_attributes_set',\n201|         '_qualifiers',\n202|        ",
+   "t": 138.067,
+   "cost_usd_cum": 0.037421
+  },
+  {
+   "turn": 16,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading get_default and is_required in Pydantic FieldInfo.",
+   "t": 149.731,
+   "cost_usd_cum": 0.038117
+  },
+  {
+   "turn": 16,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='def get_default|def is_required|def default', path='pydantic/pydantic/fields.py')",
+   "t": 149.731,
+   "cost_usd_cum": 0.038117
+  },
+  {
+   "turn": 16,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "709:    def default_factory_takes_validated_data(self) -> bool | None:\n718:    def get_default(\n723:    def get_default(self, *, call_default_factory: Literal[False] = ...) -> Any: ...\n725:    def get_default(self, *, call_default_factory: ",
+   "t": 149.773,
+   "cost_usd_cum": 0.038117
+  },
+  {
+   "turn": 17,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading Pydantic's get_default and is_required.",
+   "t": 151.617,
+   "cost_usd_cum": 0.038418
+  },
+  {
+   "turn": 17,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='pydantic/pydantic/fields.py')",
+   "t": 151.617,
+   "cost_usd_cum": 0.038418
+  },
+  {
+   "turn": 17,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "pydantic/pydantic/fields.py (lines 700-760 of 1893)\n700|     def deprecation_message(self) -> str | None:\n701|         \"\"\"The deprecation message to be emitted, or `None` if not set.\"\"\"\n702|         if self.deprecated is None:\n703|         ",
+   "t": 151.62,
+   "cost_usd_cum": 0.038418
+  },
+  {
+   "turn": 18,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the body/form handling paths.",
+   "t": 177.907,
+   "cost_usd_cum": 0.039417
+  },
+  {
+   "turn": 18,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/dependencies/utils.py')",
+   "t": 177.907,
+   "cost_usd_cum": 0.039417
+  },
+  {
+   "turn": 18,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/dependencies/utils.py (lines 960-1177 of 1177)\n960|     # More than one dependency could have the same field, it would show up as multiple\n961|     # fields but it's the same one, so count them by name\n962|     body_param_names_set ",
+   "t": 177.924,
+   "cost_usd_cum": 0.039417
+  },
+  {
+   "turn": 19,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the test file for default validation to understand expected behavior.",
+   "t": 287.519,
+   "cost_usd_cum": 0.042134
+  },
+  {
+   "turn": 19,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_request_params/test_default_validation.py')",
+   "t": 287.519,
+   "cost_usd_cum": 0.042134
+  },
+  {
+   "turn": 19,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_request_params/test_default_validation.py (lines 1-273 of 273)\n1| from typing import Annotated\n2| from unittest.mock import Mock\n3| \n4| import pytest\n5| from fastapi import Body, Cookie, FastAPI, File, Form, Header, Query\n6| from",
+   "t": 287.525,
+   "cost_usd_cum": 0.042134
+  },
+  {
+   "turn": 20,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading create_body_model and the rest of _compat/v2.py relevant to fields.",
+   "t": 343.381,
+   "cost_usd_cum": 0.044122
+  },
+  {
+   "turn": 20,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/_compat/v2.py')",
+   "t": 343.382,
+   "cost_usd_cum": 0.044122
+  },
+  {
+   "turn": 20,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/_compat/v2.py (lines 330-420 of 494)\n330|                 else \"validation\"\n331|             ),\n332|             field._type_adapter.core_schema,\n333|         )\n334|         for field in list(fields) + list(unique_flat_model_fields)",
+   "t": 343.391,
+   "cost_usd_cum": 0.044122
+  },
+  {
+   "turn": 21,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Checking recent commits for context on this area.",
+   "t": 459.83,
+   "cost_usd_cum": 0.047407
+  },
+  {
+   "turn": 21,
+   "type": "tool_call",
+   "tool": "git_log",
+   "category": "BOOKKEEPING",
+   "summary": "git_log(path='fastapi/_compat/v2.py')",
+   "t": 459.83,
+   "cost_usd_cum": 0.047407
+  },
+  {
+   "turn": 21,
+   "type": "tool_result",
+   "tool": "git_log",
+   "category": "BOOKKEEPING",
+   "summary": "5d5666bec 2026-05-11 \u2b06 Bump ty from 0.0.21 to 0.0.34 (#15443)\n7815a32f2 2026-04-23 \u2b06\ufe0f Update Pydantic v2 code to address deprecations (#15101)\n98b269b51 2026-03-15 \ud83d\udc77 Add `ty` to precommit (#15091)\n590a5e535 2026-02-22 \u2728 Serialize JSON respo",
+   "t": 459.9,
+   "cost_usd_cum": 0.047407
+  },
+  {
+   "turn": 22,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the rest of from_annotated_attribute to see how a default assignment interacts with a default_factory.",
+   "t": 556.704,
+   "cost_usd_cum": 0.050361
+  },
+  {
+   "turn": 22,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='pydantic/pydantic/fields.py')",
+   "t": 556.704,
+   "cost_usd_cum": 0.050361
+  },
+  {
+   "turn": 22,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "pydantic/pydantic/fields.py (lines 460-480 of 1893)\n460|             from_field.metadata = []\n461|             metadata = metadata + [from_field]\n462|             if 'init_var' in inspected_ann.qualifiers:\n463|                 attr_override",
+   "t": 556.709,
+   "cost_usd_cum": 0.050361
+  },
+  {
+   "turn": 23,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the field options tests.",
+   "t": 613.111,
+   "cost_usd_cum": 0.052362
+  },
+  {
+   "turn": 23,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_request_params/test_field_options.py')",
+   "t": 613.111,
+   "cost_usd_cum": 0.052362
+  },
+  {
+   "turn": 23,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_request_params/test_field_options.py (lines 1-200 of 397)\n1| import re\n2| from typing import Annotated\n3| \n4| import pytest\n5| from fastapi import Body, Cookie, FastAPI, File, Form, Header, Path, Query, UploadFile\n6| from fastapi",
+   "t": 613.122,
+   "cost_usd_cum": 0.052362
+  },
+  {
+   "turn": 24,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the remainder of the field options tests for default_factory coverage.",
+   "t": 615.349,
+   "cost_usd_cum": 0.052954
+  },
+  {
+   "turn": 24,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='tests/test_request_params/test_field_options.py')",
+   "t": 615.349,
+   "cost_usd_cum": 0.052954
+  },
+  {
+   "turn": 24,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_request_params/test_field_options.py (lines 200-397 of 397)\n200|     number: Annotated[int | str, Body(union_mode=\"left_to_right\")],\n201|     count: Annotated[\n202|         int, Body(validate_default=True, json_schema_extra=custo",
+   "t": 615.351,
+   "cost_usd_cum": 0.052954
+  },
+  {
+   "turn": 25,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading OpenAPI parameter schema generation to check where defaults are read.",
+   "t": 681.589,
+   "cost_usd_cum": 0.055586
+  },
+  {
+   "turn": 25,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/openapi/utils.py')",
+   "t": 681.589,
+   "cost_usd_cum": 0.055586
+  },
+  {
+   "turn": 25,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/openapi/utils.py (lines 360-440 of 680)\n360|                 field_mapping=field_mapping,\n361|                 separate_input_output_schemas=separate_input_output_schemas,\n362|             )\n363|             parameters.extend(operat",
+   "t": 681.596,
+   "cost_usd_cum": 0.055586
+  },
+  {
+   "turn": 26,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the rest of ModelField in _compat/v2.py.",
+   "t": 749.235,
+   "cost_usd_cum": 0.058367
+  },
+  {
+   "turn": 26,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/_compat/v2.py')",
+   "t": 749.235,
+   "cost_usd_cum": 0.058367
+  },
+  {
+   "turn": 26,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/_compat/v2.py (lines 200-330 of 494)\n200|         exclude_none: bool = False,\n201|     ) -> Any:\n202|         # What calls this code passes a value that already called\n203|         # self._type_adapter.validate_python(value)\n204|   ",
+   "t": 749.246,
+   "cost_usd_cum": 0.058367
+  },
+  {
+   "turn": 27,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading the top of params.py to see _Unset and imports.",
+   "t": 766.759,
+   "cost_usd_cum": 0.059503
+  },
+  {
+   "turn": 27,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/params.py')",
+   "t": 766.76,
+   "cost_usd_cum": 0.059503
+  },
+  {
+   "turn": 27,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/params.py (lines 1-30 of 802)\n1| import re\n2| import warnings\n3| from collections.abc import Callable, Sequence\n4| from dataclasses import dataclass\n5| from enum import Enum\n6| from typing import Annotated, Any, Literal\n7| \n8| from ",
+   "t": 766.77,
+   "cost_usd_cum": 0.059503
+  },
+  {
+   "turn": 28,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading resolve_default_value in Pydantic to know factory/default precedence.",
+   "t": 802.238,
+   "cost_usd_cum": 0.062871
+  },
+  {
+   "turn": 28,
+   "type": "tool_call",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "rg(pattern='def resolve_default_value', path='pydantic/pydantic/_internal/_fields.py')",
+   "t": 802.238,
+   "cost_usd_cum": 0.062871
+  },
+  {
+   "turn": 28,
+   "type": "tool_result",
+   "tool": "rg",
+   "category": "BOOKKEEPING",
+   "summary": "705:def resolve_default_value(",
+   "t": 802.273,
+   "cost_usd_cum": 0.062871
+  },
+  {
+   "turn": 29,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading resolve_default_value.",
+   "t": 803.604,
+   "cost_usd_cum": 0.063304
+  },
+  {
+   "turn": 29,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='pydantic/pydantic/_internal/_fields.py')",
+   "t": 803.604,
+   "cost_usd_cum": 0.063304
+  },
+  {
+   "turn": 29,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "pydantic/pydantic/_internal/_fields.py (lines 705-730 of 730)\n705| def resolve_default_value(\n706|     default: Any,\n707|     default_factory: Callable[[], Any] | Callable[[dict[str, Any]], Any] | None,\n708|     *,\n709|     validated_data: ",
+   "t": 803.605,
+   "cost_usd_cum": 0.063304
+  },
+  {
+   "turn": 30,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Making the core fix: `copy_field_info` must preserve `Field()` attributes from the annotation (`default_factory`, `validate_default`) unless the FastAPI marker set them explicitly.",
+   "t": 867.28,
+   "cost_usd_cum": 0.065667
+  },
+  {
+   "turn": 30,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/_compat/v2.py')",
+   "t": 867.28,
+   "cost_usd_cum": 0.065667
+  },
+  {
+   "turn": 30,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/_compat/v2.py",
+   "t": 867.284,
+   "cost_usd_cum": 0.065667
+  },
+  {
+   "t": 867.284,
+   "turn": 30,
+   "type": "pytest",
+   "tool": "pytest",
+   "category": "-",
+   "summary": "hidden tests: F2P 2/2, P2P 4186/4186",
+   "cost_usd_cum": 0.065667,
+   "passed": true
+  }
+ ],
+ "briefs": [
+  {
+   "primitive": "locate",
+   "markdown": "# ZeroGrep locate (fast)\n\n**Task:** Preserve Pydantic Field() attributes (default_factory, validate_default) in request parameters built from Annotated with Query/Header/Cookie/Form/File/Body markers\n\nSwept the 1500 likeliest of 1671 files (the task's own words chose them; the other 171 were not read) in 6.6s for $0.0269 (1575 Snap questions).\n\n## Files to change\n\n- `fastapi/_compat/v2.py` - score 0.78 (snap)\n  - `ModelField.get_default` (L168-L171): `def get_default(self) -> Any:`\n  - `ModelField.validate` (L173-L188): `def validate( self, value: Any, values: dict[str, Any] = {}, # noqa: B006`\n  - `ModelField.default` (L138-L139): `def default(self) -> Any:`\n  - `create_body_model` (L387-L392): `def create_body_model( *, fields: Sequence[ModelField], model_name: str ) -> type[BaseModel]:`\n  - `ModelField.__post_init__` (L141-L166): `def __post_init__(self) -> None:`\n  - `get_schema_from_model_field` (L254-L282): `def get_schema_from_model_field( *, field: ModelField, model_name_map: ModelNameMap,`\n- `fastapi/dependencies/utils.py` - score 0.49 (snap)\n  - `request_body_to_args` (L1068-L1121): `async def request_body_to_args( body_fields: list[ModelField], received_body: Any, embed_body_fields: bool,`\n  - `_get_body_field` (L1124-L1171): `def _get_body_field( *, body_params: list[ModelField], name: str, embed_body_fields: bool ) -> ModelField | None:`\n  - `request_params_to_args` (L792-L892): `def request_params_to_args( fields: Sequence[ModelField], received_params: Mapping[str, Any] | QueryParams | Headers,...`\n  - `_extract_form_body` (L1042-L1065): `async def _extract_form_body( body_fields: list[ModelField], received_body: FormData, ) -> dict[str, Any]:`\n  - `_validate_value_with_model_field` (L739-L748): `def _validate_value_with_model_field( *, field: ModelField, value: Any, values: dict[str, Any], loc: tuple[str, ...] ...`\n  - `_extract_form_items` (L981-L1039): `def _extract_form_items( body_fields: list[ModelField], received_body: FormData, ) -> Iterator[tuple[str, Any, ModelF...`\n- `tests/test_request_params/test_default_validation.py` - score 0.42 (snap)\n  - `test_parameter_validates_default_factory_once` (L185-L206): `def test_parameter_validates_default_factory_once(parameter, default, expected):`\n  - `test_parameter_rejects_invalid_default.read_parameter` (L213-L214): `def read_parameter(value: Annotated[int, Query(gt=0, validate_default=True)] = -1):`\n  - `test_file_parameter_can_validate_default.read_file` (L262-L267): `def read_file( value: Annotated[ bytes, File(min_length=2, validate_default=validate_default)`\n  - `test_model_can_validate_default` (L141-L157): `def test_model_can_validate_default(parameter, default, expected):`\n  - `test_parameter_can_validate_default` (L162-L180): `def test_parameter_can_validate_default(parameter, default, expected):`\n  - `test_file_parameter_can_validate_default` (L256-L272): `def test_file_parameter_can_validate_default( validate_default, expected_status, expected ):`\n- `fastapi/params.py` - score 0.30 (snap)\n- `tests/test_union_form_normalization.py` - score 0.27 (snap)\n- `pydantic/pydantic/_internal/_generate_schema.py` - score 0.25 (snap)\n\n## Next-ranked (not selected)\n`tests/test_request_params/test_field_options.py` 0.20, `tests/test_request_params/test_nullable_and_defaults.py` 0.14, `starlette/docs/release-notes.md` 0.13, `tests/test_request_params/test_file/test_nullable_and_defaults.py` 0.13, `tests/test_request_params/test_body/test_nullable_and_defaults.py` 0.11, `pydantic/pydantic/_internal/_fields.py` 0.10, `pydantic/pydantic/fields.py` 0.08, `fastapi/param_functions.py` 0.07\n\n## Top matched functions (verbatim from disk \u2014 edit directly without re-reading)\n\n### `fastapi/dependencies/utils.py:739-748` `_validate_value_with_model_field` (score 0.55)\n```\n739| def _validate_value_with_model_field(\n740|     *, field: ModelField, value: Any, values: dict[str, Any], loc: tuple[str, ...]\n741| ) -> tuple[Any, list[Any]]:\n742|     if value is Undefined:\n743|         if field.field_info.is_required():\n744|             return None, [get_missing_field_error(loc=loc)]\n745|         value = deepcopy(field.default)\n746|         if not field.field_info.validate_default:\n747|             return value, []\n748|     return field.validate(value, values, loc=loc)\n```\n### `fastapi/params.py:146-230` `Path.__init__` (score 0.34)\n```\n146|     def __init__(\n147|         self,\n148|         default: Any = ...,\n149|         *,\n150|         default_factory: Callable[[], Any] | None = _Unset,\n151|         annotation: Any | None = None,\n152|         alias: str | None = None,\n153|         alias_priority: int | None = _Unset,\n154|         validation_alias: str | AliasPath | AliasChoices | None = None,\n155|         serialization_alias: str | None = None,\n156|         title: str | None = None,\n157|         description: str | None = None,\n158|         gt: float | None = None,\n159|         ge: float | None = None,\n160|         lt: float | None = None,\n161|         le: float | None = None,\n162|         min_length: int | None = None,\n163|         max_length: int | None = None,\n164|         pattern: str | re.Pattern[str] | None = None,\n165|         regex: Annotated[\n166|             str | None,\n167|             deprecated(\n168|                 \"Deprecated in FastAPI 0.100.0 and Pydantic v2, use `pattern` instead.\"\n169|             ),\n170|         ] = None,\n171|         discriminator: str | Discriminator | None = None,\n172|         strict: bool | None = _Unset,\n173|         validate_default: bool | None = _Unset,\n174|         union_mode: Literal[\"smart\", \"left_to_right\"] | None = _Unset,\n175|         fail_fast: bool | None = _Unset,\n176|         multiple_of: float | None = _Unset,\n177|         allow_inf_nan: bool | None = _Unset,\n178|         max_digits: int | None = _Unset,\n179|         decimal_places: int | None = _Unset,\n180|         examples: list[Any] | None = None,\n181|         example: Annotated[\n182|             Any | None,\n183|             deprecated(\n184|                 \"Deprecated in OpenAPI 3.1.0 that now uses JSON Schema 2020-12, \"\n185|                 \"although still supported. Use examples instead.\"\n186|             ),\n187|         ] = _Unset,\n188|         openapi_examples: dict[str, Example] | None = None,\n189|         deprecated: deprecated | str | bool | None = None,\n190|         include_in_schema: bool = True,\n191|         json_schema_extra: dict[str, Any]\n192|         | Callable[[dict[str, Any]], None]\n193|         | None = None,\n194|     ):\n195|         assert default is ..., \"Path parameters cannot have a default value\"\n196|         self.in_ = self.in_\n197|         super().__init__(\n198|             default=default,\n199|             default_factory=default_factory,\n200|             annotation=annotation,\n201|             alias=alias,\n202|             alias_priority=alias_priority,\n203|             validation_alias=validation_alias,\n204|             serialization_alias=serialization_alias,\n205|             title=title,\n206|             description=description,\n207|             gt=gt,\n208|             ge=ge,\n209|             lt=lt,\n210|             le=le,\n211|             min_length=min_length,\n212|             max_length=max_length,\n213|             pattern=pattern,\n214|             regex=regex,\n215|             discriminator=discriminator,\n216|             validate_default=validate_default,\n217|             union_mode=union_mode,\n218|             fail_fast=fail_fast,\n219|             strict=strict,\n220|             multiple_of=multiple_of,\n221|             allow_inf_nan=allow_inf_nan,\n222|             max_digits=max_digits,\n223|             decimal_places=decimal_places,\n224|             deprecated=deprecated,\n225|             example=example,\n226|             examples=examples,\n227|             openapi_examples=openapi_examples,\n228|             include_in_schema=include_in_schema,\n229|             json_schema_extra=json_schema_extra,\n230|         )\n```\n### `fastapi/params.py:500-610` `Body.__init__` (score 0.34)\n```\n500|     def __init__(\n501|         self,\n502|         default: Any = Undefined,\n503|         *,\n504|         default_factory: Callable[[], Any] | None = _Unset,\n505|         annotation: Any | None = None,\n506|         embed: bool | None = None,\n507|         media_type: str = \"application/json\",\n508|         alias: str | None = None,\n509|         alias_priority: int | None = _Unset,\n510|         validation_alias: str | AliasPath | AliasChoices | None = None,\n511|         serialization_alias: str | None = None,\n512|         title: str | None = None,\n513|         description: str | None = None,\n514|         gt: float | None = None,\n515|         ge: float | None = None,\n516|         lt: float | None = None,\n517|         le: float | None = None,\n518|         min_length: int | None = None,\n519|         max_length: int | None = None,\n520|         pattern: str | re.Pattern[str] | None = None,\n521|         regex: Annotated[\n522|             str | None,\n523|             deprecated(\n524|                 \"Deprecated in FastAPI 0.100.0 and Pydantic v2, use `pattern` instead.\"\n525|             ),\n526|         ] = None,\n527|         discriminator: str | Discriminator | None = None,\n528|         strict: bool | None = _Unset,\n529|         validate_default: bool | None = _Unset,\n530|         union_mode: Literal[\"smart\", \"left_to_right\"] | None = _Unset,\n531|         fail_fast: bool | None = _Unset,\n532|         multiple_of: float | None = _Unset,\n533|         allow_inf_nan: bool | None = _Unset,\n534|         max_digits: int | None = _Unset,\n535|         decimal_places: int | None = _Unset,\n536|         examples: list[Any] | None = None,\n537|         example: Annotated[\n538|             Any | None,\n539|             deprecated(\n540|                 \"Deprecated in OpenAPI 3.1.0 that now uses JSON Schema 2020-12, \"\n541|                 \"although still supported. Use examples instead.\"\n542|             ),\n543|         ] = _Unset,\n544|         openapi_examples: dict[str, Example] | None = None,\n545|         deprecated: deprecated | str | bool | None = None,\n546|         include_in_schema: bool = True,\n547|         json_schema_extra: dict[str, Any]\n548|         | Callable[[dict[str, Any]], None]\n549|         | None = None,\n550|     ):\n551|         self.embed = embed\n552|         self.media_type = media_type\n553|         if example is not _Unset:\n554|             warnings.warn(\n555|                 \"`example` has been deprecated, please use `examples` instead\",\n556|                 category=FastAPIDeprecationWarning,\n557|                 stacklevel=4,\n558|             )\n559|         self.example = example\n560|         self.include_in_schema = include_in_schema\n561|         self.openapi_examples = openapi_examples\n562|         kwargs = {\n563|             \"default\": default,\n564|             \"default_factory\": default_factory,\n565|             \"alias\": alias,\n566|             \"title\": title,\n567|             \"description\": description,\n568|             \"gt\": gt,\n569|             \"ge\": ge,\n570|             \"lt\": lt,\n571|             \"le\": le,\n572|             \"min_length\": min_length,\n573|             \"max_length\": max_length,\n574|             \"discriminator\": discriminator,\n575|             \"validate_default\": validate_default,\n576|             \"union_mode\": union_mode,\n577|             \"fail_fast\": fail_fast,\n578|             \"multiple_of\": multiple_of,\n579|             \"allow_inf_nan\": allow_inf_nan,\n580|             \"max_digits\": max_digits,\n581|             \"decimal_places\": decimal_places,\n582|         }\n583|         if examples is not None:\n584|             kwargs[\"examples\"] = examples\n585|         if regex is not None:\n586|             warnings.warn(\n587|                 \"`regex` has been deprecated, please use `pattern` instead\",\n588|                 category=FastAPIDeprecationWarning,\n589|                 stacklevel=4,\n590|             )\n591|         kwargs[\"deprecated\"] = deprecated\n592|         if serialization_alias in (_Unset, None) and isinstance(alias, str):\n593|             serialization_alias = alias\n594|         if validation_alias in (_Unset, None):\n595|             validation_alias = alias\n596|         kwargs.update(\n597|             {\n598|                 \"annotation\": annotation,\n599|                 \"alias_priority\": alias_priority,\n600|                 \"validation_alias\": validation_alias,\n601|                 \"serialization_alias\": serialization_alias,\n602|                 \"strict\": strict,\n603|                 \"json_schema_extra\": json_schema_extra,\n604|             }\n605|         )\n606|         kwargs[\"pattern\"] = pattern or regex\n607| \n608|         use_kwargs = {k: v for k, v in kwargs.items() if v is not _Unset}\n609| \n610|         super().__init__(**use_kwargs)  # ty: ignore[invalid-argument-type]\n```\n### `fastapi/params.py:30-137` `Param.__init__` (score 0.29)\n```\n 30|     def __init__(\n 31|         self,\n 32|         default: Any = Undefined,\n 33|         *,\n 34|         default_factory: Callable[[], Any] | None = _Unset,\n 35|         annotation: Any | None = None,\n 36|         alias: str | None = None,\n 37|         alias_priority: int | None = _Unset,\n 38|         validation_alias: str | AliasPath | AliasChoices | None = None,\n 39|         serialization_alias: str | None = None,\n 40|         title: str | None = None,\n 41|         description: str | None = None,\n 42|         gt: float | None = None,\n 43|         ge: float | None = None,\n 44|         lt: float | None = None,\n 45|         le: float | None = None,\n 46|         min_length: int | None = None,\n 47|         max_length: int | None = None,\n 48|         pattern: str | re.Pattern[str] | None = None,\n 49|         regex: Annotated[\n 50|             str | None,\n 51|             deprecated(\n 52|                 \"Deprecated in FastAPI 0.100.0 and Pydantic v2, use `pattern` instead.\"\n 53|             ),\n 54|         ] = None,\n 55|         discriminator: str | Discriminator | None = None,\n 56|         strict: bool | None = _Unset,\n 57|         validate_default: bool | None = _Unset,\n 58|         union_mode: Literal[\"smart\", \"left_to_right\"] | None = _Unset,\n 59|         fail_fast: bool | None = _Unset,\n 60|         multiple_of: float | None = _Unset,\n 61|         allow_inf_nan: bool | None = _Unset,\n 62|         max_digits: int | None = _Unset,\n 63|         decimal_places: int | None = _Unset,\n 64|         examples: list[Any] | None = None,\n 65|         example: Annotated[\n 66|             Any | None,\n 67|             deprecated(\n 68|                 \"Deprecated in OpenAPI 3.1.0 that now uses JSON Schema 2020-12, \"\n 69|                 \"although still supported. Use examples instead.\"\n 70|             ),\n 71|         ] = _Unset,\n 72|         openapi_examples: dict[str, Example] | None = None,\n 73|         deprecated: deprecated | str | bool | None = None,\n 74|         include_in_schema: bool = True,\n 75|         json_schema_extra: dict[str, Any]\n 76|         | Callable[[dict[str, Any]], None]\n 77|         | None = None,\n 78|     ):\n 79|         if example is not _Unset:\n 80|             warnings.warn(\n 81|                 \"`example` has been deprecated, please use `examples` instead\",\n 82|                 category=FastAPIDeprecationWarning,\n 83|                 stacklevel=4,\n 84|             )\n 85|         self.example = example\n 86|         self.include_in_schema = include_in_schema\n 87|         self.openapi_examples = openapi_examples\n 88|         kwargs = {\n 89|             \"default\": default,\n 90|             \"default_factory\": default_factory,\n 91|             \"alias\": alias,\n 92|             \"title\": title,\n 93|             \"description\": description,\n 94|             \"gt\": gt,\n 95|             \"ge\": ge,\n 96|             \"lt\": lt,\n 97|             \"le\": le,\n 98|             \"min_length\": min_length,\n 99|             \"max_length\": max_length,\n100|             \"discriminator\": discriminator,\n101|             \"validate_default\": validate_default,\n102|             \"union_mode\": union_mode,\n103|             \"fail_fast\": fail_fast,\n104|             \"multiple_of\": multiple_of,\n105|             \"allow_inf_nan\": allow_inf_nan,\n106|             \"max_digits\": max_digits,\n107|             \"decimal_places\": decimal_places,\n108|         }\n109|         if examples is not None:\n110|             kwargs[\"examples\"] = examples\n111|         if regex is not None:\n112|             warnings.warn(\n113|                 \"`regex` has been deprecated, please use `pattern` instead\",\n114|                 category=FastAPIDeprecationWarning,\n115|                 stacklevel=4,\n116|             )\n117|         kwargs[\"deprecated\"] = deprecated\n118| \n119|         if serialization_alias in (_Unset, None) and isinstance(alias, str):\n120|             serialization_alias = alias\n121|         if validation_alias in (_Unset, None):\n122|             validation_alias = alias\n123|         kwargs.update(\n124|             {\n125|                 \"annotation\": annotation,\n126|                 \"alias_priority\": alias_priority,\n127|                 \"validation_alias\": validation_alias,\n128|                 \"serialization_alias\": serialization_alias,\n129|                 \"strict\": strict,\n130|                 \"json_schema_extra\": json_schema_extra,\n131|             }\n132|         )\n133|         kwargs[\"pattern\"] = pattern or regex\n134| \n135|         use_kwargs = {k: v for k, v in kwargs.items() if v is not _Unset}\n136| \n137|         super().__init__(**use_kwargs)  # ty: ignore[invalid-argument-type]\n```\n### `fastapi/params.py:705-789` `File.__init__` (score 0.27)\n```\n705|     def __init__(\n706|         self,\n707|         default: Any = Undefined,\n708|         *,\n709|         default_factory: Callable[[], Any] | None = _Unset,\n710|         annotation: Any | None = None,\n711|         media_type: str = \"multipart/form-data\",\n712|         alias: str | None = None,\n713|         alias_priority: int | None = _Unset,\n714|         validation_alias: str | AliasPath | AliasChoices | None = None,\n715|         serialization_alias: str | None = None,\n716|         title: str | None = None,\n717|         description: str | None = None,\n718|         gt: float | None = None,\n719|         ge: float | None = None,\n720|         lt: float | None = None,\n721|         le: float | None = None,\n722|         min_length: int | None = None,\n723|         max_length: int | None = None,\n724|         pattern: str | re.Pattern[str] | None = None,\n725|         regex: Annotated[\n726|             str | None,\n727|             deprecated(\n728|                 \"Deprecated in FastAPI 0.100.0 and Pydantic v2, use `pattern` instead.\"\n729|             ),\n730|         ] = None,\n731|         discriminator: str | Discriminator | None = None,\n732|         strict: bool | None = _Unset,\n733|         validate_default: bool | None = _Unset,\n734|         union_mode: Literal[\"smart\", \"left_to_right\"] | None = _Unset,\n735|         fail_fast: bool | None = _Unset,\n736|         multiple_of: float | None = _Unset,\n737|         allow_inf_nan: bool | None = _Unset,\n738|         max_digits: int | None = _Unset,\n739|         decimal_places: int | None = _Unset,\n740|         examples: list[Any] | None = None,\n741|         example: Annotated[\n742|             Any | None,\n743|             deprecated(\n744|                 \"Deprecated in OpenAPI 3.1.0 that now uses JSON Schema 2020-12, \"\n745|                 \"although still supported. Use examples instead.\"\n746|             ),\n747|         ] = _Unset,\n748|         openapi_examples: dict[str, Example] | None = None,\n749|         deprecated: deprecated | str | bool | None = None,\n750|         include_in_schema: bool = True,\n751|         json_schema_extra: dict[str, Any]\n752|         | Callable[[dict[str, Any]], None]\n753|         | None = None,\n754|     ):\n755|         super().__init__(\n756|             default=default,\n757|             default_factory=default_factory,\n758|             annotation=annotation,\n759|             media_type=media_type,\n760|             alias=alias,\n761|             alias_priority=alias_priority,\n762|             validation_alias=validation_alias,\n763|             serialization_alias=serialization_alias,\n764|             title=title,\n765|             description=description,\n766|             gt=gt,\n767|             ge=ge,\n768|             lt=lt,\n769|             le=le,\n770|             min_length=min_length,\n771|             max_length=max_length,\n772|             pattern=pattern,\n773|             regex=regex,\n774|             discriminator=discriminator,\n775|             validate_default=validate_default,\n776|             union_mode=union_mode,\n777|             fail_fast=fail_fast,\n778|             strict=strict,\n779|             multiple_of=multiple_of,\n780|             allow_inf_nan=allow_inf_nan,\n781|             max_digits=max_digits,\n782|             decimal_places=decimal_places,\n783|             deprecated=deprecated,\n784|             example=example,\n785|             examples=examples,\n786|             openapi_examples=openapi_examples,\n787|             include_in_schema=include_in_schema,\n788|             json_schema_extra=json_schema_extra,\n789|         )\n```\n### `fastapi/_compat/v2.py:357-363` `copy_field_info` (score 0.26)\n```\n357| def copy_field_info(*, field_info: FieldInfo, annotation: Any) -> FieldInfo:\n358|     cls = type(field_info)\n359|     merged_field_info = cls.from_annotation(annotation)\n360|     new_field_info = copy(field_info)\n361|     new_field_info.metadata = merged_field_info.metadata\n362|     new_field_info.annotation = merged_field_info.annotation\n363|     return new_field_info\n```\n### `fastapi/params.py:414-496` `Cookie.__init__` (score 0.24)\n```\n414|     def __init__(\n415|         self,\n416|         default: Any = Undefined,\n417|         *,\n418|         default_factory: Callable[[], Any] | None = _Unset,\n419|         annotation: Any | None = None,\n420|         alias: str | None = None,\n421|         alias_priority: int | None = _Unset,\n422|         validation_alias: str | AliasPath | AliasChoices | None = None,\n423|         serialization_alias: str | None = None,\n424|         title: str | None = None,\n425|         description: str | None = None,\n426|         gt: float | None = None,\n427|         ge: float | None = None,\n428|         lt: float | None = None,\n429|         le: float | None = None,\n430|         min_length: int | None = None,\n431|         max_length: int | None = None,\n432|         pattern: str | re.Pattern[str] | None = None,\n433|         regex: Annotated[\n434|             str | None,\n435|             deprecated(\n436|                 \"Deprecated in FastAPI 0.100.0 and Pydantic v2, use `pattern` instead.\"\n437|             ),\n438|         ] = None,\n439|         discriminator: str | Discriminator | None = None,\n440|         strict: bool | None = _Unset,\n441|         validate_default: bool | None = _Unset,\n442|         union_mode: Literal[\"smart\", \"left_to_right\"] | None = _Unset,\n443|         fail_fast: bool | None = _Unset,\n444|         multiple_of: float | None = _Unset,\n445|         allow_inf_nan: bool | None = _Unset,\n446|         max_digits: int | None = _Unset,\n447|         decimal_places: int | None = _Unset,\n448|         examples: list[Any] | None = None,\n449|         example: Annotated[\n450|             Any | None,\n451|             deprecated(\n452|                 \"Deprecated in OpenAPI 3.1.0 that now uses JSON Schema 2020-12, \"\n453|                 \"although still supported. Use examples instead.\"\n454|             ),\n455|         ] = _Unset,\n456|         openapi_examples: dict[str, Example] | None = None,\n457|         deprecated: deprecated | str | bool | None = None,\n458|         include_in_schema: bool = True,\n459|         json_schema_extra: dict[str, Any]\n460|         | Callable[[dict[str, Any]], None]\n461|         | None = None,\n462|     ):\n463|         super().__init__(\n464|             default=default,\n465|             default_factory=default_factory,\n466|             annotation=annotation,\n467|             alias=alias,\n468|             alias_priority=alias_priority,\n469|             validation_alias=validation_alias,\n470|             serialization_alias=serialization_alias,\n471|             title=title,\n472|             description=description,\n473|             gt=gt,\n474|             ge=ge,\n475|             lt=lt,\n476|             le=le,\n477|             min_length=min_length,\n478|             max_length=max_length,\n479|             pattern=pattern,\n480|             regex=regex,\n481|             discriminator=discriminator,\n482|             validate_default=validate_default,\n483|             union_mode=union_mode,\n484|             fail_fast=fail_fast,\n485|             strict=strict,\n486|             multiple_of=multiple_of,\n487|             allow_inf_nan=allow_inf_nan,\n488|             max_digits=max_digits,\n489|             decimal_places=decimal_places,\n490|             deprecated=deprecated,\n491|             example=example,\n492|             examples=examples,\n493|             openapi_examples=openapi_examples,\n494|             include_in_schema=include_in_schema,\n495|             json_schema_extra=json_schema_extra,\n496|         )\n```\n\n## Next-ranked functions in located files\n- `fastapi/dependencies/utils.py:382-552` `analyze_param` (score 0.26): `def analyze_param( *, param_name: str, annotation: Any,`\n- `fastapi/params.py:617-701` `Form.__init__` (score 0.20): `def __init__( self, default: Any = Undefined, *,`\n- `fastapi/params.py:236-318` `Query.__init__` (score 0.19): `def __init__( self, default: Any = Undefined, *,`\n- `fastapi/params.py:324-408` `Header.__init__` (score 0.19): `def __init__( self, default: Any = Undefined, *,`\n- `fastapi/dependencies/utils.py:792-892` `request_params_to_args` (score 0.16): `def request_params_to_args( fields: Sequence[ModelField], received_params: Mapping[str, Any] | QueryParams | Headers,...`\n- `tests/test_request_params/test_default_validation.py:185-206` `test_parameter_validates_default_factory_once` (score 0.13): `def test_parameter_validates_default_factory_once(parameter, default, expected):`\n- `tests/test_request_params/test_default_validation.py:256-272` `test_file_parameter_can_validate_default` (score 0.11): `def test_file_parameter_can_validate_default( validate_default, expected_status, expected ):`\n- `fastapi/_compat/v2.py:387-392` `create_body_model` (score 0.08): `def create_body_model( *, fields: Sequence[ModelField], model_name: str ) -> type[BaseModel]:`\n- `tests/test_request_params/test_default_validation.py:209-232` `test_parameter_rejects_invalid_default` (score 0.08): `def test_parameter_rejects_invalid_default():`\n- `tests/test_request_params/test_default_validation.py:162-180` `test_parameter_can_validate_default` (score 0.07): `def test_parameter_can_validate_default(parameter, default, expected):`\n- `tests/test_request_params/test_default_validation.py:71-98` `test_explicit_value_equal_to_default_is_validated` (score 0.07): `def test_explicit_value_equal_to_default_is_validated(parameter, path):`\n- `tests/test_request_params/test_default_validation.py:124-136` `test_explicit_null_body_is_validated` (score 0.07): `def test_explicit_null_body_is_validated(default):`\n- `fastapi/dependencies/utils.py:760-789` `_get_multidict_value` (score 0.07): `def _get_multidict_value( field: ModelField, values: Mapping[str, Any], alias: str | None = None ) -> Any:`\n- `tests/test_request_params/test_default_validation.py:103-120` `test_explicit_null_is_validated` (score 0.06): `def test_explicit_null_is_validated(default, path):`\n\n## Existing tests to run\n- `tests/test_request_params/test_default_validation.py::test_explicit_null_body_is_validated`\n- `tests/test_request_params/test_default_validation.py::test_explicit_null_is_validated`\n- `tests/test_request_params/test_default_validation.py::test_explicit_value_equal_to_default_is_validated`\n- `tests/test_ambiguous_params.py::test_multiple_annotations`\n\u2026[truncated]\n"
+  }
+ ],
+ "final_diff": "diff --git a/fastapi/_compat/v2.py b/fastapi/_compat/v2.py\nindex 7be686d86..ef0d4c444 100644\n--- a/fastapi/_compat/v2.py\n+++ b/fastapi/_compat/v2.py\n@@ -360,6 +360,26 @@ def copy_field_info(*, field_info: FieldInfo, annotation: Any) -> FieldInfo:\n     new_field_info = copy(field_info)\n     new_field_info.metadata = merged_field_info.metadata\n     new_field_info.annotation = merged_field_info.annotation\n+    # `merged_field_info` contains the attributes set by Pydantic's `Field()` in\n+    # the annotation, merged with the ones from the FastAPI marker (the marker\n+    # takes precedence when it explicitly sets an attribute). Preserve the\n+    # attributes that are only handled by Pydantic and that `copy()` above\n+    # would otherwise drop.\n+    explicit_attributes = getattr(field_info, \"_attributes_set\", {})\n+    new_field_info._attributes_set = dict(explicit_attributes)\n+    if merged_field_info.validate_default is not None:\n+        new_field_info.validate_default = merged_field_info.validate_default\n+        new_field_info._attributes_set[\"validate_default\"] = (\n+            merged_field_info.validate_default\n+        )\n+    if (\n+        merged_field_info.default_factory is not None\n+        and new_field_info.default is Undefined\n+    ):\n+        new_field_info.default_factory = merged_field_info.default_factory\n+        new_field_info._attributes_set[\"default_factory\"] = (\n+            merged_field_info.default_factory\n+        )\n     return new_field_info\n \n \n",
+ "final": {
+  "passed": true,
+  "f2p_pass": true,
+  "p2p_pass": true,
+  "wall_clock_s": 867.28,
+  "total_cost_usd": 0.065667
+ }
+}

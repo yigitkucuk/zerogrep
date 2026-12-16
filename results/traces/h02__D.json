@@ -1,0 +1,475 @@
+{
+ "task_id": "h02",
+ "arm": "D",
+ "title": "\ud83d\udc1b Fix repeated endpoint wrapping in included routers (#16414)",
+ "kind": "historical",
+ "events": [
+  {
+   "turn": 1,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let me map the routing module structure first.",
+   "t": 1.562,
+   "cost_usd_cum": 0.000101
+  },
+  {
+   "turn": 1,
+   "type": "tool_call",
+   "tool": "symbol_map",
+   "category": "RETRIEVAL",
+   "summary": "symbol_map(path='fastapi/routing.py')",
+   "t": 1.562,
+   "cost_usd_cum": 0.000101
+  },
+  {
+   "turn": 1,
+   "type": "tool_result",
+   "tool": "symbol_map",
+   "category": "RETRIEVAL",
+   "summary": "fastapi/routing.py\n  L128 def request_response(func: Callable[[Request], Awaitable[Response] | Response]) -> ASGIApp\n  L172 def websocket_session(func: Callable[[WebSocket], Awaitable[None]]) -> ASGIApp\n  L200 class _AsyncLiftContextManager",
+   "t": 1.653,
+   "cost_usd_cum": 0.000101
+  },
+  {
+   "turn": 2,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Let's read the relevant sections: APIRoute.get_route_handler/handle, _IncludedRouter, _EffectiveRouteContext, and include_router.",
+   "t": 4.671,
+   "cost_usd_cum": 0.000578
+  },
+  {
+   "turn": 2,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 4.671,
+   "cost_usd_cum": 0.000578
+  },
+  {
+   "turn": 2,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 1250-1320 of 6524)\n1250|             dependency_overrides_provider=dependency_overrides_provider,\n1251|             callbacks=callbacks,\n1252|             openapi_extra=openapi_extra,\n1253|             generate_uni",
+   "t": 4.674,
+   "cost_usd_cum": 0.000578
+  },
+  {
+   "turn": 3,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading _EffectiveRouteContext and _IncludedRouter.",
+   "t": 8.797,
+   "cost_usd_cum": 0.001186
+  },
+  {
+   "turn": 3,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 8.797,
+   "cost_usd_cum": 0.001186
+  },
+  {
+   "turn": 3,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 1402-1620 of 6524)\n1402|     def path_for(self, route: _RouteWithPath) -> str:\n1403|         return self.prefix + route.path\n1404| \n1405| \n1406| @dataclass\n1407| class _EffectiveRouteContext:\n1408|     original_rou",
+   "t": 8.798,
+   "cost_usd_cum": 0.001186
+  },
+  {
+   "turn": 4,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Reading _IncludedRouter.",
+   "t": 10.615,
+   "cost_usd_cum": 0.001551
+  },
+  {
+   "turn": 4,
+   "type": "tool_call",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "read_file(path='fastapi/routing.py')",
+   "t": 10.615,
+   "cost_usd_cum": 0.001551
+  },
+  {
+   "turn": 4,
+   "type": "tool_result",
+   "tool": "read_file",
+   "category": "BOOKKEEPING",
+   "summary": "fastapi/routing.py (lines 1618-1860 of 6524)\n1618| @dataclass\n1619| class _IncludedRouter(BaseRoute):\n1620|     original_router: \"APIRouter\"\n1621|     include_context: _RouterIncludeContext\n1622|     _effective_routes_lock: Any = field(\n162",
+   "t": 10.616,
+   "cost_usd_cum": 0.001551
+  },
+  {
+   "turn": 5,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "The per-request rebuild is in APIRoute.handle (line 1309) when an effective include context is present. _EffectiveRouteContext instances are cached per inclusion in _IncludedRouter, so caching the built ASGI app on the effective context gives exactly one handler per inclusion context. Adding a cache",
+   "t": 41.966,
+   "cost_usd_cum": 0.002927
+  },
+  {
+   "turn": 5,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 41.966,
+   "cost_usd_cum": 0.002927
+  },
+  {
+   "turn": 5,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 41.97,
+   "cost_usd_cum": 0.002927
+  },
+  {
+   "turn": 6,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Now update APIRoute.handle to reuse the cached handler.",
+   "t": 45.321,
+   "cost_usd_cum": 0.003164
+  },
+  {
+   "turn": 6,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 45.321,
+   "cost_usd_cum": 0.003164
+  },
+  {
+   "turn": 6,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 45.323,
+   "cost_usd_cum": 0.003164
+  },
+  {
+   "turn": 7,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the routing and include tests.",
+   "t": 47.904,
+   "cost_usd_cum": 0.003369
+  },
+  {
+   "turn": 7,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_include_router.py tests/test_router_events.py tests/test_routing.py')",
+   "t": 47.904,
+   "cost_usd_cum": 0.003369
+  },
+  {
+   "turn": 7,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=4\nno tests ran in 0.09s\n\nERROR: file or directory not found: tests/test_include_router.py",
+   "t": 49.078,
+   "cost_usd_cum": 0.003369
+  },
+  {
+   "turn": 8,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Find the relevant test files.",
+   "t": 50.329,
+   "cost_usd_cum": 0.003517
+  },
+  {
+   "turn": 8,
+   "type": "tool_call",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "find_files(glob='tests/*include*')",
+   "t": 50.329,
+   "cost_usd_cum": 0.003517
+  },
+  {
+   "turn": 8,
+   "type": "tool_result",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_include_route.py\ntests/test_include_router_defaults_overrides.py\ntests/test_param_include_in_schema.py\ntests/test_response_model_include_exclude.py\ntests/test_router_include_context.py",
+   "t": 50.41,
+   "cost_usd_cum": 0.003517
+  },
+  {
+   "turn": 9,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run them.",
+   "t": 52.007,
+   "cost_usd_cum": 0.003674
+  },
+  {
+   "turn": 9,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_include_route.py tests/test_include_router_defaults_overrides.py test')",
+   "t": 52.007,
+   "cost_usd_cum": 0.003674
+  },
+  {
+   "turn": 9,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [ 82%]\n...............                                                          [100%]\n87 passed in 0.88s",
+   "t": 53.876,
+   "cost_usd_cum": 0.003674
+  },
+  {
+   "turn": 10,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Existing include tests pass. Let me run the wider routing-related test set to check for regressions.",
+   "t": 55.965,
+   "cost_usd_cum": 0.003856
+  },
+  {
+   "turn": 10,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_router_include_context.py tests/test_include_route.py tests/test_appl')",
+   "t": 55.965,
+   "cost_usd_cum": 0.003856
+  },
+  {
+   "turn": 10,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=4\nno tests ran in 0.05s\n\nERROR: file or directory not found: tests/test_route_context.py",
+   "t": 56.891,
+   "cost_usd_cum": 0.003856
+  },
+  {
+   "turn": 11,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "List test files to pick the routing-related ones.",
+   "t": 57.894,
+   "cost_usd_cum": 0.00402
+  },
+  {
+   "turn": 11,
+   "type": "tool_call",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "find_files(glob='tests/test_*rout*')",
+   "t": 57.894,
+   "cost_usd_cum": 0.00402
+  },
+  {
+   "turn": 11,
+   "type": "tool_result",
+   "tool": "find_files",
+   "category": "BOOKKEEPING",
+   "summary": "tests/test_additional_responses_router.py\ntests/test_custom_route_class.py\ntests/test_default_response_class_router.py\ntests/test_empty_router.py\ntests/test_extra_routes.py\ntests/test_include_route.py\ntests/test_include_router_defaults_over",
+   "t": 57.97,
+   "cost_usd_cum": 0.00402
+  },
+  {
+   "turn": 12,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the router-related test files.",
+   "t": 66.593,
+   "cost_usd_cum": 0.005306
+  },
+  {
+   "turn": 12,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_additional_responses_router.py tests/test_custom_route_class.py tests')",
+   "t": 66.593,
+   "cost_usd_cum": 0.005306
+  },
+  {
+   "turn": 12,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [ 45%]\n........................................................................ [ 90%]\n................                                                         ",
+   "t": 68.93,
+   "cost_usd_cum": 0.005306
+  },
+  {
+   "turn": 13,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "All existing router tests pass. Let me add a regression test that asserts the handler is built once per inclusion context and reused across requests.",
+   "t": 110.916,
+   "cost_usd_cum": 0.006084
+  },
+  {
+   "turn": 13,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='tests/test_include_router_request_handler_cache.py')",
+   "t": 110.916,
+   "cost_usd_cum": 0.006084
+  },
+  {
+   "turn": 13,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "created tests/test_include_router_request_handler_cache.py",
+   "t": 110.918,
+   "cost_usd_cum": 0.006084
+  },
+  {
+   "turn": 14,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Run the new test.",
+   "t": 111.828,
+   "cost_usd_cum": 0.006293
+  },
+  {
+   "turn": 14,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_include_router_request_handler_cache.py')",
+   "t": 111.828,
+   "cost_usd_cum": 0.006293
+  },
+  {
+   "turn": 14,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n.                                                                        [100%]\n1 passed in 0.29s",
+   "t": 113.127,
+   "cost_usd_cum": 0.006293
+  },
+  {
+   "turn": 15,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "The `request_response` helper is typed as returning `ASGIApp`; cast it to the handler type to keep type checkers happy.",
+   "t": 121.345,
+   "cost_usd_cum": 0.006683
+  },
+  {
+   "turn": 15,
+   "type": "tool_call",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edit_file(path='fastapi/routing.py')",
+   "t": 121.345,
+   "cost_usd_cum": 0.006683
+  },
+  {
+   "turn": 15,
+   "type": "tool_result",
+   "tool": "edit_file",
+   "category": "EXECUTION",
+   "summary": "edited fastapi/routing.py",
+   "t": 121.349,
+   "cost_usd_cum": 0.006683
+  },
+  {
+   "turn": 16,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Re-run the include/router tests plus the new test to confirm everything still passes.",
+   "t": 123.707,
+   "cost_usd_cum": 0.006881
+  },
+  {
+   "turn": 16,
+   "type": "tool_call",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "run_pytest(target='tests/test_include_route.py tests/test_include_router_defaults_overrides.py test')",
+   "t": 123.707,
+   "cost_usd_cum": 0.006881
+  },
+  {
+   "turn": 16,
+   "type": "tool_result",
+   "tool": "run_pytest",
+   "category": "EXECUTION",
+   "summary": "exit=0\n........................................................................ [ 81%]\n................                                                         [100%]\n88 passed in 0.91s",
+   "t": 125.723,
+   "cost_usd_cum": 0.006881
+  },
+  {
+   "turn": 17,
+   "type": "assistant",
+   "tool": "-",
+   "category": "-",
+   "summary": "Fix complete: the effective include context now lazily builds and caches the request handler once per inclusion, and APIRoute.handle reuses it instead of rebuilding the ASGI handler on every request. Regression test added and all router/include tests pass.",
+   "t": 131.176,
+   "cost_usd_cum": 0.007148
+  },
+  {
+   "turn": 17,
+   "type": "final",
+   "tool": "finish",
+   "category": "-",
+   "summary": "{\"summary\": \"Fixed repeated endpoint wrapping for routes added via include_router. APIRoute.handle previously rebuilt the ASGI request handler (request_response(self.get_route_handler())) on every request when an effective include context was present, so integrations wrapping the endpoint stacked a ",
+   "t": 131.176,
+   "cost_usd_cum": 0.007148
+  },
+  {
+   "t": 131.176,
+   "turn": 17,
+   "type": "pytest",
+   "tool": "pytest",
+   "category": "-",
+   "summary": "hidden tests: F2P 2/3, P2P 3549/3549",
+   "cost_usd_cum": 0.007148,
+   "passed": false
+  }
+ ],
+ "final": {
+  "passed": false,
+  "f2p_pass": false,
+  "p2p_pass": true,
+  "wall_clock_s": 131.18,
+  "total_cost_usd": 0.007148
+ }
+}

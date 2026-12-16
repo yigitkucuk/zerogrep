@@ -1,0 +1,38 @@
+# ZeroGrep
+
+> Open-source MCP server that gives coding agents (Claude Code, ChatGPT Codex, OpenCode, Pi, Cursor) a whole repository, its dependencies and its git history in one SubQ Savant 1.4 request. Edits are appended as diffs so the prefix stays cached, and every cited line is checked on disk.
+
+## Whole repo vs 64K of retrieved context (same Savant 1.4 model)
+- 20 held-out FastAPI changes, 2.54M tokens per request: ZeroGrep found 73.9% of the files each change touched, vs 63.1% with 64K keyword RAG and 63.3% for the best search agent.
+- Files whose names share no word with the request: 71.1% vs 53.6% with 64K keyword RAG and 58.9% for the best search agent.
+- Ten live edits: 99.99% prefix cache hit vs 48.7% when repacking, 5.6x cheaper, 2.2x faster first token, 10/10 vs 7/10 correct answers.
+
+## Finding the right code (localization, not issue resolution)
+- SWE-bench Lite, right file ranked first, 274 issues: 89.0% (best published found: FastCode 86.1%).
+- Loc-Bench V1, every file to change in the top 10, 560 issues: 93.0% (best published found: SweRankLLM 89.8%).
+- ContextBench, line-level F1, 500 tasks: 39.4 (best on the live leaderboard, read 2026-12-15: 38.9).
+- SWE-bench-Live, right file ranked first, 300 issues: 86.7% (best baseline we ran: LSP agent 86.0%).
+- SWE-bench Multilingual, right file in the top 5, 300 issues in 9 languages: 98.0% (best baseline we ran: rg agent 97.7%).
+- Whole-repo audit, average recall over 19 rules and 1,073 functions: 94.5% in 5.1 s per rule (search agent with 4x budget: 51.5% in 324 s).
+
+## Install (MCP)
+- Claude Code: `claude mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- uvx --from git+https://github.com/yigitkucuk/zerogrep zerogrep serve-mcp --root "$PWD"`
+- ChatGPT Codex: `codex mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- uvx --from git+https://github.com/yigitkucuk/zerogrep zerogrep serve-mcp --root .`
+- Pi: `pi mcp add -l zerogrep --env SUBQ_API_KEY='${SUBQ_API_KEY}' -- uvx --from git+https://github.com/yigitkucuk/zerogrep zerogrep serve-mcp --root .`
+
+## Links
+- Live site: https://yigitkucuk.com/zerogrep
+- Repository: https://github.com/yigitkucuk/zerogrep
+- All results and methods: https://github.com/yigitkucuk/zerogrep/tree/main/results
+- License: MIT
+
+## Nine MCP Tools
+- smart_query: Routes any repository question to ast-grep, rg, locate, sweep, or Repo RAM.
+- surgical_brief: Returns disk-verified files, line ranges, callers, tests, and git history for a task.
+- locate: Scores every file in the tree with Snap 1.3; --precise reranks top candidates with Savant 1.4.
+- sweep: Audits every function against a natural-language rule in parallel.
+- blast_radius: Traces callers, contracts, schemas, docs, and tests impacted by a diff or plan.
+- check_invariants: Surfaces unwritten conventions a diff would violate.
+- git_archaeology: Explains why code exists from commits, fixes, and regressions.
+- verify_change: Checks the working-tree git diff against the task specification.
+- cache_status: Reports Repo RAM prefix SHA-256, delta revision, cache hit rate, and spend.

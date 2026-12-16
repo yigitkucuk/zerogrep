@@ -1,0 +1,23 @@
+{
+  "source": "https://contextbench.github.io/",
+  "readOn": "2026-12-15",
+  "metric": "Context F1 (line-level retrieval F1)",
+  "systems": [
+    { "name": "openJiuwen-JiuwenSwarm + DeepSeek-V4-Pro", "short": "JiuwenSwarm", "recall": 0.411, "contextF1": 0.389 },
+    { "name": "Agentless + GPT-5", "short": "Agentless", "recall": 0.461, "contextF1": 0.376 },
+    { "name": "mini SWE-agent + Claude Sonnet 4.5", "short": "mini-SWE, Sonnet 4.5", "recall": 0.588, "contextF1": 0.344 },
+    { "name": "mini SWE-agent + DeepSeek-V4-Pro", "short": "mini-SWE, V4-Pro", "recall": 0.291, "contextF1": 0.338 },
+    { "name": "mini SWE-agent + Devstral 2", "short": "mini-SWE, Devstral 2", "recall": 0.404, "contextF1": 0.332 },
+    { "name": "mini SWE-agent + GPT-5", "short": "mini-SWE, GPT-5", "recall": 0.606, "contextF1": 0.312 },
+    { "name": "mini SWE-agent + Gemini 2.5 Pro", "short": "mini-SWE, Gemini 2.5", "recall": 0.313, "contextF1": 0.311 },
+    { "name": "mini SWE-agent + GLM-5.1", "short": "mini-SWE, GLM-5.1", "recall": 0.236, "contextF1": 0.306 },
+    { "name": "mini SWE-agent + MiniMax-M2.5", "short": "mini-SWE, M2.5", "recall": 0.236, "contextF1": 0.292 },
+    { "name": "CodeNib (Haiku 5.5 search pair + Opus 5.5 mini SWE-agent)", "short": "CodeNib", "recall": 0.779, "contextF1": 0.281 },
+    { "name": "mini SWE-agent + Qwen3.7-Max", "short": "mini-SWE, Qwen3.7", "recall": 0.185, "contextF1": 0.257 },
+    { "name": "Prometheus + GPT-5", "short": "Prometheus", "recall": 0.584, "contextF1": 0.231 },
+    { "name": "SWE-agent + GPT-5", "short": "SWE-agent", "recall": 0.476, "contextF1": 0.208 },
+    { "name": "OpenHands + GPT-5", "short": "OpenHands", "recall": 0.472, "contextF1": 0.13 },
+    { "name": "mini SWE-agent + Qwen2.5-32B", "short": "mini-SWE, Qwen2.5", "recall": 0.076, "contextF1": 0.108 },
+    { "name": "mini SWE-agent + Qwen3-8B", "short": "mini-SWE, Qwen3-8B", "recall": 0.048, "contextF1": 0.076 }
+  ]
+}

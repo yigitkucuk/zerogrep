@@ -1,0 +1,66 @@
+{
+  "_note": "Numbers other teams published. ZeroGrep did not re-run any of these. Copied from docs/PUBLIC_BENCHMARKS.md with the paper and table each comes from.",
+  "swebench_lite_274": {
+    "source": "FastCode (arXiv 2603.01012) §4.3 and Table 6 · LocAgent (arXiv 2503.09089) Table 4 · SweRank (arXiv 2505.07849) Table 1",
+    "metric": "File-level Acc@k on the 274 SWE-bench Lite issues whose patch edits an existing function",
+    "rows": [
+      { "system": "FastCode", "short": "FastCode G3F", "model": "Gemini-3-Flash", "acc1": 0.8613, "acc3": 0.9416, "acc5": 0.9562,
+        "cost": 0.0364,
+        "cost_source": "arXiv 2603.01012, Table 6" },
+      { "system": "SweRankEmbed-Large + SweRankLLM-Large rerank", "short": "SweRankLLM-Large", "model": "fine-tuned reranker", "acc1": 0.8321, "acc3": 0.9489, "acc5": 0.9599,
+        "cost": 0.015,
+        "cost_source": "arXiv 2505.07849, Table 5" },
+      { "system": "SweRankEmbed-Large + GPT-4.1 rerank", "short": "SweRank + GPT-4.1", "model": "GPT-4.1", "acc1": 0.8212, "acc3": 0.9562, "acc5": 0.9708,
+        "cost": 0.16,
+        "cost_source": "arXiv 2505.07849, Table 5" },
+      { "system": "LocAgent", "short": "LocAgent", "model": "Claude 3.5", "acc1": 0.7774, "acc3": 0.9197, "acc5": 0.9416,
+        "cost": 0.66,
+        "cost_source": "arXiv 2503.09089, Table 5" },
+      { "system": "OpenHands", "short": "OpenHands", "model": "Claude 3.5", "acc1": 0.7628, "acc3": 0.8978, "acc5": 0.9015,
+        "cost": 0.79,
+        "cost_source": "arXiv 2503.09089, Table 5" },
+      { "system": "SweRankEmbed-Large", "short": "SweRankEmbed-Large", "model": "embedding, fine-tuned", "acc1": 0.7263, "acc3": 0.9124, "acc5": 0.9416 },
+      { "system": "Agentless", "short": "Agentless", "model": "GPT-4o", "acc1": 0.6715, "acc3": 0.7445, "acc5": 0.7445 },
+      { "system": "CodeRankEmbed", "short": "CodeRankEmbed", "model": "embedding", "acc1": 0.5255, "acc3": 0.7774, "acc5": 0.8467 }
+    ],
+    "caveats": [
+      "Other teams' runs, other models; not re-run here.",
+      "Published systems search the whole repository; ZeroGrep leaves test files out, as the task text says.",
+      "Published cost per issue ranges from $0.011 to $0.66; latency from 12.5 s to 85.3 s."
+    ]
+  },
+  "contextbench_file": {
+    "source": "ContextBench (arXiv 2602.05892) Tables 2 and 3 · live leaderboard (2026-12-15)",
+    "metric": "File-level F1 on the 500-task verified set",
+    "live_leader": {
+      "system": "openJiuwen-JiuwenSwarm",
+      "short": "JiuwenSwarm",
+      "model": "DeepSeek-V4-Pro",
+      "f1": 0.683,
+      "precision": 0.919,
+      "line_f1_best": 0.389,
+      "systems": 16,
+      "as_of": "2026-12-15"
+    },
+    "rows": [
+      { "agent": "mini-SWE-agent", "model": "GPT-5", "recall": 0.682, "precision": 0.709, "f1": 0.634 },
+      { "agent": "mini-SWE-agent", "model": "Claude Sonnet 4.5", "recall": 0.72, "precision": 0.665, "f1": 0.624 },
+      { "agent": "mini-SWE-agent", "model": "Devstral 2", "recall": 0.66, "precision": 0.693, "f1": 0.615 },
+      { "agent": "mini-SWE-agent", "model": "Gemini 2.5 Pro", "recall": 0.587, "precision": 0.752, "f1": 0.6 },
+      { "agent": "SWE-agent", "model": "GPT-5", "recall": 0.726, "precision": 0.537, "f1": 0.544 },
+      { "agent": "OpenHands", "model": "GPT-5", "recall": 0.733, "precision": 0.4, "f1": 0.463 },
+      { "agent": "Prometheus", "model": "GPT-5", "recall": 0.717, "precision": 0.336, "f1": 0.403 },
+      { "agent": "Agentless", "model": "GPT-5", "recall": 0.609, "precision": 0.352, "f1": 0.39 }
+    ],
+    "caveats": [
+      "Published runs score every file a full agent opened over a whole session; ZeroGrep scores the file list one call returns.",
+      "Comparison across papers, not one experiment."
+    ]
+  },
+  "router_single_shot": {
+    "source": "docs/PUBLIC_BENCHMARKS.md (router section)",
+    "correct": 395,
+    "n": 396,
+    "note": "Single-shot held-out run, before the bare $VIRTUAL_ENV metavariable fix. The stored run is the re-score after that fix."
+  }
+}

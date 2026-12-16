@@ -1,0 +1,181 @@
+<template id="scene-cache-template">
+  <div id="cc-root" data-composition-id="scene-cache" data-width="1920" data-height="1080" data-duration="5.0">
+    <style>
+      #cc-root {
+        position: relative; width: 1920px; height: 1080px; overflow: hidden;
+        background:
+          radial-gradient(ellipse 1000px 500px at 50% 24%, rgba(11, 132, 243, 0.12), transparent 68%),
+          radial-gradient(circle, rgba(15, 17, 21, 0.05) 1.2px, transparent 1.2px) 0 0 / 28px 28px,
+          #FAF9F6;
+        font-family: 'Geist', -apple-system, sans-serif; color: #0F1115;
+        padding: 66px 110px 60px;
+        display: flex; flex-direction: column; justify-content: space-between;
+      }
+      #cc-root * { box-sizing: border-box; margin: 0; padding: 0; }
+      #cc-root .hd { text-align: center; }
+      #cc-root .eyebrow { font-family: 'Geist Mono', monospace; font-size: 19px; text-transform: uppercase; letter-spacing: 0.08em; color: #0369C7; font-weight: 700; margin-bottom: 10px; }
+      #cc-root h2 { font-size: 70px; font-weight: 750; letter-spacing: -0.04em; line-height: 1.04; }
+      #cc-root h2 .blue { color: #0B84F3; }
+
+      #cc-root .kpi-row {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 26px;
+      }
+      #cc-root .kpi {
+        background: #FFFFFF; border: 1px solid rgba(15,17,21,0.10); border-radius: 16px;
+        padding: 20px 26px; box-shadow: 0 6px 20px -12px rgba(15,17,21,0.08);
+      }
+      #cc-root .kpi .k-lbl { font-size: 16px; color: #525762; font-weight: 500; }
+      #cc-root .kpi .k-val { font-size: 46px; font-weight: 750; letter-spacing: -0.04em; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+      #cc-root .kpi .k-val.blue { color: #0369C7; }
+      #cc-root .kpi .k-sub { font-size: 16px; color: #525762; margin-top: 6px; }
+
+      #cc-root .chart-card {
+        margin-top: 24px; background: #FFFFFF; border: 1px solid rgba(15,17,21,0.10);
+        border-radius: 20px; padding: 28px 36px 24px;
+        box-shadow: 0 16px 38px -22px rgba(15,17,21,0.10);
+      }
+      #cc-root .bar-wrap { margin-top: 20px; }
+      #cc-root .bar-caption { font-size: 18px; color: #4B5059; margin-bottom: 10px; }
+      #cc-root .bar-caption strong { color: #0369C7; font-weight: 700; }
+      #cc-root .ram-bar { display: flex; height: 18px; border-radius: 6px; overflow: hidden; gap: 3px; }
+      #cc-root .seg { height: 100%; transform-origin: left center; }
+      #cc-root .legend { margin-top: 10px; display: flex; gap: 26px; font-size: 15px; color: #525762; font-family: 'Geist Mono', monospace; }
+      #cc-root .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+    </style>
+
+    <div class="hd" id="cc-hd">
+      <div class="eyebrow">Append-Only Diff Tail · 2.54M-Token Frozen Prefix</div>
+      <h2><span class="blue">99.99%</span> cache hits across ten live edits</h2>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-lbl">Prefix cache hit</div><div class="k-val blue">99.99%</div><div class="k-sub">Repacking: 48.7%</div></div>
+      <div class="kpi"><div class="k-lbl">10-edit total cost</div><div class="k-val">$0.256</div><div class="k-sub">Repacking: $1.43 (5.6×)</div></div>
+      <div class="kpi"><div class="k-lbl">Time to first token</div><div class="k-val">39.5 s</div><div class="k-sub">Repacking: 87.3 s (2.2×)</div></div>
+      <div class="kpi"><div class="k-lbl">Strict edit awareness</div><div class="k-val">10 / 10</div><div class="k-sub">Repacking: 7 / 10</div></div>
+    </div>
+
+    <div class="chart-card" id="cc-card">
+      <svg width="1628" height="330" viewBox="0 0 1628 330" fill="none">
+        <!-- Grid -->
+        <line x1="80" y1="24"  x2="1588" y2="24"  stroke="rgba(15,17,21,0.10)" stroke-dasharray="4 5"/>
+        <line x1="80" y1="90"  x2="1588" y2="90"  stroke="rgba(15,17,21,0.10)" stroke-dasharray="4 5"/>
+        <line x1="80" y1="156" x2="1588" y2="156" stroke="rgba(15,17,21,0.10)" stroke-dasharray="4 5"/>
+        <line x1="80" y1="222" x2="1588" y2="222" stroke="rgba(15,17,21,0.10)" stroke-dasharray="4 5"/>
+        <line x1="80" y1="288" x2="1588" y2="288" stroke="rgba(15,17,21,0.24)"/>
+        <g font-family="Geist Mono, monospace" font-size="16" fill="#525762" text-anchor="end">
+          <text x="64" y="30">100%</text>
+          <text x="64" y="96">75%</text>
+          <text x="64" y="162">50%</text>
+          <text x="64" y="228">25%</text>
+          <text x="64" y="294">0%</text>
+        </g>
+        <!-- X labels -->
+        <g font-family="Geist Mono, monospace" font-size="16" fill="#525762" text-anchor="middle">
+          <text x="100"  y="320">Edit 1</text>
+          <text x="263"  y="320">Edit 2</text>
+          <text x="426"  y="320">Edit 3</text>
+          <text x="589"  y="320">Edit 4</text>
+          <text x="752"  y="320">Edit 5</text>
+          <text x="915"  y="320">Edit 6</text>
+          <text x="1078" y="320">Edit 7</text>
+          <text x="1241" y="320">Edit 8</text>
+          <text x="1404" y="320">Edit 9</text>
+          <text x="1567" y="320">Edit 10</text>
+        </g>
+
+        <!-- Naive repacking curve (real Pillar 1 values: 23.1, 28.4, 29.0, 33.7, 25.1, 28.6, 73.1, 73.1, 73.6, 97.1) -->
+        <path id="cc-naive"
+          d="M 100 227 L 263 213 L 426 211 L 589 199 L 752 222 L 915 212 L 1078 95 L 1241 95 L 1404 94 L 1567 32"
+          stroke="#767C87" stroke-width="3.2" stroke-dasharray="10 8" stroke-linejoin="round" fill="none"/>
+
+        <!-- ZeroGrep diff-tail flat 99.99% line -->
+        <path id="cc-zg"
+          d="M 100 24 L 263 24 L 426 24 L 589 24 L 752 24 L 915 24 L 1078 24 L 1241 24 L 1404 24 L 1567 24"
+          stroke="#0B84F3" stroke-width="5" stroke-linecap="round" fill="none"/>
+
+        <!-- Red failure circles on naive Edit 4, 9, 10 -->
+        <g id="cc-fails">
+          <circle cx="589"  cy="199" r="9" fill="#FAF9F6" stroke="#C81E1E" stroke-width="3.5"/>
+          <circle cx="1404" cy="94"  r="9" fill="#FAF9F6" stroke="#C81E1E" stroke-width="3.5"/>
+          <circle cx="1567" cy="32"  r="9" fill="#FAF9F6" stroke="#C81E1E" stroke-width="3.5"/>
+        </g>
+
+        <!-- ZeroGrep dots -->
+        <g id="cc-dots" fill="#0B84F3" stroke="#FFFFFF" stroke-width="3">
+          <circle cx="100" cy="24" r="7"/><circle cx="263" cy="24" r="7"/><circle cx="426" cy="24" r="7"/>
+          <circle cx="589" cy="24" r="7"/><circle cx="752" cy="24" r="7"/><circle cx="915" cy="24" r="7"/>
+          <circle cx="1078" cy="24" r="7"/><circle cx="1241" cy="24" r="7"/><circle cx="1404" cy="24" r="7"/>
+          <circle cx="1567" cy="24" r="8"/>
+        </g>
+
+        <!-- Annotations -->
+        <text id="cc-lbl-zg" x="120" y="64" font-family="Geist, sans-serif" font-size="23" font-weight="700" fill="#0369C7">
+          ZeroGrep diff tail · 99.99% cached · 10/10 right
+        </text>
+        <text id="cc-lbl-nv" x="120" y="176" font-family="Geist, sans-serif" font-size="21" font-weight="600" fill="#525762">
+          Naive repacking · 48.7% avg · 3 wrong answers (red)
+        </text>
+      </svg>
+
+      <div class="bar-wrap">
+        <div class="bar-caption">Frozen 2.54M-token canonical prefix (SHA-256 identical on every turn) + <strong>1,585 tokens of appended diffs</strong></div>
+        <div class="ram-bar">
+          <div class="seg" style="width: 11%; background:#181B22"></div>
+          <div class="seg" style="width: 24%; background:#474D59"></div>
+          <div class="seg" style="width: 31%; background:#757C8A"></div>
+          <div class="seg" style="width: 10%; background:#A1A8B4"></div>
+          <div class="seg" style="width: 21%; background:#CFD3DC"></div>
+          <div class="seg" style="width: 3%;  background:#0B84F3"></div>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:#181B22"></i>Docs</span>
+          <span><i class="sw" style="background:#474D59"></i>Source</span>
+          <span><i class="sw" style="background:#757C8A"></i>Tests</span>
+          <span><i class="sw" style="background:#A1A8B4"></i>Git history</span>
+          <span><i class="sw" style="background:#CFD3DC"></i>Dependencies</span>
+          <span style="color:#0369C7;font-weight:700"><i class="sw" style="background:#0B84F3"></i>Live diffs</span>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/gsap.min.js"></script>
+    <script>
+      (function () {
+        const root = document.querySelector('[data-composition-id="scene-cache"]');
+        const kpis = root.querySelectorAll('.kpi');
+        const zgPath = root.querySelector('#cc-zg');
+        const nvPath = root.querySelector('#cc-naive');
+        const dots = root.querySelectorAll('#cc-dots circle');
+        const fails = root.querySelectorAll('#cc-fails circle');
+        const segs = root.querySelectorAll('.seg');
+
+        const zgLen = 1500;
+        const nvLen = 1850;
+        gsap.set(zgPath, { strokeDasharray: zgLen, strokeDashoffset: zgLen });
+        gsap.set(nvPath, { opacity: 0 });
+        gsap.set('#cc-hd', { opacity: 0, y: 20 });
+        gsap.set(kpis, { opacity: 0, y: 24 });
+        gsap.set(dots, { opacity: 0, scale: 0, transformOrigin: 'center center' });
+        gsap.set(fails, { opacity: 0, scale: 0, transformOrigin: 'center center' });
+        gsap.set(['#cc-lbl-zg', '#cc-lbl-nv'], { opacity: 0 });
+        gsap.set(segs, { scaleX: 0 });
+
+        const tl = gsap.timeline({ paused: true });
+        tl.to('#cc-hd', { opacity: 1, y: 0, duration: 0.42, ease: 'expo.out' }, 0.1);
+        tl.to(kpis, { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: 'expo.out' }, 0.35);
+        tl.to(nvPath, { opacity: 1, duration: 0.7, ease: 'power2.out' }, 0.85);
+        tl.to(fails, { opacity: 1, scale: 1, duration: 0.35, stagger: 0.16, ease: 'back.out(2.2)' }, 1.25);
+        tl.to('#cc-lbl-nv', { opacity: 1, duration: 0.35 }, 1.45);
+        tl.to(zgPath, { strokeDashoffset: 0, duration: 1.45, ease: 'power2.inOut' }, 1.0);
+        tl.to(dots, { opacity: 1, scale: 1, duration: 0.22, stagger: 0.11, ease: 'back.out(2)' }, 1.08);
+        tl.to('#cc-lbl-zg', { opacity: 1, duration: 0.35 }, 1.85);
+        tl.to(segs, { scaleX: 1, duration: 0.55, stagger: 0.08, ease: 'expo.out' }, 2.35);
+        tl.to('#cc-card', { y: -4, duration: 2.0, ease: 'none' }, 2.9);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['scene-cache'] = tl;
+      })();
+    </script>
+  </div>
+</template>

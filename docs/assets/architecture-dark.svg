@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="304" viewBox="0 0 1080 304" fill="none">
+  <defs>
+    <marker id="arrD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#E5E9F0" stroke-opacity="0.48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrBlueD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#5CBCFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- 1. Coding Agent -->
+  <g transform="translate(16, 46)">
+    <rect width="190" height="106" rx="14" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.25"/>
+    <text x="95" y="34" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#9AA3B2">1 · MCP CLIENT</text>
+    <text x="95" y="60" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#F3F5F8">Coding Agent</text>
+    <text x="95" y="83" text-anchor="middle" class="sans" font-size="12" fill="#A5AEBC">Claude · Codex · Cursor</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="206" y1="99" x2="254" y2="99" stroke="#E5E9F0" stroke-opacity="0.45" stroke-width="1.75" marker-end="url(#arrD)"/>
+  <text x="230" y="88" text-anchor="middle" class="mono" font-size="10.5" fill="#A5AEBC">MCP</text>
+
+  <!-- 2. Snap 1.3 Router -->
+  <g transform="translate(260, 46)">
+    <rect width="218" height="106" rx="14" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.25"/>
+    <g transform="translate(26, 20) scale(0.27)">
+      <rect width="16" height="16" fill="#FFE237"/><rect x="16" y="16" width="16" height="16" fill="#999489"/>
+      <rect x="32" width="16" height="16" fill="#EB521E"/><rect y="32" width="16" height="16" fill="#3F7D31"/>
+      <rect x="32" y="32" width="16" height="16" fill="#0834BC"/>
+    </g>
+    <text x="46" y="31" class="mono" font-size="10.5" font-weight="600" fill="#9AA3B2">2 · SUBQ SNAP 1.3</text>
+    <text x="109" y="60" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#F3F5F8">Route &amp; Triage</text>
+    <text x="109" y="83" text-anchor="middle" class="sans" font-size="12" fill="#A5AEBC">0.23 s router · cold locate/sweep</text>
+  </g>
+
+  <!-- Fast local bypass below Router -->
+  <path d="M 369 152 L 369 194" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrD)"/>
+  <g transform="translate(260, 200)">
+    <rect width="218" height="52" rx="10" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.16" stroke-dasharray="4 3"/>
+    <text x="109" y="23" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#F3F5F8">local rg / ast-grep</text>
+    <text x="109" y="40" text-anchor="middle" class="sans" font-size="11.5" fill="#A5AEBC">exact lookups · $0 · ms</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="478" y1="99" x2="528" y2="99" stroke="#5CBCFF" stroke-width="2" marker-end="url(#arrBlueD)"/>
+
+  <!-- 3. Savant 1.4 Repo RAM -->
+  <g transform="translate(534, 24)">
+    <rect width="286" height="150" rx="16" fill="#38A5F8" fill-opacity="0.12" stroke="#5CBCFF" stroke-opacity="0.65" stroke-width="1.6"/>
+    <g transform="translate(24, 18) scale(0.29)">
+      <rect width="16" height="16" fill="#FFE237"/><rect x="16" y="16" width="16" height="16" fill="#999489"/>
+      <rect x="32" width="16" height="16" fill="#EB521E"/><rect y="32" width="16" height="16" fill="#3F7D31"/>
+      <rect x="32" y="32" width="16" height="16" fill="#0834BC"/>
+    </g>
+    <text x="46" y="30" class="mono" font-size="10.5" font-weight="700" fill="#6BC4FF">3 · SUBQ SAVANT 1.4</text>
+    <text x="143" y="59" text-anchor="middle" class="sans" font-size="17" font-weight="750" fill="#F3F5F8">2.5M-Token Repo RAM</text>
+    <text x="143" y="80" text-anchor="middle" class="sans" font-size="12" fill="#B6C0CE">Frozen 5-tier prefix + diff tail</text>
+
+    <!-- Visual memory bar -->
+    <g transform="translate(22, 96)">
+      <rect x="0" y="0" width="212" height="12" rx="4" fill="#FFFFFF" fill-opacity="0.22"/>
+      <rect x="215" y="0" width="27" height="12" rx="4" fill="#38A5F8"/>
+      <text x="0" y="28" class="mono" font-size="10.5" fill="#B6C0CE">99.99% cached ($0.01/M)</text>
+      <text x="242" y="28" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#6BC4FF">+diffs</text>
+    </g>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="820" y1="99" x2="866" y2="99" stroke="#5CBCFF" stroke-width="2" marker-end="url(#arrBlueD)"/>
+
+  <!-- 4. Disk Verifier -->
+  <g transform="translate(872, 46)">
+    <rect width="192" height="106" rx="14" fill="#4ADE80" fill-opacity="0.09" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1.35"/>
+    <text x="96" y="34" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#4ADE80">4 · GROUNDING</text>
+    <text x="96" y="60" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#F3F5F8">Disk Verifier</text>
+    <text x="96" y="83" text-anchor="middle" class="sans" font-size="12" fill="#B6C0CE">0 unverified citations</text>
+  </g>
+
+  <!-- Return path back to Coding Agent -->
+  <path d="M 968 152 L 968 272 Q 968 284 956 284 L 123 284 Q 111 284 111 272 L 111 158" fill="none" stroke="#4ADE80" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrD)"/>
+  <text x="680" y="274" text-anchor="middle" class="mono" font-size="11.5" fill="#4ADE80">verified file:line briefs &amp; function bodies → agent</text>
+</svg>
