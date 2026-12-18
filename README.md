@@ -1,12 +1,16 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
-    <img src="docs/assets/hero-light.png" alt="ZeroGrep — Grep was a workaround for small windows. Open-source Repo RAM for coding agents." width="100%" />
-  </picture>
+  <a href="https://yigitkucuk.com/zerogrep/#film">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
+      <img src="docs/assets/hero-light.png" alt="ZeroGrep — Grep was a workaround for small windows. Open-source Repo RAM for coding agents." width="100%" />
+    </picture>
+  </a>
 </p>
 
 <p align="center">
+  <a href="https://yigitkucuk.com/zerogrep/"><strong>Website</strong></a> ·
+  <a href="https://yigitkucuk.com/zerogrep/#film">Demo (0:48)</a> ·
   <a href="#install">Install</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="#claude-opus-55-ab">Opus 5.5 A/B</a> ·
@@ -16,7 +20,7 @@
   <a href="docs/PUBLIC_BENCHMARKS.md">Full report</a>
 </p>
 
-**ZeroGrep** is open-source Repo RAM for coding agents. It packs a repository, its sibling dependencies, and its git history into one byte-stable [SubQ](https://subq.ai) Savant 1.4 prefix (up to 3.35M of Savant's 4M tokens), appends working-tree edits as an immutable diff tail to stay **99.99% cached**, and verifies every cited `file:line` against disk before returning it over MCP. SubQ Snap 1.3 handles `0.23 s` query routing, cold-repository triage, and whole-repository function sweeps.
+**ZeroGrep** is open-source Repo RAM for coding agents. It packs a repository, its sibling dependencies, and its git history into one byte-stable [SubQ Savant 1.4](https://subq.ai/savant) prefix (up to 3.35M of Savant's 4M tokens), appends working-tree edits as an immutable diff tail to stay **99.99% cached**, and verifies every cited `file:line` against disk before returning it over MCP. [SubQ Snap 1.3](https://subq.ai/snap) handles `0.23 s` query routing, cold-repository triage, and whole-repository function sweeps.
 
 ## Install
 

@@ -1,15 +1,39 @@
 [project]
 name = "zerogrep"
 version = "0.2.0"
-description = "KV-stable, prefix-cached 'Repo RAM' co-processor for coding agents, built on SubQ Savant 1.4 + SubQ Snap 1.3"
+description = "Grep was a workaround for small windows — MCP server for full-repo code review, security audits, and localization on SubQ Savant 1.4 and Snap 1.3"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-keywords = ["mcp", "coding-agent", "long-context", "prefix-cache", "subq", "savant", "rag"]
+authors = [{ name = "Yigit Kucuk" }]
+keywords = [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "coding-agent",
+    "ai-agents",
+    "claude-code",
+    "cursor",
+    "codex",
+    "code-review",
+    "security-audit",
+    "code-search",
+    "prompt-caching",
+    "long-context",
+    "context-engineering",
+    "subq",
+]
 classifiers = [
-    "Programming Language :: Python :: 3",
+    "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
     "Topic :: Software Development",
+    "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = [
     "httpx>=0.27",
@@ -38,6 +62,13 @@ treesitter = [
     "tree-sitter-language-pack>=2.0",
 ]
 
+[project.urls]
+Homepage = "https://yigitkucuk.com/zerogrep/"
+Repository = "https://github.com/yigitkucuk/zerogrep"
+Issues = "https://github.com/yigitkucuk/zerogrep/issues"
+Benchmarks = "https://github.com/yigitkucuk/zerogrep/blob/main/docs/PUBLIC_BENCHMARKS.md"
+Changelog = "https://github.com/yigitkucuk/zerogrep/releases"
+
 [project.scripts]
 zerogrep = "zerogrep.cli:app"
 
@@ -53,6 +84,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["zerogrep"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["zerogrep", "LICENSE", "README.md", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

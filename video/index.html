@@ -45,10 +45,10 @@
     <audio id="bgm" src="assets/soundtrack-48s.mp3" data-start="0" data-duration="48.0" data-track-index="0" data-volume="0.88"></audio>
 
     <div id="sec-01" class="scene-slot" data-composition-id="scene-01" data-composition-src="compositions/01-opening.html"   data-start="0.00"  data-duration="9.90"  data-track-index="1"></div>
-    <div id="sec-02" class="scene-slot" data-composition-id="scene-02" data-composition-src="compositions/02-review.html"    data-start="9.60"  data-duration="9.30"  data-track-index="2"></div>
-    <div id="sec-03" class="scene-slot" data-composition-id="scene-03" data-composition-src="compositions/03-vuln.html"      data-start="18.60" data-duration="9.30"  data-track-index="3"></div>
-    <div id="sec-04" class="scene-slot" data-composition-id="scene-04" data-composition-src="compositions/04-ranks.html"     data-start="27.60" data-duration="6.90"  data-track-index="4"></div>
-    <div id="sec-05" class="scene-slot" data-composition-id="scene-05" data-composition-src="compositions/05-craft.html"     data-start="34.20" data-duration="8.70"  data-track-index="5"></div>
+    <div id="sec-02" class="scene-slot" data-composition-id="scene-02" data-composition-src="compositions/02-review.html"    data-start="9.60"  data-duration="9.60"  data-track-index="2"></div>
+    <div id="sec-03" class="scene-slot" data-composition-id="scene-03" data-composition-src="compositions/03-vuln.html"      data-start="18.90" data-duration="9.00"  data-track-index="3"></div>
+    <div id="sec-04" class="scene-slot" data-composition-id="scene-04" data-composition-src="compositions/04-ranks.html"     data-start="27.60" data-duration="6.60"  data-track-index="4"></div>
+    <div id="sec-05" class="scene-slot" data-composition-id="scene-05" data-composition-src="compositions/05-craft.html"     data-start="33.90" data-duration="9.00"  data-track-index="5"></div>
     <div id="sec-06" class="scene-slot" data-composition-id="scene-06" data-composition-src="compositions/06-close.html"     data-start="42.60" data-duration="5.40"  data-track-index="6"></div>
   </div>
   <script>
@@ -61,9 +61,9 @@
       tl.set(prev, { opacity: 0, visibility: 'hidden' }, at + d + 0.02);
     }
     cross('#sec-01', '#sec-02', 9.60, 0.34);
-    cross('#sec-02', '#sec-03', 18.60, 0.34);
+    cross('#sec-02', '#sec-03', 18.90, 0.34);
     cross('#sec-03', '#sec-04', 27.60, 0.34);
-    cross('#sec-04', '#sec-05', 34.20, 0.34);
+    cross('#sec-04', '#sec-05', 33.90, 0.34);
     cross('#sec-05', '#sec-06', 42.60, 0.38);
     tl.to({}, { duration: 0.1 }, 47.9);
     window.__timelines['zerogrep-launch'] = tl;

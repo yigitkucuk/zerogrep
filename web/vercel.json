@@ -1,12 +1,41 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/og.png", "destination": "https://yigitkucuk.com/zerogrep/assets/og.png", "permanent": true },
+    { "source": "/sitemap-index.xml", "destination": "https://yigitkucuk.com/zerogrep/sitemap.xml", "permanent": true },
+    { "source": "/sitemap-0.xml", "destination": "https://yigitkucuk.com/zerogrep/sitemap.xml", "permanent": true }
+  ],
   "headers": [
     {
-      "source": "/_astro/(.*)",
+      "source": "/",
+      "headers": [
+        { "key": "Link", "value": "</zerogrep/llms.txt>; rel=\"describedby\"; type=\"text/markdown\"" }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(app|field)\\.([a-f0-9]{8})\\.js",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), geolocation=(), microphone=(), payment=(), usb=()" },
+        { "key": "Content-Signal", "value": "search=yes, ai-input=yes, ai-train=yes" }
+      ]
     }
   ]
 }

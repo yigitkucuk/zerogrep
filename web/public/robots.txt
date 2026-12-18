@@ -7,7 +7,13 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
+User-agent: Bingbot
+Allow: /
+
 User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
 Allow: /
 
 User-agent: GPTBot
@@ -16,14 +22,33 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-User
+Allow: /
+
 User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://yigitkucuk.com/zerogrep/sitemap-index.xml
+Sitemap: https://yigitkucuk.com/zerogrep/sitemap.xml
 # LLM-readable summary: https://yigitkucuk.com/zerogrep/llms.txt
+# Full LLM reference: https://yigitkucuk.com/zerogrep/llms-full.txt

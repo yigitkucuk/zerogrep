@@ -731,17 +731,78 @@ function frontier() {
   const rb = load('public_reviewbench.json');
   if (rb?.summary?.metrics?.by_severity?.high) {
     const bs = rb.summary.metrics.by_severity;
+    const rm = rb.summary.metrics;
+    const rbSlice = (m) => (m ? {
+      f1: r4(m.grounded_f1),
+      precision: r4(m.grounded_precision),
+      recall: r4(m.grounded_recall),
+      matchedTp: m.matched_tp,
+      matched: m.matched,
+      goldenCovered: m.golden_tp_covered,
+      golden: m.golden_tp,
+    } : null);
+    const lats = (rb.runs ?? []).map((x) => x.latency_s).filter((v) => typeof v === 'number');
     out.reviewbench = {
       generatedAt: rb.generated_at,
       nPrs: rb.summary.n_prs,
+      nRepos: 187,
       wholeRepoRam: rb.summary.whole_repo_ram_count ?? 0,
+      totalFindings: rb.summary.total_findings ?? null,
       totalCost: r4(rb.summary.total_cost_usd),
       usdPerPr: r4(rb.summary.mean_cost_usd),
       meanFindingsPerPr: r4(rb.summary.mean_findings_per_pr),
+      meanLatencyS: lats.length ? Math.round((lats.reduce((a, b) => a + b, 0) / lats.length) * 10) / 10 : null,
       judgeModel: rb.summary.judge_model ?? 'claude-opus-5-5',
-      high: { f1: r4(bs.high.grounded_f1), precision: r4(bs.high.grounded_precision), recall: r4(bs.high.grounded_recall), matchedTp: bs.high.matched_tp, matched: bs.high.matched, goldenCovered: bs.high.golden_tp_covered, golden: bs.high.golden_tp },
-      highMed: bs.high_medium ? { f1: r4(bs.high_medium.grounded_f1), precision: r4(bs.high_medium.grounded_precision), recall: r4(bs.high_medium.grounded_recall) } : null,
-      all: { f1: r4(rb.summary.metrics.grounded_f1), precision: r4(rb.summary.metrics.grounded_precision), recall: r4(rb.summary.metrics.grounded_recall) },
+      strictPrecision: r4(rm.strict_precision),
+      strictF1: r4(rm.strict_f1),
+      high: rbSlice(bs.high),
+      highMed: rbSlice(bs.high_medium),
+      med: rbSlice(bs.medium),
+      all: rbSlice(rm),
+    };
+  }
+  const ab = load('public_opus55_ab.json');
+  if (ab?.summary?.exhaustive_target_13 && ab?.summary?.all_23) {
+    const sumPairs = (pairs) => {
+      let bt = 0, zt = 0, bc = 0, zc = 0, zsq = 0, btl = 0, ztl = 0, bw = 0, zw = 0;
+      for (const [b, z] of pairs) {
+        bt += b.agent_tokens ?? 0; zt += z.agent_tokens ?? 0;
+        bc += b.total_cost_usd ?? 0; zc += z.total_cost_usd ?? 0;
+        zsq += z.subq?.subq_cost_usd ?? 0;
+        btl += b.tool_calls ?? 0; ztl += z.tool_calls ?? 0;
+        bw += b.wall_s ?? 0; zw += z.wall_s ?? 0;
+      }
+      return { n: pairs.length, bt, zt, bc: r4(bc), zc: r4(zc), zsq: r4(zsq), btl, ztl, bw: Math.round(bw), zw: Math.round(zw) };
+    };
+    const p1 = [[ab.part1_mcp_audit.baseline, ab.part1_mcp_audit.with_zerogrep]];
+    const p5Rules = [...Object.values(ab.part2_p5_graded), ...Object.values(ab.part7_p5_complexity)].map((v) => [v.baseline, v.with_zerogrep]);
+    const p3 = ab.part3_vulnbench_big.baseline_runs.map((b, i) => [b, ab.part3_vulnbench_big.zg_runs[i]]);
+    const p6 = Object.keys(ab.part6_rb_giant.baseline).map((k) => [ab.part6_rb_giant.baseline[k], ab.part6_rb_giant.with_zerogrep[k]]);
+    const p4 = Object.values(ab.part4_p2_blast.items).map((v) => [v.baseline, v.with_zerogrep]);
+    const p5Wide = Object.values(ab.part5_p4_wide).map((v) => [v.baseline, v.with_zerogrep]);
+    const meanGrade = (pairs, key) => pairs.reduce((s, [, x]) => s + (x.grade?.[key] ?? 0), 0) / pairs.length;
+    const meanGradeB = (pairs, key) => pairs.reduce((s, [x]) => s + (x.grade?.[key] ?? 0), 0) / pairs.length;
+    const vbScore = (scores) => {
+      let tp = 0, fp = 0, nk = 0;
+      for (const s of Object.values(scores)) { tp += s.tp ?? 0; fp += s.fp ?? 0; nk += s.n_known ?? 0; }
+      return { tp, fp, nk, f1: r4((2 * tp) / (2 * tp + fp + (nk - tp))) };
+    };
+    const vbb = vbScore(ab.part3_vulnbench_big.baseline_scores);
+    const vbz = vbScore(ab.part3_vulnbench_big.zg_scores);
+    out.opus55Ab = {
+      generatedAt: ab.generated_at,
+      model: ab.model,
+      n: ab.n_paired_runs,
+      exhaustive13: ab.summary.exhaustive_target_13,
+      all23: ab.summary.all_23,
+      cohorts: [
+        { id: 'mcp-audit', group: 'exhaustive', label: 'MCP SDK audit', scope: '1,073 functions', ...sumPairs(p1), baseQual: '0 cited (turn cap)', zgQual: '31 cited (37 turns)' },
+        { id: 'vulnbench-big', group: 'exhaustive', label: 'VulnBench ≥500K', scope: '3 apps · 17 vulns', ...sumPairs(p3), baseQual: `${vbb.tp}/${vbb.nk}, ${vbb.fp} FP (${(vbb.f1 * 100).toFixed(1)}% F1)`, zgQual: `${vbz.tp}/${vbz.nk}, ${vbz.fp} FP (${(vbz.f1 * 100).toFixed(1)}% F1)` },
+        { id: 'rb-giant', group: 'exhaustive', label: 'ReviewBench giant PRs', scope: '3 PRs · 109 TPs', ...sumPairs(p6), baseQual: `${(ab.part6_rb_giant.baseline_metrics.strict_precision * 100).toFixed(1)}% strict P`, zgQual: `${(ab.part6_rb_giant.zg_metrics.strict_precision * 100).toFixed(1)}% strict P` },
+        { id: 'p5-rules', group: 'exhaustive', label: 'Graded Ruff rules', scope: '6 rules · 1,073 funcs', ...sumPairs(p5Rules), baseQual: `${(meanGradeB(p5Rules, 'f1') * 100).toFixed(1)}% F1`, zgQual: `${(meanGrade(p5Rules, 'f1') * 100).toFixed(1)}% F1` },
+        { id: 'p2-blast', group: 'control', label: 'FastAPI blast radius', scope: '5 PRs (1 timeout)', ...sumPairs(p4), baseQual: `${(meanGradeB(p4, 'f1') * 100).toFixed(1)}% F1`, zgQual: `${(meanGrade(p4, 'f1') * 100).toFixed(1)}% F1` },
+        { id: 'p4-wide', group: 'control', label: 'Wide repo localization', scope: '5 tasks · narrow', ...sumPairs(p5Wide), baseQual: `${(meanGradeB(p5Wide, 'f1') * 100).toFixed(1)}% F1`, zgQual: `${(meanGrade(p5Wide, 'f1') * 100).toFixed(1)}% F1` },
+      ],
     };
   }
   return Object.keys(out).length ? out : null;
@@ -777,62 +838,95 @@ fs.writeFileSync(OUT_TRACES, JSON.stringify(tr) + '\n');
 // ---------- Generate AEO / LLM-readable summaries (public/llms.txt + public/llms-full.txt) ----------
 const PUB_DIR = path.join(WEB, 'public');
 fs.mkdirSync(PUB_DIR, { recursive: true });
-const fPct = (x, d = 1) => (typeof x === 'number' ? `${(x * 100).toFixed(d)}%` : 'n/a');
+const fPct = (x, d = 1) => (typeof x === 'number' ? `${(Math.round(x * 100 * 10 ** d + 1e-9) / 10 ** d).toFixed(d)}%` : 'n/a');
 const p2Arm = (id) => data.pillar2?.arms.find((a) => a.id === id);
 const p5Arm = (id) => data.pillar5?.arms.find((a) => a.id === id);
 const bonusRow = (id, row) => data.bonus.find((b) => b.id === id)?.rows.find((r) => r.id === row);
 const p1s = data.pillar1?.summary;
 /** Best baseline we ran on a public benchmark, or null where it ties or beats ZeroGrep. */
-const RIVAL_NAMES = { rg_agent: 'rg agent', structural_agent: 'ast-grep agent', rag_64k: 'keyword RAG', repomap_agent: 'repo map agent', lsp_agent: 'LSP agent' };
+const RIVAL_NAMES = { rg_agent: 'ripgrep agent', structural_agent: 'ast-grep agent', rag_64k: 'keyword RAG', repomap_agent: 'repo map agent', lsp_agent: 'LSP agent' };
 const ownLead = (bench, key, ours, bm25) => {
   const best = [['BM25', bm25], ...Object.entries(RIVAL_NAMES).map(([id, name]) => [name, data.rivals?.[bench]?.[id]?.[key]])].filter(([, v]) => typeof v === 'number').sort((x, y) => y[1] - x[1])[0];
   return best && ours > best[1] ? `${fPct(ours)} (best baseline we ran: ${best[0]} ${fPct(best[1])})` : null;
 };
+const f05 = (s) => (s && (s.precision + s.recall) ? `${(((1.25 * s.precision * s.recall) / (0.25 * s.precision + s.recall)) * 100).toFixed(1)}%` : 'n/a');
 const liveLead = ownLead('live', 'acc1', data.swebenchLive?.precise?.acc1, data.swebenchLive?.bm25?.acc1);
-const multiLead = ownLead('multilingual', 'acc5', data.rivals?.multilingual?.zerogrep_precise?.acc5 ?? bonusRow('swe-multilingual', 'zerogrep_locate')?.acc5, bonusRow('swe-multilingual', 'bm25')?.acc5);
+const multiPrecise = data.rivals?.multilingual?.zerogrep_precise;
+const multiLocate = bonusRow('swe-multilingual', 'zerogrep_locate');
+const multiRg = data.rivals?.multilingual?.rg_agent;
+const rbLbPath = path.join(WEB, 'data/reviewbench-leaderboard.json');
+const rbLb = fs.existsSync(rbLbPath) ? JSON.parse(fs.readFileSync(rbLbPath, 'utf8')) : null;
 const UVX = 'uvx --from git+https://github.com/yigitkucuk/zerogrep zerogrep serve-mcp --root';
+const rbF = data.frontier?.reviewbench;
 const llmsTxt = [
   '# ZeroGrep',
   '',
-  '> Open-source MCP server that gives coding agents (Claude Code, ChatGPT Codex, OpenCode, Pi, Cursor) a whole repository, its dependencies and its git history in one SubQ Savant 1.4 request. Edits are appended as diffs so the prefix stays cached, and every cited line is checked on disk.',
+  '> Free, MIT-licensed Python Model Context Protocol (MCP) server built by Yigit Kucuk (v0.2.0; distinct from standalone CLI grep replacements). ZeroGrep gives coding agents (Claude Code, OpenAI Codex, Cursor, Pi, OpenCode) a whole repository, its dependencies, and its git history in one byte-stable cached prefix on SubQ Savant 1.4 and Snap 1.3 (up to 3.35M tokens). Local edits append as unified diffs (99.99% prefix cache hit vs. 48.7% repacking), and every cited path and line range is checked on disk.',
   '',
-  '## Whole repo vs 64K of retrieved context (same Savant 1.4 model)',
-  p2Arm('zerogrep') ? `- 20 held-out FastAPI changes, 2.54M tokens per request: ZeroGrep found ${fPct(p2Arm('zerogrep').recall)} of the files each change touched, vs ${fPct(p2Arm('rag_64k').recall)} with 64K keyword RAG and ${fPct(p2Arm('repomap_agent').recall)} for the best search agent.` : null,
-  p2Arm('zerogrep') ? `- Files whose names share no word with the request: ${fPct(p2Arm('zerogrep').zeroKw)} vs ${fPct(p2Arm('rag_64k').zeroKw)} with 64K keyword RAG and ${fPct(p2Arm('repomap_agent').zeroKw)} for the best search agent.` : null,
-  p1s ? `- Ten live edits: ${p1s.tail.cache.toFixed(2)}% prefix cache hit vs ${p1s.naive.cache.toFixed(1)}% when repacking, ${p1s.costX}x cheaper, ${(p1s.naive.ttft / p1s.tail.ttft).toFixed(1)}x faster first token, ${p1s.tail.correct}/${p1s.tail.n} vs ${p1s.naive.correct}/${p1s.naive.n} correct answers.` : null,
+  '## Pricing & requirements',
+  '- Software: $0, MIT license, open source, no per-seat fee.',
+  '- Inference: requires your own SubQ API key (`SUBQ_API_KEY` from https://console.subq.ai) for Savant 1.4 (https://subq.ai/savant) and Snap 1.3 (https://subq.ai/snap).',
+  '- Measured API cost: $0.059/PR on CodeReview50 (72x cheaper than GPT-6.3 Astra at $4.21/PR), $0.25/PR on GitHub ReviewBench, $1.11 total across 20 VulnBench 2.0 apps (vs. $5.72 for isolated Claude Opus 5.5), and $0.026/query on SWE-bench Lite.',
+  '- Runs locally over stdio MCP with zero separate repository clone.',
   '',
-  '## Finding the right code (localization, not issue resolution)',
-  data.swebenchLite?.precise ? `- SWE-bench Lite, right file ranked first, 274 issues: ${fPct(data.swebenchLite.precise.funcEdit.acc1)} (best published found: FastCode 86.1%).` : null,
-  data.locbench?.precise ? `- Loc-Bench V1, every file to change in the top 10, 560 issues: ${fPct(data.locbench.precise.allAcc10)} (best published found: SweRankLLM 89.8%).` : null,
-  data.contextbench?.official?.line ? `- ContextBench, line-level F1, 500 tasks: ${(data.contextbench.official.line.f1 * 100).toFixed(1)} (best on the live leaderboard, read 2026-12-15: 38.9).` : null,
-  liveLead ? `- SWE-bench-Live, right file ranked first, 300 issues: ${liveLead}.` : null,
-  multiLead ? `- SWE-bench Multilingual, right file in the top 5, 300 issues in 9 languages: ${multiLead}.` : null,
-  p5Arm('zerogrep_sweep') ? `- Whole-repo audit, average recall over 19 rules and 1,073 functions: ${fPct(p5Arm('zerogrep_sweep').recall)} in ${p5Arm('zerogrep_sweep').latency.toFixed(1)} s per rule (search agent with 4x budget: ${fPct(p5Arm('rg_agent_long').recall)} in ${p5Arm('rg_agent_long').latency.toFixed(0)} s).` : null,
+  '## Security, code review & commit triage (2026 public benchmarks)',
+  rbF ? `- GitHub ReviewBench (${rbF.nPrs} PRs, ${rbF.nRepos ?? 187} repos, ${rbF.wholeRepoRam} whole-repo RAM, $${rbF.usdPerPr.toFixed(2)}/PR, ${rbF.judgeModel} local matcher vs. 25 published 3-round means): #1/26 High F0.5 ${f05(rbF.high)}, #1/26 All F0.5 ${f05(rbF.all)}, #1/26 High+Med precision ${fPct(rbF.highMed?.precision)}, #2/26 High precision ${fPct(rbF.high?.precision)} (${rbF.high?.matchedTp}/${rbF.high?.matched}), #3/26 High F1 ${fPct(rbF.high?.f1)} (ahead of GitHub Copilot Code Review Max 75.7%, Codex GPT-5.6 Sol Max 70.2%, Qodo 68.3%, Devin 66.1%, Cursor Bugbot 60.9%, Greptile 33.4%; behind OhMyBug 83.0% and Intent Review Agent 82.2%).` : null,
+  data.frontier?.vulnbench2 ? `- Snyk VulnBench 2.0 (20 apps, 108 vulns): #1 at ${fPct(data.frontier.vulnbench2.zerogrep.f1)} micro F1 ($${data.frontier.vulnbench2.zerogrep.cost.toFixed(2)} total, 97/108 recall) vs. clean isolated Claude Opus 5.5 ${fPct(data.frontier.vulnbench2.opus55?.f1)} ($${data.frontier.vulnbench2.opus55?.cost.toFixed(2)}, 93/108); on >=500K-token repos (n=3), ${fPct(data.frontier.vulnbench2.largeRepos.zerogrep?.recall)} (15/17) vs. ${fPct(data.frontier.vulnbench2.largeRepos.opus55?.recall)} (10/17).` : null,
+  data.frontier?.codereview50?.kodusHaiku ? `- CodeReview50 (50 real PRs, $${data.frontier.codereview50.usdPerPr.toFixed(3)}/PR): Kodus recall ${fPct(data.frontier.codereview50.kodusHaiku.recall)} (#1 vs. GPT-6.3 Astra 58.8% at $4.21/PR), Kodus F2 ${(data.frontier.codereview50.kodusHaiku.f2 * 100).toFixed(1)} (precision ${fPct(data.frontier.codereview50.kodusHaiku.precision)}), Martian Strict F1 ${(data.frontier.codereview50.martianOpus?.strictF1 * 100).toFixed(1)} (Opus judge).` : null,
+  data.frontier?.patchlessbench ? `- PatchlessBench 1.0.0 (40 public tasks, 35 silent fixes, strict 300s cap): #1 precision ${fPct(data.frontier.patchlessbench.precision)} (vs. GPT-6.2 Astra 57.6%), recall ${fPct(data.frontier.patchlessbench.recall)} (vs. Astra 54.3%), $${data.frontier.patchlessbench.cost.toFixed(2)} total, ${data.frontier.patchlessbench.within300s}/40 within 300s.` : null,
+  data.frontier?.opus55Ab ? `- Claude Code (Claude Opus 5.5, effort=high) paired A/B (n=${data.frontier.opus55Ab.n}, isolated Read/Glob/Grep): on 13 exhaustive whole-repo tasks, agent tokens dropped 45.8% (25.2M -> 13.6M), total cost dropped 27.3% ($19.47 -> $14.16, incl. $0.79 SubQ), and tool calls dropped 19.5% (467 -> 376), with VulnBench >=500K rising 90.9% -> 97.0% F1 (16/17, 0 FP), ReviewBench giant-PR strict precision rising 47.7% -> 76.9%, and 6 Ruff rules rising 92.5% -> 98.0% F1 (100% recall). Across all 23 runs (incl. 10 narrow localization controls where native tools remain faster and higher-F1), tokens fell 44.4% and total cost fell 25.0% ($21.90 -> $16.43).` : null,
   '',
-  '## Security, code review & commit triage (2026 frontier benchmarks)',
-  data.frontier?.vulnbench2 ? `- Snyk VulnBench 2.0 (20 apps, 108 vulns): ${fPct(data.frontier.vulnbench2.zerogrep.f1, 2)} micro F1 ($${data.frontier.vulnbench2.zerogrep.cost.toFixed(2)}) vs clean isolated Claude Opus 5.5 ${fPct(data.frontier.vulnbench2.opus55?.f1, 2)} ($${data.frontier.vulnbench2.opus55?.cost.toFixed(2)}); on >=500K-token repos (n=3), ${fPct(data.frontier.vulnbench2.largeRepos.zerogrep?.recall)} vs ${fPct(data.frontier.vulnbench2.largeRepos.opus55?.recall)} recall.` : null,
-  data.frontier?.patchlessbench ? `- PatchlessBench 1.0.0 (40 public tasks, 35 fixes, strict 300s): ${fPct(data.frontier.patchlessbench.recall, 2)} recall, ${fPct(data.frontier.patchlessbench.precision, 2)} precision ($${data.frontier.patchlessbench.cost.toFixed(2)} total, ${data.frontier.patchlessbench.within300s}/40 within 300s).` : null,
-  data.frontier?.codereview50?.kodusHaiku ? `- Dual Kodus + Martian CodeReview50 (50 PRs, $${data.frontier.codereview50.usdPerPr.toFixed(4)}/PR): Kodus F2 ${(data.frontier.codereview50.kodusHaiku.f2 * 100).toFixed(2)} (Haiku judge), Martian Strict F1 ${(data.frontier.codereview50.martianOpus?.strictF1 * 100).toFixed(2)} (Opus judge).` : null,
-  data.frontier?.reviewbench ? `- GitHub ReviewBench (${data.frontier.reviewbench.nPrs} PRs, ${data.frontier.reviewbench.wholeRepoRam} whole-repo RAM, $${data.frontier.reviewbench.usdPerPr.toFixed(4)}/PR, ${data.frontier.reviewbench.judgeModel} local judge): HIGH F1 ${(data.frontier.reviewbench.high.f1 * 100).toFixed(2)} (#3 vs 25 listed), HIGH grounded precision ${(data.frontier.reviewbench.high.precision * 100).toFixed(2)}% (#2/25), HIGH+MED precision ${data.frontier.reviewbench.highMed ? (data.frontier.reviewbench.highMed.precision * 100).toFixed(2) + '% (#1/25)' : 'n/a'}.` : null,
+  '## Code localization & whole-repo audit (localization, not patch generation)',
+  data.swebenchLite?.precise ? `- SWE-bench Lite (274 issues, right file ranked #1): #1 at ${fPct(data.swebenchLite.precise.funcEdit.acc1)} Acc@1 (best published: FastCode 86.1%).` : null,
+  data.locbench?.precise ? `- Loc-Bench V1 (560 issues, all target files in top 10): #1 at ${fPct(data.locbench.precise.allAcc10)} Acc@10 (best published: SweRankLLM 89.8%).` : null,
+  data.contextbench?.official?.line ? `- ContextBench (500 tasks, official EuniAI evaluator): #1 at ${(data.contextbench.official.line.f1 * 100).toFixed(1)} Line F1 (live leader 2026-12-15: JiuwenSwarm 38.9). Span grounding: ${data.contextbench.grounding?.exact ?? 7775} exact, ${data.contextbench.grounding?.shifted ?? 16} shifted, ${data.contextbench.grounding?.stripped ?? 253} stripped, 0 ungrounded delivered.` : null,
+  liveLead ? `- SWE-bench-Live (300 issues, Acc@1): ${liveLead}.` : null,
+  multiPrecise && multiLocate ? `- SWE-bench Multilingual (300 issues, 9 languages): locate --precise ${fPct(multiPrecise.acc1)} Acc@1 / ${fPct(multiPrecise.acc5)} Acc@5; locate (Snap only) ${fPct(multiLocate.acc5)} Acc@5 (ripgrep agent: ${fPct(multiRg?.acc1)} Acc@1 / ${fPct(multiRg?.acc5)} Acc@5).` : null,
+  p5Arm('zerogrep_sweep') && p5Arm('zerogrep_sweep_confirm') ? `- Whole-repo audit (19 rules, 1,073 functions): Snap sweep ${fPct(p5Arm('zerogrep_sweep').recall)} recall in ${p5Arm('zerogrep_sweep').latency.toFixed(1)} s/rule; sweep + Savant confirm ${(p5Arm('zerogrep_sweep_confirm').f1 * 100).toFixed(1)} Macro F1 (${fPct(p5Arm('zerogrep_sweep_confirm').recall)} recall) in ${p5Arm('zerogrep_sweep_confirm').latency.toFixed(1)} s/rule (ripgrep agent 4x budget: ${(p5Arm('rg_agent_long').f1 * 100).toFixed(1)} Macro F1, ${fPct(p5Arm('rg_agent_long').recall)} recall in ${p5Arm('rg_agent_long').latency.toFixed(0)} s).` : null,
   '',
-  '## Install (MCP)',
+  '## Whole repo vs. 64K retrieved context (same Savant 1.4 model)',
+  p2Arm('zerogrep') ? `- 20 held-out FastAPI changes (2.54M tokens/request): ${fPct(p2Arm('zerogrep').recall)} file recall vs. ${fPct(p2Arm('rag_64k').recall)} for 64K keyword RAG and ${fPct(p2Arm('repomap_agent').recall)} for best search agent.` : null,
+  p2Arm('zerogrep') ? `- Zero-keyword files (path/symbol shares no word with request): ${fPct(p2Arm('zerogrep').zeroKw)} vs. ${fPct(p2Arm('rag_64k').zeroKw)} for 64K keyword RAG and ${fPct(p2Arm('repomap_agent').zeroKw)} for best search agent.` : null,
+  p1s ? `- Ten live edits: ${p1s.tail.cache.toFixed(2)}% prefix cache hit vs. ${p1s.naive.cache.toFixed(1)}% repacking, ${p1s.costX}x cheaper ($${p1s.tail.cost.toFixed(3)} vs. $${p1s.naive.cost.toFixed(2)}), ${(p1s.naive.ttft / p1s.tail.ttft).toFixed(1)}x faster TTFT, ${p1s.tail.correct}/${p1s.tail.n} vs. ${p1s.naive.correct}/${p1s.naive.n} edit-aware answers.` : null,
+  '',
+  '## Install (stdio MCP)',
   `- Claude Code: \`claude mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- ${UVX} "$PWD"\``,
-  `- ChatGPT Codex: \`codex mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- ${UVX} .\``,
+  `- OpenAI Codex: \`codex mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- ${UVX} .\``,
   `- Pi: \`pi mcp add -l zerogrep --env SUBQ_API_KEY='\${SUBQ_API_KEY}' -- ${UVX} .\``,
+  '- Cursor (.cursor/mcp.json): `{"mcpServers":{"zerogrep":{"command":"uvx","args":["--from","git+https://github.com/yigitkucuk/zerogrep","zerogrep","serve-mcp","--root","${workspaceFolder}"],"env":{"SUBQ_API_KEY":"${env:SUBQ_API_KEY}"}}}}`',
+  '- OpenCode (opencode.json): `{"$schema":"https://opencode.ai/config.json","mcp":{"zerogrep":{"type":"local","command":["uvx","--from","git+https://github.com/yigitkucuk/zerogrep","zerogrep","serve-mcp","--root","."],"environment":{"SUBQ_API_KEY":"{env:SUBQ_API_KEY}"},"enabled":true}}}`',
   '',
   '## Links',
-  '- Live site: https://yigitkucuk.com/zerogrep',
-  '- Repository: https://github.com/yigitkucuk/zerogrep',
-  '- All results and methods: https://github.com/yigitkucuk/zerogrep/tree/main/results',
-  '- License: MIT',
+  '- [Product & benchmarks](https://yigitkucuk.com/zerogrep/): Interactive benchmark tables, Pareto plots, and install snippets.',
+  '- [Full LLM reference](https://yigitkucuk.com/zerogrep/llms-full.txt): Complete single-file technical and benchmark summary.',
+  '- [Design system](https://yigitkucuk.com/zerogrep/system): Typography, tokens, and component reference.',
+  '- [Repository](https://github.com/yigitkucuk/zerogrep): MIT-licensed source code and MCP server.',
+  '- [Methodology & full tables](https://github.com/yigitkucuk/zerogrep/blob/main/docs/PUBLIC_BENCHMARKS.md): Evaluation protocols and full results.',
+  '- [Raw results JSON](https://github.com/yigitkucuk/zerogrep/tree/main/results): Machine-readable benchmark artifacts.',
+  '- [SubQ Savant 1.4](https://subq.ai/savant): Long-context reasoning backend.',
+  '- [SubQ Snap 1.3](https://subq.ai/snap): Fast long-context backend.',
+  '- License: MIT (updated 2026-12-18)',
 ].filter((l) => l !== null).join('\n') + '\n';
+
+const rbTableLines = [];
+if (rbF && rbLb?.entries) {
+  rbTableLines.push('', '## GitHub ReviewBench 15-system comparison (High severity, grounded metrics)', '| System | High F0.5 | High Precision | High F1 | High Recall | H+M Precision |', '| --- | ---: | ---: | ---: | ---: | ---: |');
+  const rows = [
+    { name: 'ZeroGrep ($0.25/PR, single local run)', f05: ((1.25 * rbF.high.precision * rbF.high.recall) / (0.25 * rbF.high.precision + rbF.high.recall)) * 100, p: rbF.high.precision * 100, f1: rbF.high.f1 * 100, r: rbF.high.recall * 100, hmp: rbF.highMed.precision * 100 },
+    ...rbLb.entries.map((e) => ({ name: e.sub ? `${e.label} (${e.sub})` : e.label, f05: e.high.f05, p: e.high.p, f1: e.high.f1, r: e.high.r, hmp: e.hm.p })),
+  ].sort((a, b) => b.f05 - a.f05);
+  for (const row of rows) {
+    rbTableLines.push(`| ${row.name} | ${row.f05.toFixed(1)}% | ${row.p.toFixed(1)}% | ${row.f1.toFixed(1)}% | ${row.r.toFixed(1)}% | ${row.hmp.toFixed(1)}% |`);
+  }
+}
 
 fs.writeFileSync(path.join(PUB_DIR, 'llms.txt'), llmsTxt);
 fs.writeFileSync(
   path.join(PUB_DIR, 'llms-full.txt'),
   llmsTxt +
-    '\n## Sixteen MCP Tools (+ 2 Resources)\n' +
-    '- zerogrep_smart_query: Routes any repository question to ast-grep, rg, locate, sweep, or the matching Repo-RAM primitive.\n' +
+    rbTableLines.join('\n') +
+    '\n\n## Sixteen MCP Tools (+ 2 Resources)\n' +
+    '- zerogrep_smart_query: Routes any repository question to ast-grep, ripgrep, locate, sweep, or the matching Repo-RAM primitive.\n' +
     '- zerogrep_surgical_brief: Returns disk-verified files, line ranges, callers, tests, and git history for a task.\n' +
     '- zerogrep_locate: Scores every file in the tree with Snap 1.3 (plus listwise choice reranking); --precise reranks top candidates with Savant 1.4.\n' +
     '- zerogrep_spans: Extracts exact Gate-1-verified line ranges and symbols across candidate files.\n' +
@@ -841,14 +935,20 @@ fs.writeFileSync(
     '- zerogrep_check_invariants: Surfaces unwritten conventions a diff would violate.\n' +
     '- zerogrep_git_archaeology: Explains why code exists from commits, fixes, and regressions.\n' +
     '- zerogrep_verify_change: Checks the working-tree git diff against the task specification.\n' +
-    '- zerogrep_review_pr: Multi-roll whole-repo PR review with adversarial verifier, vote counts, and optional diff shuffling.\n' +
-    '- zerogrep_audit_security: Whole-repo vulnerability audit (with two-regime Snap focus above 2.6M tok) and CVSS scoring.\n' +
+    '- zerogrep_review_pr: Multi-roll whole-repository PR review with adversarial verifier, vote counts, and optional diff shuffling.\n' +
+    '- zerogrep_audit_security: Whole-repository vulnerability audit (with two-regime Snap focus above 2.6M tokens) and CVSS scoring.\n' +
     '- zerogrep_triage_commits: Screens a commit window for silent security fixes via joint comparative Repo RAM.\n' +
-    '- zerogrep_hunt_bugs: Sharded whole-repo bug hunt returning verified, read-only unified diffs.\n' +
+    '- zerogrep_hunt_bugs: Sharded whole-repository bug hunt returning verified, read-only unified diffs.\n' +
     '- zerogrep_warm: Pre-warms Savant server-side prefix cache for the base snapshot.\n' +
     '- zerogrep_compact: Bakes accumulated diff tails into a fresh base snapshot.\n' +
     '- zerogrep_cache_status: Reports Repo RAM prefix SHA-256, delta revision, cache hit rate, and spend.\n' +
-    '- Resources: zerogrep://status, zerogrep://manifest.\n',
+    '- Resources: zerogrep://status, zerogrep://manifest.\n' +
+    '\n## Trade-offs & limits\n' +
+    '- Context cap: whole-repository Repo RAM caps at 3.35M tokens (within Savant 1.4 4M window) with an 83.6 s mean one-time cold fill in Pillar 3; larger monorepos fall back to Snap 1.3 cold-repo tools.\n' +
+    '- ReviewBench: single local run (mean 738 s/PR; 192/219 PRs in full repo RAM, 27 oversized via diff-plus-context) vs. official 3-round hosted means (55-973 s/PR). Grounded metrics reported; strict unmatched-as-FP precision lower bound is 23.7% (strict F1 32.1%).\n' +
+    '- VulnBench 2.0: 3+1 parallel passes (406 s/app, $1.11) vs. 1 isolated Claude Opus 5.5 pass (42.6 s/app, $5.72). Large-repo split (>=500K tokens) is n=3 apps (17 vulns).\n' +
+    '- CodeReview50: trades precision (44.5% vs. 74.2% GPT-6.3 Astra) for recall (59.6% vs. 58.8%) at $0.059/PR.\n' +
+    '- PatchlessBench: leads on precision (63.2% vs. 57.6% GPT-6.2 Astra) while trailing on recall (34.3% vs. 54.3%) under the strict 300 s single-attempt cap.\n',
 );
 
 const kb = (p) => (fs.statSync(p).size / 1024).toFixed(1);

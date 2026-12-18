@@ -1,5 +1,5 @@
 <template id="scene-03-template">
-  <div id="v3" data-composition-id="scene-03" data-width="1920" data-height="1080" data-duration="9.30">
+  <div id="v3" data-composition-id="scene-03" data-width="1920" data-height="1080" data-duration="9.00">
     <style>
       #v3 {
         position: relative; width: 1920px; height: 1080px; overflow: hidden;
@@ -186,7 +186,7 @@
         render();
 
         const tl = gsap.timeline({ paused: true });
-        tl.to(st, { t: 9.30, duration: 9.30, ease: 'none', onUpdate: render }, 0);
+        tl.to(st, { t: 9.00, duration: 9.00, ease: 'none', onUpdate: render }, 0);
 
         tl.fromTo(q('#v3-hd'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.65, ease: 'expo.out' }, 0.08);
         root.querySelectorAll('.bar').forEach((b, i) => {
@@ -195,15 +195,15 @@
         tl.fromTo(q('#v3-cf'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.72, ease: 'expo.out' }, 1.55);
         tl.fromTo(q('#v3-fa'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.65, ease: 'expo.out' }, 1.25);
 
-        // Smooth flat crossfade to 500K+ 17-tile story at 4.50s
-        tl.to(q('#v3-a'), { opacity: 0, y: -20, duration: 0.50, ease: 'power2.inOut' }, 4.40);
-        tl.set(q('#v3-a'), { visibility: 'hidden' }, 4.92);
-        tl.to(q('#v3-sub'), { opacity: 1, duration: 0.45 }, 4.65);
-        tl.set(q('#v3-b'), { visibility: 'visible' }, 4.65);
-        tl.fromTo(q('#v3-b'), { opacity: 0 }, { opacity: 1, duration: 0.45 }, 4.65);
-        tl.fromTo(root.querySelectorAll('.tile.on-cl'), { opacity: 0.12, scale: 0.76 }, { opacity: 1, scale: 1, duration: 0.34, stagger: 0.06, ease: 'back.out(1.5)' }, 4.88);
-        tl.fromTo(root.querySelectorAll('.tile.on-zg'), { opacity: 0.12, scale: 0.76 }, { opacity: 1, scale: 1, duration: 0.34, stagger: 0.065, ease: 'back.out(1.5)' }, 5.10);
-        tl.fromTo(q('#v3-fb'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.70, ease: 'expo.out' }, 5.95);
+        // Smooth flat crossfade to 500K+ 17-tile story at 4.15s
+        tl.to(q('#v3-a'), { opacity: 0, y: -20, duration: 0.45, ease: 'power2.inOut' }, 4.10);
+        tl.set(q('#v3-a'), { visibility: 'hidden' }, 4.58);
+        tl.to(q('#v3-sub'), { opacity: 1, duration: 0.42 }, 4.35);
+        tl.set(q('#v3-b'), { visibility: 'visible' }, 4.35);
+        tl.fromTo(q('#v3-b'), { opacity: 0 }, { opacity: 1, duration: 0.42 }, 4.35);
+        tl.fromTo(root.querySelectorAll('.tile.on-cl'), { opacity: 0.12, scale: 0.76 }, { opacity: 1, scale: 1, duration: 0.34, stagger: 0.055, ease: 'back.out(1.5)' }, 4.58);
+        tl.fromTo(root.querySelectorAll('.tile.on-zg'), { opacity: 0.12, scale: 0.76 }, { opacity: 1, scale: 1, duration: 0.34, stagger: 0.06, ease: 'back.out(1.5)' }, 4.78);
+        tl.fromTo(q('#v3-fb'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.65, ease: 'expo.out' }, 5.60);
 
         window.__timelines = window.__timelines || {};
         window.__timelines['scene-03'] = tl;

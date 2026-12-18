@@ -1,0 +1,495 @@
+{
+  "source": "https://review-bench.ai",
+  "fetchedAt": "2026-12-18",
+  "totalPublishedConfigs": 25,
+  "ranksAll25": {
+    "high": {
+      "f1": 3,
+      "f05": 1,
+      "p": 2,
+      "r": 4
+    },
+    "hm": {
+      "f1": 4,
+      "f05": 2,
+      "p": 1,
+      "r": 5
+    },
+    "med": {
+      "f1": 5,
+      "f05": 3,
+      "p": 1,
+      "r": 5
+    },
+    "all": {
+      "f1": 4,
+      "f05": 1,
+      "p": 6,
+      "r": 7
+    }
+  },
+  "entries": [
+    {
+      "id": "ohmybug",
+      "label": "OhMyBug",
+      "sub": "",
+      "officialName": "OhMyBug",
+      "vendor": "ohmybug",
+      "officialHighRank": 1,
+      "durationS": 322.2,
+      "high": {
+        "p": 91.9992,
+        "r": 75.6146,
+        "f1": 83.0061,
+        "f05": 88.1778
+      },
+      "hm": {
+        "p": 93.4724,
+        "r": 72.5931,
+        "f1": 81.7202,
+        "f05": 88.388
+      },
+      "med": {
+        "p": 93.7794,
+        "r": 72.0986,
+        "f1": 81.5222,
+        "f05": 88.4593
+      },
+      "all": {
+        "p": 81.6856,
+        "r": 60.1669,
+        "f1": 69.2941,
+        "f05": 76.2327
+      }
+    },
+    {
+      "id": "intent-review-agent",
+      "label": "Intent Review Agent",
+      "sub": "",
+      "officialName": "intent-review-agent",
+      "vendor": "intent",
+      "officialHighRank": 2,
+      "durationS": 212.6,
+      "high": {
+        "p": 91.9838,
+        "r": 74.3772,
+        "f1": 82.2488,
+        "f05": 87.8258
+      },
+      "hm": {
+        "p": 93.7239,
+        "r": 68.2702,
+        "f1": 78.9973,
+        "f05": 87.2201
+      },
+      "med": {
+        "p": 93.8319,
+        "r": 66.6714,
+        "f1": 77.9536,
+        "f05": 86.7629
+      },
+      "all": {
+        "p": 81.7729,
+        "r": 50.6819,
+        "f1": 62.5784,
+        "f05": 72.8365
+      }
+    },
+    {
+      "id": "copilot-code-review-high",
+      "label": "GitHub Copilot Code Review",
+      "sub": "Max",
+      "officialName": "Copilot code review \u00b7 Max",
+      "vendor": "githubcopilot",
+      "officialHighRank": 4,
+      "durationS": 973.5,
+      "high": {
+        "p": 96.8458,
+        "r": 62.199,
+        "f1": 75.7486,
+        "f05": 87.1381
+      },
+      "hm": {
+        "p": 92.479,
+        "r": 45.9578,
+        "f1": 61.4017,
+        "f05": 76.9087
+      },
+      "med": {
+        "p": 92.269,
+        "r": 44.844,
+        "f1": 60.3547,
+        "f05": 76.1602
+      },
+      "all": {
+        "p": 87.8051,
+        "r": 27.9903,
+        "f1": 42.4489,
+        "f05": 61.5142
+      }
+    },
+    {
+      "id": "laude-revengine-prime-anthropic-claude-opus-5-5",
+      "label": "Laude RevEngine",
+      "sub": "Opus 5.5",
+      "officialName": "Laude RevEngine \u00b7 anthropic/claude-opus-5.5",
+      "vendor": "claude",
+      "officialHighRank": 5,
+      "durationS": 181.6,
+      "high": {
+        "p": 92.8389,
+        "r": 60.6159,
+        "f1": 73.3443,
+        "f05": 83.917
+      },
+      "hm": {
+        "p": 92.5551,
+        "r": 58.5846,
+        "f1": 71.7522,
+        "f05": 82.9369
+      },
+      "med": {
+        "p": 92.7175,
+        "r": 58.6403,
+        "f1": 71.8427,
+        "f05": 83.0635
+      },
+      "all": {
+        "p": 83.5798,
+        "r": 46.2802,
+        "f1": 59.5733,
+        "f05": 71.9777
+      }
+    },
+    {
+      "id": "codex-gpt-5-6-sol-max",
+      "label": "Codex",
+      "sub": "GPT-5.6 Sol \u00b7 Max",
+      "officialName": "Codex \u00b7 GPT-5.6 Sol \u00b7 Max",
+      "vendor": "openai",
+      "officialHighRank": 7,
+      "durationS": 567.7,
+      "high": {
+        "p": 96.256,
+        "r": 55.2584,
+        "f1": 70.2106,
+        "f05": 83.8186
+      },
+      "hm": {
+        "p": 92.9405,
+        "r": 33.1786,
+        "f1": 48.9003,
+        "f05": 68.3263
+      },
+      "med": {
+        "p": 92.7168,
+        "r": 31.1166,
+        "f1": 46.5954,
+        "f05": 66.4193
+      },
+      "all": {
+        "p": 85.9874,
+        "r": 18.4616,
+        "f1": 30.3969,
+        "f05": 49.6598
+      }
+    },
+    {
+      "id": "klaussy-claude-opus-5-5-1",
+      "label": "Klaussy",
+      "sub": "Opus 5.5",
+      "officialName": "Klaussy \u00b7 claude-opus-5-5 \u00b7 1",
+      "vendor": "claude",
+      "officialHighRank": 9,
+      "durationS": 55.1,
+      "high": {
+        "p": 93.2764,
+        "r": 55.1606,
+        "f1": 69.3248,
+        "f05": 81.9509
+      },
+      "hm": {
+        "p": 92.8028,
+        "r": 62.9817,
+        "f1": 75.038,
+        "f05": 84.7748
+      },
+      "med": {
+        "p": 93.0186,
+        "r": 64.2414,
+        "f1": 75.997,
+        "f05": 85.3702
+      },
+      "all": {
+        "p": 80.237,
+        "r": 58.0922,
+        "f1": 67.392,
+        "f05": 74.553
+      }
+    },
+    {
+      "id": "qodo",
+      "label": "Qodo",
+      "sub": "",
+      "officialName": "Qodo",
+      "vendor": "qodo",
+      "officialHighRank": 10,
+      "durationS": 274.0,
+      "high": {
+        "p": 95.2717,
+        "r": 53.2796,
+        "f1": 68.3405,
+        "f05": 82.299
+      },
+      "hm": {
+        "p": 93.9952,
+        "r": 38.3807,
+        "f1": 54.5054,
+        "f05": 72.8755
+      },
+      "med": {
+        "p": 94.0377,
+        "r": 37.9235,
+        "f1": 54.0498,
+        "f05": 72.5637
+      },
+      "all": {
+        "p": 85.3296,
+        "r": 22.0661,
+        "f1": 35.0646,
+        "f05": 54.2326
+      }
+    },
+    {
+      "id": "block-review-sol-opus-off",
+      "label": "Block Code Review",
+      "sub": "Sol-Opus",
+      "officialName": "block/review \u00b7 sol-opus \u00b7 off",
+      "vendor": "block",
+      "officialHighRank": 11,
+      "durationS": 196.8,
+      "high": {
+        "p": 94.2701,
+        "r": 53.4844,
+        "f1": 68.2481,
+        "f05": 81.7952
+      },
+      "hm": {
+        "p": 93.8316,
+        "r": 47.2275,
+        "f1": 62.8308,
+        "f05": 78.3654
+      },
+      "med": {
+        "p": 93.9318,
+        "r": 46.243,
+        "f1": 61.9753,
+        "f05": 77.8707
+      },
+      "all": {
+        "p": 88.7341,
+        "r": 32.6245,
+        "f1": 47.7083,
+        "f05": 66.0238
+      }
+    },
+    {
+      "id": "heydeer-deep-detailed",
+      "label": "HeyDeer",
+      "sub": "Deep",
+      "officialName": "HeyDeer \u00b7 deep \u00b7 detailed",
+      "vendor": "heydeer",
+      "officialHighRank": 12,
+      "durationS": 241.9,
+      "high": {
+        "p": 98.9983,
+        "r": 51.4477,
+        "f1": 67.7085,
+        "f05": 83.5534
+      },
+      "hm": {
+        "p": 93.7545,
+        "r": 27.1343,
+        "f1": 42.0876,
+        "f05": 62.8785
+      },
+      "med": {
+        "p": 93.0764,
+        "r": 25.2482,
+        "f1": 39.7215,
+        "f05": 60.5457
+      },
+      "all": {
+        "p": 88.5783,
+        "r": 14.4655,
+        "f1": 24.8696,
+        "f05": 43.7492
+      }
+    },
+    {
+      "id": "devin-ai",
+      "label": "Devin",
+      "sub": "",
+      "officialName": "Devin AI",
+      "vendor": "devin",
+      "officialHighRank": 15,
+      "durationS": 192.9,
+      "high": {
+        "p": 93.1202,
+        "r": 51.2427,
+        "f1": 66.1074,
+        "f05": 80.0381
+      },
+      "hm": {
+        "p": 93.8507,
+        "r": 38.3141,
+        "f1": 54.414,
+        "f05": 72.7581
+      },
+      "med": {
+        "p": 93.9027,
+        "r": 36.4411,
+        "f1": 52.506,
+        "f05": 71.389
+      },
+      "all": {
+        "p": 83.9773,
+        "r": 23.7536,
+        "f1": 37.0323,
+        "f05": 55.7222
+      }
+    },
+    {
+      "id": "diffox-ultra",
+      "label": "Diffox Ultra",
+      "sub": "",
+      "officialName": "diffox ultra",
+      "vendor": "diffox",
+      "officialHighRank": 16,
+      "durationS": 86.8,
+      "high": {
+        "p": 94.3192,
+        "r": 50.2972,
+        "f1": 65.6079,
+        "f05": 80.2684
+      },
+      "hm": {
+        "p": 92.3564,
+        "r": 60.9071,
+        "f1": 73.4051,
+        "f05": 83.7115
+      },
+      "med": {
+        "p": 92.3612,
+        "r": 61.4632,
+        "f1": 73.809,
+        "f05": 83.9234
+      },
+      "all": {
+        "p": 78.2744,
+        "r": 53.4955,
+        "f1": 63.5552,
+        "f05": 71.638
+      }
+    },
+    {
+      "id": "deepseek-harness-reviewer-deepseek-flash-high-2400",
+      "label": "DeepSeek Harness Reviewer",
+      "sub": "Flash \u00b7 High",
+      "officialName": "DeepSeek Harness Reviewer \u00b7 deepseek-flash \u00b7 high \u00b7 2400",
+      "vendor": "deepseek",
+      "officialHighRank": 17,
+      "durationS": 319.4,
+      "high": {
+        "p": 95.0541,
+        "r": 49.2008,
+        "f1": 64.8399,
+        "f05": 80.1203
+      },
+      "hm": {
+        "p": 94.3029,
+        "r": 37.2845,
+        "f1": 53.4403,
+        "f05": 72.2154
+      },
+      "med": {
+        "p": 94.2119,
+        "r": 35.1177,
+        "f1": 51.164,
+        "f05": 70.4889
+      },
+      "all": {
+        "p": 89.4541,
+        "r": 25.6499,
+        "f1": 39.8681,
+        "f05": 59.7356
+      }
+    },
+    {
+      "id": "cursor",
+      "label": "Cursor Bugbot",
+      "sub": "",
+      "officialName": "Cursor",
+      "vendor": "cursor",
+      "officialHighRank": 20,
+      "durationS": 256.5,
+      "high": {
+        "p": 96.0231,
+        "r": 44.541,
+        "f1": 60.8543,
+        "f05": 77.9936
+      },
+      "hm": {
+        "p": 93.2458,
+        "r": 19.6919,
+        "f1": 32.5168,
+        "f05": 53.3734
+      },
+      "med": {
+        "p": 93.2433,
+        "r": 17.61,
+        "f1": 29.625,
+        "f05": 50.1583
+      },
+      "all": {
+        "p": 87.6732,
+        "r": 9.5719,
+        "f1": 17.2595,
+        "f05": 33.3119
+      }
+    },
+    {
+      "id": "greptile",
+      "label": "Greptile",
+      "sub": "",
+      "officialName": "Greptile",
+      "vendor": "greptile",
+      "officialHighRank": 25,
+      "durationS": 289.2,
+      "high": {
+        "p": 95.2381,
+        "r": 20.2151,
+        "f1": 33.3512,
+        "f05": 54.664
+      },
+      "hm": {
+        "p": 91.2202,
+        "r": 20.0822,
+        "f1": 32.9176,
+        "f05": 53.393
+      },
+      "med": {
+        "p": 90.7767,
+        "r": 20.3938,
+        "f1": 33.3053,
+        "f05": 53.7065
+      },
+      "all": {
+        "p": 86.1081,
+        "r": 16.1686,
+        "f1": 27.2252,
+        "f05": 46.1675
+      }
+    }
+  ]
+}

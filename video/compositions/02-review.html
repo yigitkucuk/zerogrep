@@ -1,5 +1,5 @@
 <template id="scene-02-template">
-  <div id="v2" data-composition-id="scene-02" data-width="1920" data-height="1080" data-duration="9.30">
+  <div id="v2" data-composition-id="scene-02" data-width="1920" data-height="1080" data-duration="9.60">
     <style>
       #v2 {
         position: relative; width: 1920px; height: 1080px; overflow: hidden;
@@ -7,10 +7,12 @@
       }
       #v2 * { box-sizing: border-box; margin: 0; padding: 0; }
       #v2 canvas.art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+      #v2 .part { position: absolute; inset: 0; z-index: 5; }
+      #v2-b { opacity: 0; visibility: hidden; }
 
-      /* Proud, big benchmark title — no tiny numbered slide kicker */
+      /* Shared proud benchmark header */
       #v2 .bench-head {
-        position: absolute; top: 88px; left: 132px; z-index: 6;
+        position: absolute; top: 84px; left: 132px; z-index: 6;
         display: inline-flex; align-items: center; gap: 18px;
       }
       #v2 .b-name { font-size: 52px; font-weight: 500; letter-spacing: -0.03em; color: #111318; text-shadow: 0 0 24px rgba(247,246,244,0.98); }
@@ -18,10 +20,76 @@
         font-family: 'Geist Mono', monospace; font-size: 28px; font-weight: 600;
         color: #ffffff; background: #0d5bb2; padding: 6px 18px;
       }
-      #v2 .v-ico { display: inline-flex; align-items: center; }
+      #v2 .b-sub {
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 40px; color: #606368;
+        margin-left: 6px;
+      }
+      #v2 .v-ico { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
       #v2 .inline-ico { vertical-align: -4px; margin: 0 8px 0 2px; }
 
-      /* Sweeping overhead arc + giant 72x apex */
+      /* Part A: GitHub ReviewBench #1 horizontal bar leaderboard */
+      #v2 .rb-list {
+        position: absolute; left: 132px; top: 220px; width: 1120px;
+        border-top: 2px solid rgba(17,19,24,0.24);
+        border-bottom: 2px solid rgba(17,19,24,0.24);
+        background: rgba(247,246,244,0.84);
+      }
+      #v2 .rb-row {
+        display: grid; grid-template-columns: 38px 342px 1fr 122px;
+        align-items: center; column-gap: 18px;
+        height: 76px; padding: 0 18px;
+        border-bottom: 1px solid rgba(17,19,24,0.11);
+        opacity: 0; transform: translateY(14px);
+      }
+      #v2 .rb-row:last-child { border-bottom: 0; }
+      #v2 .rb-row.is-zg { background: rgba(13,91,178,0.075); }
+      #v2 .rb-name { font-size: 25px; font-weight: 500; color: #424549; white-space: nowrap; letter-spacing: -0.015em; }
+      #v2 .rb-row.is-zg .rb-name { color: #08090c; font-weight: 600; }
+      #v2 .rb-track {
+        position: relative; height: 22px; width: 100%;
+        background: rgba(17,19,24,0.055);
+      }
+      #v2 .rb-ref {
+        position: absolute; top: -6px; bottom: -6px; left: 90.0%; width: 2px;
+        border-left: 2px dashed rgba(13,91,178,0.42);
+      }
+      #v2 .rb-fill {
+        position: absolute; inset: 0 auto 0 0; width: 100%;
+        background: rgba(17,19,24,0.26);
+        transform-origin: left; transform: scaleX(0);
+      }
+      #v2 .rb-row.is-zg .rb-fill { background: linear-gradient(90deg, #0d5bb2 0%, #1373d8 100%); }
+      #v2 .rb-val {
+        font-family: 'Geist Mono', monospace; font-size: 26px; font-weight: 500;
+        color: #424549; text-align: right; font-variant-numeric: tabular-nums;
+      }
+      #v2 .rb-row.is-zg .rb-val { color: #0d5bb2; font-weight: 600; font-size: 28px; }
+
+      #v2 .rb-aside {
+        position: absolute; right: 132px; top: 248px; width: 410px;
+        display: flex; flex-direction: column; align-items: flex-end; text-align: right;
+        text-shadow: 0 0 28px rgba(247,246,244,0.98);
+      }
+      #v2 .rb-stat-blk { opacity: 0; transform: translateY(16px); }
+      #v2 .rb-big {
+        font-size: 118px; font-weight: 600; letter-spacing: -0.048em; line-height: 0.94;
+        color: #0d5bb2; font-variant-numeric: tabular-nums;
+      }
+      #v2 .rb-lbl { font-size: 24px; color: #424549; margin-top: 12px; letter-spacing: -0.01em; }
+      #v2 .rb-rule { width: 220px; height: 1.5px; background: rgba(17,19,24,0.18); margin: 38px 0; opacity: 0; }
+      #v2 .rb-mid {
+        font-size: 68px; font-weight: 600; letter-spacing: -0.04em; line-height: 1;
+        color: #08090c; font-variant-numeric: tabular-nums;
+      }
+      #v2 .rb-cost {
+        font-family: 'Geist Mono', monospace; font-size: 40px; font-weight: 600;
+        color: #0d5bb2; margin-top: 34px; font-variant-numeric: tabular-nums;
+      }
+      #v2 .rb-meta {
+        font-family: 'Geist Mono', monospace; font-size: 20px; color: #606368; margin-top: 8px;
+      }
+
+      /* Part B: CodeReview50 sweeping overhead arc + giant 72x apex */
       #v2 svg.stage {
         position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 4; pointer-events: none;
       }
@@ -34,12 +102,8 @@
         color: #0d5bb2; font-variant-numeric: tabular-nums;
         text-shadow: 0 0 32px rgba(247,246,244,0.98);
       }
-
-      /* Crisp full-color rival marks with clean compact labels at real log-cost x recall */
       #v2 .ghosts { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-      #v2 .ghost {
-        position: absolute; transform: translate(-18px, -50%);
-      }
+      #v2 .ghost { position: absolute; transform: translate(-18px, -50%); }
       #v2 .ghost.is-left { transform: translate(calc(-100% + 18px), -50%); }
       #v2 .g-inner { display: inline-flex; align-items: center; gap: 10px; opacity: 0; }
       #v2 .ghost.is-left .g-inner { flex-direction: row-reverse; }
@@ -50,7 +114,6 @@
       }
       #v2 .g-lbl span { font-family: 'Geist Mono', monospace; font-size: 17px; color: #606368; margin-left: 7px; font-variant-numeric: tabular-nums; }
 
-      /* Two heroic floating anchor callouts: ZeroGrep (left) & GPT-6.3 Astra (right) */
       #v2 .hero-pt {
         position: absolute; z-index: 7; display: flex; flex-direction: column; gap: 10px;
         opacity: 0; background: rgba(247,246,244,0.92); padding: 10px 18px;
@@ -67,80 +130,126 @@
       #v2 .hero-pt.zg .hp-stat { color: #0d5bb2; }
       #v2 .hp-stat span { color: #606368; font-weight: 400; font-size: 26px; margin-left: 10px; }
 
-      /* Single big editorial takeaway anchored bottom-left */
       #v2 .foot-line {
-        position: absolute; bottom: 92px; left: 132px; z-index: 6;
-        font-family: 'Newsreader Display', Georgia, serif; font-size: 46px; font-weight: 400;
+        position: absolute; bottom: 88px; left: 132px; z-index: 6;
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 42px; font-weight: 400;
         font-style: normal; letter-spacing: -0.02em; color: #424549; opacity: 0;
         text-shadow: 0 0 24px rgba(247,246,244,0.98);
       }
       #v2 .foot-line strong { color: #111318; font-weight: 400; }
       #v2 .axis-unit {
-        position: absolute; bottom: 102px; right: 132px; z-index: 6;
+        position: absolute; bottom: 98px; right: 132px; z-index: 6;
         font-family: 'Geist Mono', monospace; font-size: 22px; color: #606368; opacity: 0;
       }
     </style>
 
     <canvas class="art" id="v2-cv" width="1920" height="1080"></canvas>
 
-    <div class="bench-head" id="v2-hd">
-      <span class="v-ico" data-v="kodus" data-s="40"></span>
-      <span class="b-name">CodeReview50</span>
-      <span class="b-rank">#1</span>
+    <!-- Part A (0.0 -> 4.9s): GitHub ReviewBench #1 -->
+    <div class="part" id="v2-a">
+      <div class="bench-head" id="v2-rb-hd">
+        <span class="v-ico" data-v="github" data-s="40"></span>
+        <span class="b-name">GitHub ReviewBench</span>
+        <span class="b-rank">#1</span>
+        <span class="b-sub">· High F₀.₅</span>
+      </div>
+
+      <div class="rb-list" id="v2-rb-list"></div>
+
+      <div class="rb-aside">
+        <div class="rb-stat-blk" id="v2-rb-s1">
+          <div class="rb-big">90.0%</div>
+          <div class="rb-lbl">#1 of 26 · High F₀.₅</div>
+        </div>
+        <div class="rb-rule" id="v2-rb-r1"></div>
+        <div class="rb-stat-blk" id="v2-rb-s2">
+          <div class="rb-mid">97.0%</div>
+          <div class="rb-lbl">#1 High + Med precision</div>
+        </div>
+        <div class="rb-stat-blk" id="v2-rb-s3">
+          <div class="rb-cost">$0.25 / PR</div>
+          <div class="rb-meta">219 PRs · 187 repos</div>
+        </div>
+      </div>
+
+      <div class="foot-line" id="v2-rb-ft">Ranked <strong>#1 of 26</strong> — ahead of <strong>GitHub Copilot</strong>, <strong>Codex</strong>, <strong>Devin</strong>, and <strong>Cursor Bugbot</strong>.</div>
     </div>
 
-    <div class="apex" id="v2-ap">
-      <div class="apex-num">72× cheaper</div>
+    <!-- Part B (4.9 -> 9.6s): CodeReview50 72x cheaper -->
+    <div class="part" id="v2-b">
+      <div class="bench-head" id="v2-hd">
+        <span class="v-ico" data-v="kodus" data-s="40"></span>
+        <span class="b-name">CodeReview50</span>
+        <span class="b-rank">#1</span>
+      </div>
+
+      <div class="apex" id="v2-ap">
+        <div class="apex-num">72× cheaper</div>
+      </div>
+
+      <svg class="stage" viewBox="0 0 1920 1080" fill="none">
+        <line x1="210" y1="840" x2="1710" y2="840" stroke="rgba(17,19,24,0.16)" stroke-width="1.5"/>
+        <line id="v2-dl-as" x1="1660" y1="536" x2="1660" y2="840" stroke="rgba(17,19,24,0.22)" stroke-width="1.5" stroke-dasharray="5 6" opacity="0"/>
+        <line id="v2-dl-zg" x1="260" y1="524" x2="260" y2="840" stroke="rgba(13,91,178,0.42)" stroke-width="1.5" stroke-dasharray="5 6" opacity="0"/>
+        <path id="v2-arc" d="M 1660 516 Q 960 220 268 480" stroke="#0d5bb2" stroke-width="3.2" stroke-dasharray="1520" stroke-dashoffset="1520"/>
+        <polygon id="v2-arr" points="258,484 282,469 278,493" fill="#0d5bb2" opacity="0"/>
+        <rect id="v2-ring" x="234" y="498" width="52" height="52" stroke="#1373d8" stroke-width="2.2" opacity="0" style="transform-box:fill-box;transform-origin:center;"/>
+        <g id="v2-zgdot" opacity="0" style="transform-box:fill-box;transform-origin:center;">
+          <rect x="232" y="496" width="56" height="56" fill="#0d5bb2"/>
+          <path fill-rule="evenodd" d="M260 509 272 516 272 532 260 539 248 532 248 516ZM260 515 255 524 260 533 265 524Z" fill="#FFFFFF"/>
+        </g>
+        <circle id="v2-asdot" cx="1660" cy="536" r="10" fill="#111318" opacity="0"/>
+      </svg>
+
+      <div class="ghosts" id="v2-ghosts"></div>
+
+      <div class="hero-pt zg" id="v2-zg">
+        <div class="hp-row"><span class="hp-name">ZeroGrep</span></div>
+        <div class="hp-stat">$0.059<span>/ PR · 59.6% recall</span></div>
+      </div>
+
+      <div class="hero-pt as" id="v2-as">
+        <div class="hp-row"><span class="v-ico" data-v="openai" data-s="34"></span><span class="hp-name">GPT-6.3 Astra</span></div>
+        <div class="hp-stat">$4.21<span>/ PR · 58.8% recall</span></div>
+      </div>
+
+      <div class="foot-line" id="v2-ft">Ranked <strong>#1</strong> — ahead of <span class="v-ico inline-ico" data-v="openai" data-s="30"></span><strong>GPT-6.3 Astra</strong>.</div>
+      <div class="axis-unit" id="v2-ax">Cost per PR · log scale</div>
     </div>
-
-    <svg class="stage" viewBox="0 0 1920 1080" fill="none">
-      <!-- Quiet horizontal cost baseline -->
-      <line x1="210" y1="840" x2="1710" y2="840" stroke="rgba(17,19,24,0.16)" stroke-width="1.5"/>
-
-      <!-- Vertical drop hairlines from the two heroes to baseline -->
-      <line id="v2-dl-as" x1="1660" y1="536" x2="1660" y2="840" stroke="rgba(17,19,24,0.22)" stroke-width="1.5" stroke-dasharray="5 6" opacity="0"/>
-      <line id="v2-dl-zg" x1="260" y1="524" x2="260" y2="840" stroke="rgba(13,91,178,0.42)" stroke-width="1.5" stroke-dasharray="5 6" opacity="0"/>
-
-      <!-- Sweeping overhead parabolic arc from GPT-6.3 Astra (1660,518) -> above ZeroGrep square (264,484) -->
-      <path id="v2-arc" d="M 1660 516 Q 960 220 268 480" stroke="#0d5bb2" stroke-width="3.2" stroke-dasharray="1520" stroke-dashoffset="1520"/>
-      <polygon id="v2-arr" points="258,484 282,469 278,493" fill="#0d5bb2" opacity="0"/>
-
-      <!-- ZeroGrep luminous landing square + halo -->
-      <rect id="v2-ring" x="234" y="498" width="52" height="52" stroke="#1373d8" stroke-width="2.2" opacity="0" style="transform-box:fill-box;transform-origin:center;"/>
-      <g id="v2-zgdot" opacity="0" style="transform-box:fill-box;transform-origin:center;">
-        <rect x="232" y="496" width="56" height="56" fill="#0d5bb2"/>
-        <path fill-rule="evenodd" d="M260 509 272 516 272 532 260 539 248 532 248 516ZM260 515 255 524 260 533 265 524Z" fill="#FFFFFF"/>
-      </g>
-
-      <!-- GPT-6.3 Astra anchor circle -->
-      <circle id="v2-asdot" cx="1660" cy="536" r="10" fill="#111318" opacity="0"/>
-    </svg>
-
-    <div class="ghosts" id="v2-ghosts"></div>
-
-    <div class="hero-pt zg" id="v2-zg">
-      <div class="hp-row"><span class="hp-name">ZeroGrep</span></div>
-      <div class="hp-stat">$0.059<span>/ PR · 59.6% recall</span></div>
-    </div>
-
-    <div class="hero-pt as" id="v2-as">
-      <div class="hp-row"><span class="v-ico" data-v="openai" data-s="34"></span><span class="hp-name">GPT-6.3 Astra</span></div>
-      <div class="hp-stat">$4.21<span>/ PR · 58.8% recall</span></div>
-    </div>
-
-    <div class="foot-line" id="v2-ft">Ranked <strong>#1</strong> — ahead of <span class="v-ico inline-ico" data-v="openai" data-s="30"></span><strong>GPT-6.3 Astra</strong>.</div>
-    <div class="axis-unit" id="v2-ax">Cost per PR · log scale</div>
 
     <script>
       (function () {
         const root = document.querySelector('[data-composition-id="scene-02"]');
         const q = (s) => root.querySelector(s);
         const V = window.__zgVendors;
+        const zgHex = '<svg width="24" height="29" viewBox="-0.9 -0.9 21.8 25.8"><path fill="#FFFFFF" fill-rule="evenodd" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z"/><path fill="none" stroke="#0d5bb2" stroke-width="1.8" stroke-linejoin="round" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z"/></svg>';
+
         root.querySelectorAll('[data-v]').forEach((el) => {
           if (V) el.innerHTML = V.svg(el.dataset.v, Number(el.dataset.s || 32));
         });
 
-        // Crisp full-color marks & labels for all 5 other reference models (exact log-cost x recall)
+        // Part A rows (exact reviewbench-leaderboard.json High F0.5 grounded values)
+        const rbRows = [
+          { name: 'ZeroGrep', v: 'zg', val: 90.0, zg: true },
+          { name: 'OhMyBug', v: 'ohmybug', val: 88.2 },
+          { name: 'Intent Review Agent', v: 'intent', val: 87.8 },
+          { name: 'GitHub Copilot Max', v: 'githubcopilot', val: 87.1 },
+          { name: 'Codex GPT-5.6 Sol', v: 'openai', val: 83.8 },
+          { name: 'Devin', v: 'devin', val: 80.0 },
+          { name: 'Cursor Bugbot', v: 'cursor', val: 78.0 },
+          { name: 'Greptile', v: 'greptile', val: 54.7 },
+        ];
+        const rbWrap = q('#v2-rb-list');
+        const rbEls = rbRows.map((r) => {
+          const el = document.createElement('div');
+          el.className = 'rb-row' + (r.zg ? ' is-zg' : '');
+          const ico = r.zg ? zgHex : (V ? V.svg(r.v, 28) : '');
+          el.innerHTML = `<span class="v-ico">${ico}</span><span class="rb-name">${r.name}</span><span class="rb-track"><span class="rb-ref"></span><span class="rb-fill" data-s="${(r.val / 100).toFixed(4)}"></span></span><span class="rb-val">${r.val.toFixed(1)}%</span>`;
+          rbWrap.appendChild(el);
+          return el;
+        });
+
+        // Part B ghost reference models (exact log-cost x recall)
         const logMin = Math.log10(0.0587), logMax = Math.log10(4.208);
         const lx = (c) => 260 + ((Math.log10(c) - logMin) / (logMax - logMin)) * (1660 - 260);
         const ly = (r) => 808 - ((r - 30) / (54 - 30)) * (808 - 694);
@@ -168,33 +277,46 @@
         render();
 
         const tl = gsap.timeline({ paused: true });
-        tl.to(st, { t: 9.30, duration: 9.30, ease: 'none', onUpdate: render }, 0);
+        tl.to(st, { t: 9.60, duration: 9.60, ease: 'none', onUpdate: render }, 0);
 
-        tl.fromTo(q('#v2-hd'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.70, ease: 'expo.out' }, 0.10);
-        // Organic shrinking-delay stagger (choreograph: no uniform metronome stagger)
-        const gDelays = [0.42, 0.57, 0.69, 0.78, 0.85];
-        gEls.forEach((el, i) => {
-          tl.fromTo(el, { opacity: 0, y: 10 }, { opacity: 0.94, y: 0, duration: 0.42, ease: 'power3.out' }, gDelays[i]);
+        // --- Part A: GitHub ReviewBench (0.0 -> 4.9s) ---
+        tl.fromTo(q('#v2-rb-hd'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.58, ease: 'expo.out' }, 0.08);
+        rbEls.forEach((el, i) => {
+          const t0 = 0.24 + i * 0.085;
+          const fill = el.querySelector('.rb-fill');
+          tl.to(el, { opacity: 1, y: 0, duration: 0.42, ease: 'expo.out' }, t0);
+          tl.to(fill, { scaleX: Number(fill.dataset.s), duration: 0.72, ease: 'expo.out' }, t0 + 0.08);
         });
+        tl.to(q('#v2-rb-s1'), { opacity: 1, y: 0, duration: 0.58, ease: 'expo.out' }, 0.72);
+        tl.to(q('#v2-rb-r1'), { opacity: 1, duration: 0.35 }, 1.05);
+        tl.to(q('#v2-rb-s2'), { opacity: 1, y: 0, duration: 0.52, ease: 'expo.out' }, 1.15);
+        tl.to(q('#v2-rb-s3'), { opacity: 1, y: 0, duration: 0.52, ease: 'expo.out' }, 1.40);
+        tl.fromTo(q('#v2-rb-ft'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.58, ease: 'expo.out' }, 1.30);
 
-        // GPT-6.3 Astra appears on the far right (0.85s)
-        tl.to([q('#v2-asdot'), q('#v2-dl-as')], { opacity: 1, duration: 0.45 }, 0.85);
-        tl.fromTo(q('#v2-as'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.65, ease: 'expo.out' }, 0.90);
+        // Flat crossfade Part A -> Part B at 4.75s
+        tl.to(q('#v2-a'), { opacity: 0, y: -18, duration: 0.42, ease: 'power2.inOut' }, 4.65);
+        tl.set(q('#v2-a'), { visibility: 'hidden' }, 5.10);
+        tl.set(q('#v2-b'), { visibility: 'visible' }, 4.88);
+        tl.fromTo(q('#v2-b'), { opacity: 0 }, { opacity: 1, duration: 0.36 }, 4.88);
 
-        // ZeroGrep lands alone on the far left (1.85s) with sonar ripple
-        tl.to(q('#v2-dl-zg'), { opacity: 1, duration: 0.40 }, 1.80);
-        tl.fromTo(q('#v2-zgdot'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.62, ease: 'back.out(1.6)' }, 1.85);
-        tl.fromTo(q('#v2-ring'), { opacity: 0.85, scale: 1 }, { opacity: 0, scale: 2.8, duration: 1.35, ease: 'power2.out' }, 1.90);
-        tl.fromTo(q('#v2-zg'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.65, ease: 'expo.out' }, 1.95);
-
-        // Sweeping cerulean arc connects Astra -> ZeroGrep (2.65s) + giant 72x apex
-        tl.to(q('#v2-arc'), { attr: { 'stroke-dashoffset': 0 }, duration: 1.15, ease: 'expo.inOut' }, 2.65);
-        tl.to(q('#v2-arr'), { opacity: 1, duration: 0.22 }, 3.68);
-        tl.fromTo(q('#v2-ap'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.78, ease: 'expo.out' }, 3.30);
-
-        // Calm editorial takeaway (3.85s) -> generous hold until 9.30s
-        tl.fromTo(q('#v2-ft'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.72, ease: 'expo.out' }, 3.85);
-        tl.to(q('#v2-ax'), { opacity: 0.78, duration: 0.55 }, 4.05);
+        // --- Part B: CodeReview50 (4.9 -> 9.6s) ---
+        const o = 4.92;
+        tl.fromTo(q('#v2-hd'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.52, ease: 'expo.out' }, o);
+        const gDelays = [0.18, 0.28, 0.36, 0.43, 0.49];
+        gEls.forEach((el, i) => {
+          tl.fromTo(el, { opacity: 0, y: 10 }, { opacity: 0.94, y: 0, duration: 0.36, ease: 'power3.out' }, o + gDelays[i]);
+        });
+        tl.to([q('#v2-asdot'), q('#v2-dl-as')], { opacity: 1, duration: 0.35 }, o + 0.42);
+        tl.fromTo(q('#v2-as'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.48, ease: 'expo.out' }, o + 0.46);
+        tl.to(q('#v2-dl-zg'), { opacity: 1, duration: 0.32 }, o + 0.92);
+        tl.fromTo(q('#v2-zgdot'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.50, ease: 'back.out(1.6)' }, o + 0.96);
+        tl.fromTo(q('#v2-ring'), { opacity: 0.85, scale: 1 }, { opacity: 0, scale: 2.8, duration: 1.15, ease: 'power2.out' }, o + 1.00);
+        tl.fromTo(q('#v2-zg'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.48, ease: 'expo.out' }, o + 1.04);
+        tl.to(q('#v2-arc'), { attr: { 'stroke-dashoffset': 0 }, duration: 0.95, ease: 'expo.inOut' }, o + 1.48);
+        tl.to(q('#v2-arr'), { opacity: 1, duration: 0.18 }, o + 2.34);
+        tl.fromTo(q('#v2-ap'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.62, ease: 'expo.out' }, o + 1.98);
+        tl.fromTo(q('#v2-ft'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.55, ease: 'expo.out' }, o + 2.32);
+        tl.to(q('#v2-ax'), { opacity: 0.78, duration: 0.45 }, o + 2.48);
 
         window.__timelines = window.__timelines || {};
         window.__timelines['scene-02'] = tl;

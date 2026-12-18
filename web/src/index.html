@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ZeroGrep — Grep was a workaround for small windows</title>
+    <meta
+      name="description"
+      content="Open-source MCP server holding your whole repository in a byte-stable cached prefix (99.99% hit). #1 ReviewBench F0.5 (90.0%), #1 VulnBench 2.0 (87.4%)."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="Yigit Kucuk" />
+    <link rel="canonical" href="https://yigitkucuk.com/zerogrep/" />
+    <meta name="theme-color" content="#f7f6f4" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="alternate icon" type="image/png" sizes="64x64" href="./assets/favicon.png" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="alternate" type="text/markdown" title="LLM summary (llms.txt)" href="./llms.txt" />
+    <link rel="alternate" type="text/markdown" title="Full LLM reference (llms-full.txt)" href="./llms-full.txt" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ZeroGrep" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://yigitkucuk.com/zerogrep/" />
+    <meta property="og:title" content="ZeroGrep — Grep was a workaround for small windows" />
+    <meta
+      property="og:description"
+      content="Open-source MCP server for Claude Code, Codex, Cursor, Pi, and OpenCode. Byte-stable repo prefix (99.99% cache hit), #1 ReviewBench High F0.5 (90.0%), #1 VulnBench 2.0 (87.4%), $0.059/PR on CodeReview50."
+    />
+    <meta property="og:image" content="https://yigitkucuk.com/zerogrep/assets/og.png?v=3" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ZeroGrep — Grep was a workaround for small windows. Open-source Repo RAM for coding agents, 99.99% cached prefix, 16 MCP tools, MIT. #1 VulnBench 2.0 87.4%, #1 ReviewBench 97.0% H+M prec, #1 CodeReview50 59.6% recall, #1 SWE-bench Lite 89.1%, Loc-Bench V1 93.4%, ContextBench 40.5." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ZeroGrep — Grep was a workaround for small windows" />
+    <meta
+      name="twitter:description"
+      content="Open-source MCP server holding your repo in a byte-stable cached prefix (99.99% hit). #1 ReviewBench F0.5 (90.0%), #1 VulnBench 2.0 (87.4%), $0.059/PR CodeReview50."
+    />
+    <meta name="twitter:image" content="https://yigitkucuk.com/zerogrep/assets/og.png?v=3" />
+    <meta name="twitter:image:alt" content="ZeroGrep — Grep was a workaround for small windows. Open-source Repo RAM for coding agents, 99.99% cached prefix, 16 MCP tools, MIT. #1 VulnBench 2.0 87.4%, #1 ReviewBench 97.0% H+M prec, #1 CodeReview50 59.6% recall, #1 SWE-bench Lite 89.1%, Loc-Bench V1 93.4%, ContextBench 40.5." />
+
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/newsreader-display-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/geist-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/geist-mono-latin.woff2" crossorigin />
+    <!-- ZG:STYLES -->
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./system.css" />
+    <!-- /ZG:STYLES -->
+    <!-- ZG:JSONLD -->
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://yigitkucuk.com/zerogrep/#website","name":"ZeroGrep","url":"https://yigitkucuk.com/zerogrep/","inLanguage":"en-US","publisher":{"@id":"https://yigitkucuk.com/#author"}},{"@type":"Person","@id":"https://yigitkucuk.com/#author","name":"Yigit Kucuk","url":"https://yigitkucuk.com/","sameAs":["https://github.com/yigitkucuk","https://x.com/yigitkxk","https://www.linkedin.com/in/yigit-kucuk"]},{"@type":"BreadcrumbList","@id":"https://yigitkucuk.com/zerogrep/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Yigit Kucuk","item":"https://yigitkucuk.com/"},{"@type":"ListItem","position":2,"name":"ZeroGrep","item":"https://yigitkucuk.com/zerogrep/"}]},{"@type":"WebPage","@id":"https://yigitkucuk.com/zerogrep/#webpage","url":"https://yigitkucuk.com/zerogrep/","name":"ZeroGrep — Grep was a workaround for small windows","description":"Open-source MCP server holding your whole repository in a byte-stable cached prefix (99.99% hit). #1 ReviewBench F0.5 (90.0%), #1 VulnBench 2.0 (87.4%).","inLanguage":"en-US","datePublished":"2026-12-15","dateModified":"2026-12-18","isPartOf":{"@id":"https://yigitkucuk.com/zerogrep/#website"},"breadcrumb":{"@id":"https://yigitkucuk.com/zerogrep/#breadcrumb"},"about":{"@id":"https://yigitkucuk.com/zerogrep/#software"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yigitkucuk.com/zerogrep/assets/og.png?v=3","width":1200,"height":630}},{"@type":"SoftwareApplication","@id":"https://yigitkucuk.com/zerogrep/#software","name":"ZeroGrep","alternateName":["zerogrep","ZeroGrep MCP"],"description":"ZeroGrep is a Python Model Context Protocol (MCP) server by Yigit Kucuk (not a standalone CLI grep binary) that serializes a repository, its dependencies, and git history into a byte-stable prefix on SubQ Savant 1.4 and Snap 1.3, appends edits as unified diffs for a 99.99% prefix cache hit rate, runs parallel verified passes, and grounds every cited file and line range on disk.","url":"https://yigitkucuk.com/zerogrep/","applicationCategory":"DeveloperApplication","applicationSubCategory":"AI Coding Agent MCP Server","operatingSystem":"macOS, Linux, Windows","softwareVersion":"0.2.0","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"codeRepository":"https://github.com/yigitkucuk/zerogrep","downloadUrl":"https://github.com/yigitkucuk/zerogrep","author":{"@id":"https://yigitkucuk.com/#author"},"datePublished":"2026-12-15","dateModified":"2026-12-18","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"MIT-licensed open-source software (free). Inference uses your own SubQ API key (SUBQ_API_KEY) for Savant 1.4 and Snap 1.3: $0.059/PR on CodeReview50, $0.25/PR on GitHub ReviewBench, $1.11 total across 20 VulnBench 2.0 apps, and $0.026/query on SWE-bench Lite."},"featureList":["Byte-stable 5-tier repository prefix up to 3.35M tokens with append-only diff tail (99.99% cache hit)","16 stdio MCP tools plus zerogrep://status and zerogrep://manifest resources","Works with Claude Code, OpenAI Codex, Cursor, Pi, and OpenCode via uvx with zero repo clone","Disk and tree-sitter AST verification on every cited path and line range (0 ungrounded delivered)","Whole-repository pull-request review (#1 GitHub ReviewBench High F0.5 at 90.0%, #1 High+Med precision at 97.0%, $0.25/PR)","Whole-repository security audit (#1 Snyk VulnBench 2.0 at 87.4% micro F1 for $1.11 total)","Code localization (#1 SWE-bench Lite 89.1% Acc@1, #1 Loc-Bench V1 93.0% Acc@10, #1 ContextBench 40.5 Line F1)"]},{"@type":"VideoObject","@id":"https://yigitkucuk.com/zerogrep/#video","name":"ZeroGrep overview film","description":"48-second overview of ZeroGrep: #1 rankings across seven public benchmarks including GitHub ReviewBench (90.0% High F0.5), append-only diff tail caching (99.99% hit rate), and Claude Code Opus 5.5 paired A/B results (-45.8% tokens, -27.3% total cost on 13 whole-repo tasks) on SubQ Savant 1.4 and Snap 1.3.","thumbnailUrl":"https://yigitkucuk.com/zerogrep/assets/launch-poster.jpg","contentUrl":"https://yigitkucuk.com/zerogrep/assets/zerogrep-launch.mp4","embedUrl":"https://yigitkucuk.com/zerogrep/#film","encodingFormat":"video/mp4","width":1920,"height":1080,"duration":"PT48S","uploadDate":"2026-12-18","publisher":{"@id":"https://yigitkucuk.com/#author"}},{"@type":"Dataset","@id":"https://yigitkucuk.com/zerogrep/#dataset","name":"ZeroGrep Public Benchmark Results","description":"Committed JSON outputs and traces for ZeroGrep evaluations across GitHub ReviewBench (219 PRs), Snyk VulnBench 2.0 (20 apps, 108 vulnerabilities), CodeReview50 (50 PRs, Kodus and Martian judges), PatchlessBench 1.0.0 (40 public tasks), SWE-bench Lite (274 issues), Loc-Bench V1 (560 tasks), ContextBench (500 tasks), SWE-bench-Live (300 issues), SWE-bench Multilingual (300 issues), and FastAPI Pillars 1-5.","url":"https://github.com/yigitkucuk/zerogrep/tree/main/results","license":"https://opensource.org/licenses/MIT","creator":{"@id":"https://yigitkucuk.com/#author"},"dateModified":"2026-12-18","isAccessibleForFree":true,"citation":["https://review-bench.ai","https://github.com/snyk-labs/snyk-vulnbench","https://github.com/EuniAI/ContextBench","https://www.swebench.com","https://github.com/yigitkucuk/zerogrep/blob/main/docs/PUBLIC_BENCHMARKS.md"]},{"@type":"HowTo","name":"Install ZeroGrep MCP server in a coding agent","description":"Connect ZeroGrep to Claude Code, OpenAI Codex, Pi, Cursor, or OpenCode using uvx and a SubQ API key.","supply":[{"@type":"HowToSupply","name":"SUBQ_API_KEY from https://console.subq.ai"}],"tool":[{"@type":"HowToTool","name":"uvx (from uv)"}],"step":[{"@type":"HowToStep","name":"Export your SubQ API key","text":"Create an API key at https://console.subq.ai and export it as SUBQ_API_KEY in your shell environment."},{"@type":"HowToStep","name":"Register the stdio MCP server","text":"In Claude Code run: claude mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- uvx --from git+https://github.com/yigitkucuk/zerogrep zerogrep serve-mcp --root \"$PWD\". For OpenAI Codex use codex mcp add zerogrep --root .; for Pi use pi mcp add -l zerogrep; for Cursor add zerogrep to .cursor/mcp.json; for OpenCode add to opencode.json."},{"@type":"HowToStep","name":"Call ZeroGrep tools from your agent","text":"Ask your agent to localize an issue, review a pull request, sweep all functions for a rule, or audit security. ZeroGrep routes via Snap 1.3 and verifies every cited line on disk."}]},{"@type":"FAQPage","@id":"https://yigitkucuk.com/zerogrep/#faq","mainEntity":[{"@type":"Question","name":"What is ZeroGrep?","acceptedAnswer":{"@type":"Answer","text":"ZeroGrep is a free, MIT-licensed Python Model Context Protocol (MCP) server built by Yigit Kucuk (distinct from standalone CLI grep replacements). It connects to coding agents over stdio, freezes a repository, its dependencies, and its git history into one byte-stable prompt prefix on SubQ Savant 1.4 and Snap 1.3, appends local edits as unified diffs, and verifies every cited file and line range on disk."}},{"@type":"Question","name":"How is ZeroGrep different from RAG, ripgrep, or AST MCP servers like Serena?","acceptedAnswer":{"@type":"Answer","text":"Keyword search (ripgrep), 64K RAG, and symbol-index MCP servers retrieve small slices of a codebase by matching terms or AST links, which can miss files whose names or symbols share no words with the request. ZeroGrep keeps the entire repository in one cached prompt (up to 3.35M tokens) and still routes simple lookups to ripgrep or ast-grep in 0.23 s via Snap 1.3. On 20 held-out FastAPI changes, ZeroGrep found 71.1% of zero-keyword files versus 53.6% for 64K keyword RAG and 58.9% for the best search agent."}},{"@type":"Question","name":"How does ZeroGrep compare to GitHub Copilot Code Review, Greptile, Cursor Bugbot, Devin, and Qodo?","acceptedAnswer":{"@type":"Answer","text":"On GitHub ReviewBench (219 public PRs, 187 repositories), ZeroGrep ran as a single local pass ($0.25/PR, Claude Opus 5.5 matcher) and reached #1 of 26 on high-severity grounded F0.5 (90.0%), #1 on all-severity F0.5 (76.3%), #1 on high + medium precision (97.0%), and #3 on high-severity F1 (79.7%)—behind OhMyBug (83.0%) and Intent Review Agent (82.2%), and ahead of GitHub Copilot Code Review Max (75.7% F1), Codex GPT-5.6 Sol Max (70.2%), Qodo (68.3%), Devin (66.1%), Cursor Bugbot (60.9%), and Greptile (33.4%)."}},{"@type":"Question","name":"How much does ZeroGrep cost to run?","acceptedAnswer":{"@type":"Answer","text":"ZeroGrep itself is open source under the MIT license ($0, no per-seat fee). You pay only for your own SubQ API usage via SUBQ_API_KEY. Measured benchmark costs are $0.059 per PR on CodeReview50 (72x cheaper than GPT-6.3 Astra at $4.21/PR), $0.25 per PR on GitHub ReviewBench, $1.11 total across all 20 Snyk VulnBench 2.0 applications (versus $5.72 for isolated Claude Opus 5.5), and $0.026 per query on SWE-bench Lite."}},{"@type":"Question","name":"Which coding agents support ZeroGrep?","acceptedAnswer":{"@type":"Answer","text":"ZeroGrep runs over standard MCP stdio and exposes 16 tools plus 2 live resources (zerogrep://status and zerogrep://manifest). Ready-to-copy install commands are provided for Claude Code, OpenAI Codex, Cursor (including a one-click deeplink), Pi, and OpenCode, and it works with any MCP-compatible client."}},{"@type":"Question","name":"Does ZeroGrep clone my repository or send code to an external API?","acceptedAnswer":{"@type":"Answer","text":"ZeroGrep does not create a separate clone on disk or upload to a persistent third-party index; it reads your local working tree directly and runs over local stdio. To compute semantic localization, reviews, or audits, it sends the serialized repository prefix and diff tail to the SubQ API using your own SUBQ_API_KEY. Local checks (ripgrep, ast-grep, disk verification, cache status, and compaction) run on your machine."}},{"@type":"Question","name":"Why does ZeroGrep achieve a 99.99% prefix cache hit rate?","acceptedAnswer":{"@type":"Answer","text":"Repacking a repository after each edit shifts bytes inside the prompt and invalidates the server-side KV cache (48.7% hit rate and $1.43 across 10 live edits). ZeroGrep freezes the 2.54M-token five-tier base prefix in deterministic SHA-256-stable byte order and appends subsequent edits as unified delta blocks at the tail, preserving 99.99% cache hits ($0.256 total, 5.6x cheaper, and 10/10 edit-aware answers)."}},{"@type":"Question","name":"What are ZeroGrep's current limits and context cap?","acceptedAnswer":{"@type":"Answer","text":"Whole-repository Repo RAM caps at 3.35M tokens (within Savant 1.4's 4M window) and requires a one-time cold fill (83.6 s mean in Pillar 3) that amortizes over subsequent edits in a session. Larger monorepos fall back to Snap 1.3 cold-repository tools. On single-pass reviews, ZeroGrep can be slower in wall-clock time than lightweight diff bots (for example 406 s/app on VulnBench 2.0's 3+1 parallel pass setup versus 42.6 s/app for one isolated Opus 5.5 pass)."}}]}]}</script>
+    <!-- /ZG:JSONLD -->
+  </head>
+  <body class="has-topbar">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Full-height architectural outer rails & fixed top viewport ticks -->
+    <div class="rails" aria-hidden="true">
+      <div class="rails-frame">
+        <span class="rail-line rail-line-start"><span class="rail-progress"></span></span>
+        <span class="rail-line rail-line-end"></span>
+        <span class="rail-tick rail-tick-start"></span>
+        <span class="rail-tick rail-tick-end"></span>
+      </div>
+    </div>
+
+    <!-- Subtle top background glyph-dither & blob-tracking canvas -->
+    <div class="hero-field-wrap" aria-hidden="true">
+      <canvas id="hero-field" class="hero-field-canvas"></canvas>
+    </div>
+
+    <!-- Compact sticky top bar on viewports under 1280px -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top">
+          <svg width="18" height="21" viewBox="-0.9 -0.9 21.8 25.8" aria-hidden="true">
+            <path fill="#FFFFFF" fill-rule="evenodd" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" />
+            <path fill="#E9ECF1" d="M10 0V4.7L3.4 7.82ZM0 5.86 3.4 7.82 5.99 12 3.4 16.18ZM20 18.14 16.6 16.18 14.01 12 16.6 7.82ZM10 24V19.3L16.6 16.18Z" />
+            <path fill="#D3D8E0" d="M10 0 0 5.86 3.4 7.82ZM10 0 20 5.86 16.6 7.82ZM10 24 0 18.14 3.4 16.18ZM10 24 20 18.14 16.6 16.18Z" />
+            <path fill="none" stroke="#08090C" stroke-width="1.5" stroke-linejoin="round" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" />
+          </svg>
+          <span>ZeroGrep</span>
+        </a>
+        <a class="btn-outline" href="https://github.com/yigitkucuk/zerogrep" target="_blank" rel="noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+      <nav class="topbar-sub" aria-label="Sections">
+        <div class="topbar-links">
+          <a class="topbar-link" href="#top" aria-current="true">Overview</a>
+          <a class="topbar-link" href="#frontier">Frontier</a>
+          <a class="topbar-link" href="#reviewbench">ReviewBench</a>
+          <a class="topbar-link" href="#benchmarks">Localization</a>
+          <a class="topbar-link" href="#practice">In practice</a>
+          <a class="topbar-link" href="#how-it-works">How it works</a>
+          <a class="topbar-link" href="#reproduce">Reproduce</a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Quiet sticky left index rail on wide screens (does not shift centered column) -->
+    <aside class="side-rail" aria-label="Primary navigation">
+      <a class="brand" href="#top">
+        <svg width="18" height="21" viewBox="-0.9 -0.9 21.8 25.8" aria-hidden="true">
+          <path fill="#FFFFFF" fill-rule="evenodd" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" />
+          <path fill="#E9ECF1" d="M10 0V4.7L3.4 7.82ZM0 5.86 3.4 7.82 5.99 12 3.4 16.18ZM20 18.14 16.6 16.18 14.01 12 16.6 7.82ZM10 24V19.3L16.6 16.18Z" />
+          <path fill="#D3D8E0" d="M10 0 0 5.86 3.4 7.82ZM10 0 20 5.86 16.6 7.82ZM10 24 0 18.14 3.4 16.18ZM10 24 20 18.14 16.6 16.18Z" />
+          <path fill="none" stroke="#08090C" stroke-width="1.5" stroke-linejoin="round" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" />
+        </svg>
+        <span>ZeroGrep</span>
+      </a>
+      <nav class="side-nav" aria-label="Sections">
+        <span class="side-nav-indicator" aria-hidden="true"></span>
+        <a class="side-nav-link" href="#top" aria-current="true">Overview</a>
+        <a class="side-nav-link" href="#frontier">Frontier</a>
+        <a class="side-nav-link" href="#reviewbench">ReviewBench</a>
+        <a class="side-nav-link" href="#benchmarks">Localization</a>
+        <a class="side-nav-link" href="#practice">In practice</a>
+        <a class="side-nav-link" href="#how-it-works">How it works</a>
+        <a class="side-nav-link" href="#reproduce">Reproduce</a>
+      </nav>
+      <a class="btn-outline" href="https://github.com/yigitkucuk/zerogrep" target="_blank" rel="noreferrer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+        <span>GitHub</span>
+      </a>
+    </aside>
+
+    <main id="main" class="page-main">
+      <!-- Hero -->
+      <section id="top" aria-labelledby="hero-title" class="hero">
+        <div class="prose">
+          <h1 id="hero-title" class="hero-title hero-lead">Grep was a workaround for small windows.</h1>
+
+          <p class="hero-lead-copy hero-support-1">
+            ZeroGrep freezes your repo, dependencies, and git history into a byte-stable prefix, appends edits as diffs (99.99% cache hit vs. 48.7% repacking), runs parallel verified passes, and grounds every cited line on disk. An open-source MCP server built on
+            <a class="body-link-icon" href="https://subq.ai/savant" target="_blank" rel="noreferrer"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="16" height="16" fill="#FFE237"/><rect x="16" y="16" width="16" height="16" fill="#999489"/><rect x="32" width="16" height="16" fill="#EB521E"/><rect y="32" width="16" height="16" fill="#3F7D31"/><rect x="32" y="32" width="16" height="16" fill="#0834BC"/></svg><span class="body-link-ul">SubQ&nbsp;Savant&nbsp;1.4</span></a>
+            and <a class="body-link" href="https://subq.ai/snap" target="_blank" rel="noreferrer">Snap&nbsp;1.3</a>.
+          </p>
+
+          <div class="hero-actions hero-support-2">
+            <a class="btn-solid btn-solid-lg" href="#install">Install MCP server</a>
+            <a class="btn-outline btn-outline-lg" href="#film">Watch film</a>
+          </div>
+
+          <div id="hero-ledger" class="ledger-podium" aria-label="Headline benchmark rankings"><!-- ZG:SSR:HERO_LEDGER --></div>
+
+          <div id="install" class="code-frame" aria-label="Install ZeroGrep">
+            <div id="install-dock"><!-- ZG:SSR:INSTALL_DOCK --></div>
+          </div>
+          <p class="install-footnote">
+            Requires a
+            <a class="body-link-icon" href="https://console.subq.ai" target="_blank" rel="noreferrer"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="16" height="16" fill="#FFE237"/><rect x="16" y="16" width="16" height="16" fill="#999489"/><rect x="32" width="16" height="16" fill="#EB521E"/><rect y="32" width="16" height="16" fill="#3F7D31"/><rect x="32" y="32" width="16" height="16" fill="#0834BC"/></svg><span class="body-link-ul">SubQ API key</span></a>
+            exported as <code class="inline-code">SUBQ_API_KEY</code>. Runs over stdio with zero repository clone.
+          </p>
+        </div>
+
+        <figure id="film" class="figure-wide figure-block">
+          <div class="video-shell" id="launch-video-shell">
+            <picture class="video-poster" aria-hidden="true">
+              <source
+                srcset="./assets/launch-poster-480.webp 480w, ./assets/launch-poster-800.webp 800w, ./assets/launch-poster-1280.webp 1280w, ./assets/launch-poster-1600.webp 1600w"
+                sizes="(max-width: 44rem) 100vw, (min-width: 100rem) 848px, 800px"
+                type="image/webp"
+              />
+              <img src="./assets/launch-poster.jpg" alt="" width="1600" height="900" decoding="async" loading="lazy" />
+            </picture>
+            <button type="button" class="video-play-btn" id="launch-video-play">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.8a.75.75 0 0 1 1.14-.64l11.5 7.2a.75.75 0 0 1 0 1.28l-11.5 7.2A.75.75 0 0 1 6.5 19.2V4.8Z"/></svg>
+              <span>Play film</span>
+              <span class="video-play-dur">0:48</span>
+            </button>
+            <video id="launch-video" playsinline preload="none">
+              <source data-src="./assets/zerogrep-launch.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </figure>
+      </section>
+
+      <!-- Frontier: security, PR review & cost-quality Pareto -->
+      <section id="frontier" aria-labelledby="frontier-title" class="section">
+        <div class="prose section-divider">
+          <h2 id="frontier-title" class="section-heading">Security and pull-request review</h2>
+          <p class="section-lede">
+            We did not train a security scanner, a PR reviewer, or a commit triager. We pointed the same frozen 2.5M-token prompt and Snap&nbsp;1.3 stack at three public evaluations. On VulnBench&nbsp;2.0 repositories above 500K tokens (n&nbsp;=&nbsp;3), reading the full codebase surfaced <strong>15 of 17</strong> vulnerabilities versus 10 of 17 for clean isolated Claude Opus&nbsp;5.5.
+          </p>
+        </div>
+
+        <div class="figure-wide figure-block">
+          <div id="frontier-triptych-root"><!-- ZG:SSR:FRONTIER --></div>
+        </div>
+
+        <div class="figure-wide figure-block" style="margin-block-start:var(--space-12);">
+          <div id="pareto-plot-root"></div>
+        </div>
+
+        <div class="figure-wide figure-block" style="margin-block-start:var(--space-12);">
+          <div class="zg-band-label">
+            <span class="zg-band-title">Additional rubrics and commit triage</span>
+          </div>
+          <div id="frontier-more-root"></div>
+        </div>
+
+        <div class="figure-wide figure-block" style="margin-block-start:var(--space-10);">
+          <div id="frontier-matrix-root"></div>
+          <div class="figure-foot-link">
+            <a class="body-link-accent" href="https://github.com/yigitkucuk/zerogrep/blob/main/docs/PUBLIC_BENCHMARKS.md" target="_blank" rel="noreferrer">Full methodology</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- GitHub ReviewBench (219 PRs, 187 repos) -->
+      <section id="reviewbench" aria-labelledby="reviewbench-title" class="section">
+        <div class="prose section-divider">
+          <h2 id="reviewbench-title" class="section-heading">
+            <span class="rb-heading-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span><span data-bench-tip="ReviewBench">ReviewBench</span>
+          </h2>
+          <p class="section-lede">
+            On GitHub’s 219-PR <a class="body-link" href="https://review-bench.ai" target="_blank" rel="noreferrer">ReviewBench</a> corpus (187 repositories), ZeroGrep ranks <strong>#1</strong> on precision-weighted F<sub>0.5</sub> (<strong>90.0%</strong> high-severity, <strong>76.3%</strong> all) and <strong>#1</strong> on high + medium precision (<strong>97.0%</strong>) at <strong>$0.25/PR</strong>, without a PR-review-specific model. On high-severity grounded F1 (<strong>79.7%</strong>), it ranks <strong>#3</strong> overall—ahead of GitHub Copilot Code Review, Codex, Devin, Cursor Bugbot, and Greptile.
+          </p>
+        </div>
+
+        <div class="figure-wide figure-block">
+          <div id="reviewbench-highlights-root"></div>
+        </div>
+
+        <div class="figure-wide figure-block" style="margin-block-start:var(--space-8);">
+          <div id="reviewbench-bars-root"><!-- ZG:SSR:REVIEWBENCH --></div>
+        </div>
+
+        <div class="figure-wide figure-block" style="margin-block-start:var(--space-12);">
+          <div class="zg-band-label">
+            <span class="zg-band-title">Precision vs. recall frontier</span>
+          </div>
+          <div id="reviewbench-pareto-root"></div>
+          <div class="figure-foot-link">
+            <a class="body-link-accent" href="https://review-bench.ai" target="_blank" rel="noreferrer">Official leaderboard</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Localization & retrieval -->
+      <section id="benchmarks" aria-labelledby="benchmarks-title" class="section">
+        <div class="prose section-divider">
+          <h2 id="benchmarks-title" class="section-heading">Code localization</h2>
+          <p class="section-lede">
+            Across three public suites, the same stack reaches <strong>89.1%</strong> Acc@1 on SWE-bench Lite, <strong>93.0%</strong> Acc@10 on Loc-Bench V1, and <strong>40.5</strong> Line F1 on ContextBench (JiuwenSwarm: 38.9). Snap&nbsp;1.3 scores every file in parallel; Savant&nbsp;1.4 inspects the top 16 candidates side by side.
+          </p>
+        </div>
+
+        <div class="figure-wide figure-block">
+          <div id="loc-triptych-root"><!-- ZG:SSR:LOC --></div>
+        </div>
+
+        <div class="figure-wide figure-block" style="margin-block-start:var(--space-12);">
+          <div id="lite-pareto-root"></div>
+        </div>
+
+        <div class="figure-wide figure-block" style="margin-block-start:var(--space-12);">
+          <div class="zg-band-label">
+            <span class="zg-band-title">Same-model controlled benchmarks</span>
+          </div>
+          <div id="loc-ctrl-root"></div>
+        </div>
+
+        <div id="retrieval" class="figure-wide figure-block" style="margin-block-start:var(--space-12);">
+          <div class="zg-band-label">
+            <span class="zg-band-title">Whole-stack vs. 64K retrieval on FastAPI</span>
+          </div>
+          <div id="retrieval-triptych-root"></div>
+          <div style="margin-block-start:var(--space-8);" id="fastapi-matrix-root"></div>
+        </div>
+
+        <div class="figure-wide figure-block" style="margin-block-start:var(--space-10);">
+          <div id="loc-matrix-root"></div>
+          <div class="figure-foot-link">
+            <a class="body-link-accent" href="https://github.com/yigitkucuk/zerogrep/blob/main/docs/PUBLIC_BENCHMARKS.md" target="_blank" rel="noreferrer">Full benchmark tables</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. In practice: transcript race, audit sweep, Claude Code -->
+      <section id="practice" aria-labelledby="practice-title" class="section">
+        <div class="prose section-divider">
+          <h2 id="practice-title" class="section-heading">In practice</h2>
+          <p class="section-lede">
+            Across ten merged FastAPI fixes checked against upstream <code class="inline-code">pytest</code>, the same agent passed <strong>7 of 10</strong> under both setups while cutting read calls from <strong>17.9</strong> to <strong>7.0</strong> (99.98% warm cache hit, zero unverified citations).
+          </p>
+        </div>
+
+        <div id="replay" class="figure-wide figure-block">
+          <div id="race-root"></div>
+        </div>
+
+        <div id="speed" class="figure-wide figure-block" style="margin-block-start:var(--space-12);">
+          <div class="dither-plate" aria-hidden="true">
+            <canvas data-dither="sweep-radar"></canvas>
+          </div>
+          <div id="speed-plot-root" style="margin-block-start:var(--space-6);"></div>
+        </div>
+
+        <div id="impact" class="prose" style="margin-block-start:var(--space-12);">
+          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-3);">
+            <h3 class="subsection-heading" style="margin:0;">
+              <span class="agent-inline"><svg viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude Code</span> paired A/B (n&nbsp;=&nbsp;23)
+            </h3>
+            <div class="zg-seg" id="impact-mode-toggle" role="group" aria-label="Paired A/B cohort">
+              <button type="button" class="zg-seg-btn is-active" data-mode="exhaustive" aria-pressed="true">Exhaustive (13)</button>
+              <button type="button" class="zg-seg-btn" data-mode="all" aria-pressed="false">All runs (23)</button>
+            </div>
+          </div>
+          <p class="section-lede" style="font-size:var(--text-body-sm);margin-block-start:var(--space-2);">
+            Isolated Claude Code (Claude Opus&nbsp;5.5, <code class="inline-code">effort=high</code>, <code class="inline-code">Read</code>/<code class="inline-code">Glob</code>/<code class="inline-code">Grep</code>) with and without ZeroGrep MCP. Across 13 exhaustive whole-repo tasks, tokens fell <strong>45.8%</strong> and total cost fell <strong>27.3%</strong> (including $0.79 SubQ) while raising audit F1 and strict precision; across 10 quick localization controls, native tools remain faster and higher-F1.
+          </p>
+        </div>
+        <div class="figure-wide" style="margin-block-start:var(--space-5);">
+          <div class="zg-impact-strip" id="impact-strip-root" style="margin-block-start:0;"></div>
+          <div id="impact-table-root" style="margin-block-start:var(--space-6);"><!-- ZG:SSR:OPUS_AB --></div>
+        </div>
+      </section>
+
+      <!-- How it works & prefix cache -->
+      <section id="how-it-works" aria-labelledby="how-title" class="section">
+        <div class="prose section-divider">
+          <h2 id="how-title" class="section-heading">How ZeroGrep works</h2>
+          <p class="section-lede">
+            Repacking a repository after every edit breaks the KV cache (48.7% hit rate, $1.43 across ten edits). ZeroGrep freezes the 2.54M-token base prefix in fixed byte order and appends edits as unified <code class="inline-code">&lt;delta&gt;</code> blocks at the tail: <strong>99.99%</strong> cache hit, <strong>$0.256</strong> total, and <strong>10 of 10</strong> edit-aware answers.
+          </p>
+        </div>
+
+        <div class="figure-wide">
+          <ol class="steps-list" id="arch-steps">
+            <li class="step-card" data-stage="1" tabindex="0">
+              <div class="step-card-title"><span class="step-card-num">01</span>Pack</div>
+              <p class="step-card-body">Docs, source, tests, git history, and dependencies serialize into one prompt in fixed byte order.</p>
+            </li>
+            <li class="step-card" data-stage="2" tabindex="0">
+              <div class="step-card-title"><span class="step-card-num">02</span>Append</div>
+              <p class="step-card-body">Local edits append as unified <code class="inline-code">&lt;delta&gt;</code> blocks, leaving the cached prefix byte-identical.</p>
+            </li>
+            <li class="step-card" data-stage="3" tabindex="0">
+              <div class="step-card-title"><span class="step-card-num">03</span>Route</div>
+              <p class="step-card-body">Snap&nbsp;1.3 routes each query in 0.23&nbsp;s median (395/396 single-shot) to the cheapest matching tool.</p>
+            </li>
+            <li class="step-card" data-stage="4" tabindex="0">
+              <div class="step-card-title"><span class="step-card-num">04</span>Verify</div>
+              <p class="step-card-body">Every cited path and line span is checked on disk. Mismatches are shifted or stripped (0 ungrounded).</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="figure-wide figure-block">
+          <div class="dither-plate" aria-hidden="true">
+            <canvas data-dither="memory-horizon"></canvas>
+          </div>
+          <div style="margin-block-start:var(--space-3);">
+            <div class="arch-diagram" id="arch-diagram">
+            <svg viewBox="0 0 824 156" fill="none" role="img" aria-label="ZeroGrep architecture: five-tier frozen prefix plus append-only diff tail feeding the Snap router, Savant model, and disk verifier before returning citations to the MCP client.">
+              <g class="arch-stage" data-stage="1">
+              <!-- Frozen prefix container -->
+              <rect x="8" y="28" width="328" height="72" stroke="var(--line-strong)" stroke-width="1" fill="var(--bg-page)"/>
+              <text x="8" y="18" font-family="Geist Mono Variable, monospace" font-size="10.5" fill="var(--ink-tertiary)" style="text-transform:uppercase;letter-spacing:0.04em;">Frozen prefix · 2.54M tokens (SHA-256 stable)</text>
+              <rect x="16" y="40" width="66" height="48" fill="var(--chart-tier-1)"/>
+              <text x="49" y="68" text-anchor="middle" font-family="Geist Mono Variable, monospace" font-size="10" fill="var(--ink-inverse)">T1 Docs</text>
+              <rect x="84" y="40" width="46" height="48" fill="var(--chart-tier-2)"/>
+              <text x="107" y="68" text-anchor="middle" font-family="Geist Mono Variable, monospace" font-size="10" fill="var(--ink-inverse)">T2 Src</text>
+              <rect x="132" y="40" width="84" height="48" fill="var(--chart-tier-3)"/>
+              <text x="174" y="68" text-anchor="middle" font-family="Geist Mono Variable, monospace" font-size="10" fill="var(--ink-inverse)">T3 Tests</text>
+              <rect x="218" y="40" width="24" height="48" fill="var(--chart-tier-4)"/>
+              <text x="230" y="68" text-anchor="middle" font-family="Geist Mono Variable, monospace" font-size="9" fill="var(--ink-primary)">T4</text>
+              <rect x="244" y="40" width="84" height="48" fill="var(--chart-tier-5)"/>
+              <text x="286" y="68" text-anchor="middle" font-family="Geist Mono Variable, monospace" font-size="10" fill="var(--ink-primary)">T5 Deps</text>
+              </g>
+
+              <g class="arch-stage" data-stage="2">
+              <!-- Append-only delta tail -->
+              <rect x="344" y="28" width="84" height="72" stroke="var(--chart-zg-primary)" stroke-width="1" fill="var(--bg-accent-subtle)"/>
+              <text x="344" y="18" font-family="Geist Mono Variable, monospace" font-size="10.5" fill="var(--ink-accent)" style="text-transform:uppercase;letter-spacing:0.04em;">Diff tail</text>
+              <rect x="352" y="40" width="20" height="48" fill="var(--chart-delta-1)"/>
+              <rect x="375" y="40" width="20" height="48" fill="var(--chart-delta-2)"/>
+              <rect x="398" y="40" width="22" height="48" fill="var(--chart-zg-primary)"/>
+              <text x="409" y="68" text-anchor="middle" font-family="Geist Mono Variable, monospace" font-size="10" fill="var(--ink-on-accent)">ΔN</text>
+              </g>
+
+              <!-- Flow arrows -->
+              <line x1="428" y1="64" x2="466" y2="64" stroke="var(--chart-zg-primary)" stroke-width="1.5" class="arch-flow-line"/>
+              <path d="M462 59.5 468 64 462 68.5" stroke="var(--chart-zg-primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <g class="arch-stage" data-stage="3">
+              <!-- Gate 0 + 2 -->
+              <rect x="468" y="28" width="154" height="72" stroke="var(--line-strong)" stroke-width="1" fill="var(--bg-page)"/>
+              <text x="480" y="52" font-family="Geist Mono Variable, monospace" font-size="10" fill="var(--ink-accent)" style="text-transform:uppercase;letter-spacing:0.04em;">Gate 0 · 0.23 s</text>
+              <text x="480" y="70" font-family="Geist Variable, sans-serif" font-size="13" font-weight="500" fill="var(--ink-primary)">Snap 1.3 Router</text>
+              <text x="480" y="86" font-family="Geist Variable, sans-serif" font-size="11" fill="var(--ink-secondary)">ripgrep · ast · sweep · Savant</text>
+              </g>
+
+              <line x1="622" y1="64" x2="652" y2="64" stroke="var(--line-strong)" stroke-width="1.25"/>
+              <path d="M648 59.5 654 64 648 68.5" stroke="var(--line-strong)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <g class="arch-stage" data-stage="4">
+              <!-- Gate 1 verifier -->
+              <rect x="656" y="28" width="160" height="72" stroke="var(--ink-primary)" stroke-width="1" fill="var(--bg-page)"/>
+              <text x="668" y="52" font-family="Geist Mono Variable, monospace" font-size="10" fill="var(--status-pass)" style="text-transform:uppercase;letter-spacing:0.04em;">Gate 1 · Verified</text>
+              <text x="668" y="70" font-family="Geist Variable, sans-serif" font-size="13" font-weight="500" fill="var(--ink-primary)">Disk &amp; AST Check</text>
+              <text x="668" y="86" font-family="Geist Variable, sans-serif" font-size="11" fill="var(--ink-secondary)">0 ungrounded delivered</text>
+              </g>
+
+              <!-- Grounding ledger footnote inside diagram -->
+              <text x="8" y="132" font-family="Geist Mono Variable, monospace" font-size="10.5" fill="var(--ink-secondary)">
+                ContextBench span grounding (500 tasks, 8,044 checks): 7,775 exact · 16 shifted · 253 stripped · 96.9% raw rate · 0 ungrounded
+              </text>
+            </svg>
+          </div>
+          </div>
+        </div>
+
+        <div id="cache" class="figure-wide figure-block" style="margin-block-start:var(--space-10);">
+          <div id="cache-plot-root"></div>
+        </div>
+
+        <div class="prose">
+          <details class="zg-details">
+            <summary>
+              <span>Inspect all 16 MCP tools</span>
+              <span class="zg-det-meta">stdio · tree-sitter · 2 live resources</span>
+            </summary>
+            <p style="margin-block-end:var(--space-3);color:var(--ink-secondary);font-size:var(--text-body-sm);">
+              Also exposes <code class="inline-code">zerogrep://status</code> and <code class="inline-code">zerogrep://manifest</code>. Multi-language AST parsing uses <code class="inline-code">tree-sitter</code> for Go, Rust, JS/TS, Java, and C/C++.
+            </p>
+            <div class="table-scroll" style="margin-block-end:var(--space-4);">
+              <table class="booktabs" style="min-width:34rem;">
+              <colgroup>
+                <col style="width:34%" />
+                <col style="width:20%" />
+                <col style="width:46%" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Tool</th>
+                  <th scope="col">Backend</th>
+                  <th scope="col">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_surgical_brief</th><td style="color:var(--ink-secondary)">Savant 1.4</td><td>Returns files, lines, callers, tests, and past commits relevant to a fix.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_blast_radius</th><td style="color:var(--ink-secondary)">Savant 1.4</td><td>Traces callers, schemas, docs, and tests affected by a change (defaults to git diff).</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_check_invariants</th><td style="color:var(--ink-secondary)">Savant 1.4</td><td>Surfaces unwritten repository conventions a change would break, with verified examples.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_git_archaeology</th><td style="color:var(--ink-secondary)">Savant 1.4</td><td>Explains why code exists from commits, bug fixes, and prior regressions.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_verify_change</th><td style="color:var(--ink-secondary)">Savant 1.4</td><td>Checks the current working-tree diff against the requested task.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_review_pr</th><td style="color:var(--ink-secondary)">Savant 1.4</td><td>Multi-roll whole-repository PR review with adversarial verification and vote counts.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_audit_security</th><td style="color:var(--ink-secondary)">Snap + Savant</td><td>Whole-repository vulnerability audit with attacker-reachability verification and CVSS severity.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_triage_commits</th><td style="color:var(--ink-secondary)">Snap + Savant</td><td>Screens a commit window for silent security fixes via joint comparative Repo RAM.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_hunt_bugs</th><td style="color:var(--ink-secondary)">Savant 1.4</td><td>Sharded whole-repository bug hunt returning verified, read-only unified diffs.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_locate</th><td style="color:var(--ink-secondary)">Snap + Savant</td><td>Ranks every file in a cold repository with graph and co-change expansion (precise reranks top 16).</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_spans</th><td style="color:var(--ink-secondary)">Savant 1.4</td><td>Extracts exact disk-verified line ranges and symbols across candidate files.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_sweep</th><td style="color:var(--ink-secondary)">Snap + Savant</td><td>Evaluates every function against a plain-English rule in one parallel pass.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_smart_query</th><td style="color:var(--ink-secondary)">Snap 1.3</td><td>Routes any question to ripgrep, ast-grep, locate, sweep, or the matching Repo-RAM tool.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_warm</th><td style="color:var(--ink-secondary)">Savant 1.4</td><td>Pre-warms Savant’s server-side prefix cache for the current repository snapshot.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_compact</th><td style="color:var(--ink-secondary)">Local</td><td>Bakes accumulated diff tails into a fresh base snapshot.</td></tr>
+                <tr><th scope="row" class="cell-num cell-strong">zerogrep_cache_status</th><td style="color:var(--ink-secondary)">Local</td><td>Reports the current prefix hash, delta revision, cache hit rate, and cumulative spend.</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Reproduce & methodology -->
+      <section id="reproduce" aria-labelledby="reproduce-title" class="section">
+        <div class="prose section-divider">
+          <h2 id="reproduce-title" class="section-heading">Reproduction and trade-offs</h2>
+          <p class="section-lede">
+            Every figure on this page is generated directly from the JSON files committed under <code class="inline-code">results/</code>. The unit suite runs offline; re-running live benchmarks requires <code class="inline-code">SUBQ_API_KEY</code>.
+          </p>
+
+          <div class="code-frame">
+            <div class="code-frame-head">
+              <span class="code-frame-label">shell</span>
+            </div>
+            <div class="code-frame-body code-frame-body-compact">
+              <div class="code-frame-row">
+                <pre class="code-pre"><code><span class="syn-cmd">git</span> clone https://github.com/yigitkucuk/zerogrep
+<span class="syn-cmd">cd</span> zerogrep
+<span class="syn-cmd">make</span> init &amp;&amp; <span class="syn-cmd">make</span> test
+<span class="syn-cmd">make</span> bench-all MODE=<span class="syn-flag">--full</span>
+<span class="syn-cmd">make</span> bench-public SPLIT=test
+<span class="syn-cmd">make</span> bench-public-extra</code></pre>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy-text="git clone https://github.com/yigitkucuk/zerogrep&#10;cd zerogrep&#10;make init &amp;&amp; make test&#10;make bench-all MODE=--full&#10;make bench-public SPLIT=test&#10;make bench-public-extra"
+                  aria-label="Copy reproduction commands"
+                >
+                  <span class="copy-btn-icons" aria-hidden="true">
+                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.75l5 5 10-11"/></svg>
+                  </span>
+                  <span class="copy-btn-label">Copy</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <details class="zg-details" id="limitations">
+            <summary>
+              <span>Trade-offs and limits</span>
+              <span class="zg-det-meta">7 notes · latency, recall &amp; caps</span>
+            </summary>
+            <dl class="notes-list">
+            <div class="notes-row">
+              <dt>Claude Code A/B wall time</dt>
+              <dd>Across the 13 exhaustive paired Opus&nbsp;5.5 runs (<code class="inline-code">results/public_opus55_ab.json</code>), adding ZeroGrep cut tokens 45.8% and total cost 27.3% while increasing total wall-clock time 2.9× (1,840&nbsp;s → 5,379&nbsp;s), driven by multi-roll ReviewBench giant PRs (553&nbsp;s → 3,570&nbsp;s) and VulnBench audits (193&nbsp;s → 791&nbsp;s). On the 10 narrow localization controls, one FastAPI blast-radius task (<code class="inline-code">pr18</code>) hit the 600&nbsp;s timeout and wide localization cost slightly more ($0.96 → $1.23) with lower F1 (64.0% → 53.8%).</dd>
+            </div>
+            <div class="notes-row">
+              <dt>ReviewBench scoring &amp; time</dt>
+              <dd>ZeroGrep’s ReviewBench result is a single local run (mean 738&nbsp;s/PR; 192/219 PRs in full repo RAM, 27 oversized PRs via diff-plus-context) compared against official 3-round hosted means (55–973&nbsp;s/PR). Reports grounded metrics only; the 3,764 unmatched candidates across all severities were not classified for augmented precision/recall (strict precision lower bound 23.7%, strict F1 32.1%).</dd>
+            </div>
+            <div class="notes-row">
+              <dt>VulnBench latency</dt>
+              <dd>ZeroGrep v2 runs 3 parallel <code class="inline-code">high</code>-effort Savant&nbsp;1.4 passes plus 1 adversarial verifier (mean 406.0&nbsp;s/app) versus 1 isolated Claude Opus&nbsp;5.5 run (mean 42.6&nbsp;s/app). It trades wall-clock time for higher recall (97/108 vs. 93/108) and 5.2× lower total cost ($1.11 vs. $5.72).</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Large-repo sample size</dt>
+              <dd>Only 3 of the 20 VulnBench&nbsp;2.0 applications exceed 500K tokens (17 vulnerabilities total, 541K–634K tokens). Treat the +29.4&nbsp;pp recall gap (15/17 vs. 10/17) as directional until evaluated on a larger cohort.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>PR-review precision</dt>
+              <dd>On CodeReview50 (Kodus), ZeroGrep trades precision (44.5% vs. 74.2% GPT-6.3 Astra and 75.2% Kimi K3.1 Pro; 3.58 findings/PR) for recall (59.6% vs. 58.8% Astra) at $0.059/PR. On the Martian judge, 51.8 All F1 compares against the published references above (not a claim of first overall).</dd>
+            </div>
+            <div class="notes-row">
+              <dt>PatchlessBench recall</dt>
+              <dd>Under the strict 300&nbsp;s single-attempt cap, ZeroGrep leads on precision (63.2% vs. 57.6% GPT-6.2 Astra) while trailing on recall (34.3% vs. 54.3% on the same 40 public episodes); 3 episodes hit the deadline cutoff with 0 alerts.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Context cap &amp; cold fill</dt>
+              <dd>Repo&nbsp;RAM caps at 3.35M tokens (of Savant&nbsp;1.4’s 4M window) and requires a one-time cold fill (83.6&nbsp;s mean in Pillar&nbsp;3) amortized across the session. Requires a SubQ API key (<code class="inline-code">SUBQ_API_KEY</code>); very large monorepos use Snap&nbsp;1.3 cold-repo tools.</dd>
+            </div>
+            </dl>
+          </details>
+
+          <details class="zg-details">
+            <summary>
+              <span>Methodology notes</span>
+              <span class="zg-det-meta">9 notes · committed JSON</span>
+            </summary>
+            <dl class="notes-list">
+            <div class="notes-row">
+              <dt>GitHub ReviewBench</dt>
+              <dd>All 219 public PRs (187 repositories, 2,591 golden TPs: 179 high, 881 medium, 1,531 low) checked out from frozen <code class="inline-code">review-bench</code> mirrors with zero access to <code class="inline-code">golden/</code> during generation. Includes <code class="inline-code">k=2</code> low-effort Savant&nbsp;1.4 passes, mega-PR nodrop completion (14 PRs), Snap&nbsp;1.3 sibling propagation (4 PRs), and macro/residual verification (87 PRs); total cost $55.07 ($0.2515/PR). Matched locally with <code class="inline-code">claude-opus-5-5</code> using ReviewBench’s verbatim <code class="inline-code">MATCHER_SYSTEM_PROMPT</code> and <code class="inline-code">scorer.ts</code> §7.1 grounded formulas against published 3-round means fetched from <code class="inline-code">review-bench.ai</code> on December 18, 2026 (25 published configurations).</dd>
+            </div>
+            <div class="notes-row">
+              <dt>VulnBench 2.0</dt>
+              <dd>20 applications, 108 attacker-reachable vulnerabilities, graded with the unmodified <code class="inline-code">snyk-labs/snyk-vulnbench</code> TypeScript scorer. Each fixture is stripped of <code class="inline-code">POC.md</code> and oracle files. ZeroGrep runs 3 parallel <code class="inline-code">high</code>-effort Savant&nbsp;1.4 passes plus 1 adversarial verifier (mean 406.0&nbsp;s/app, $1.11 total). Claude Opus&nbsp;5.5 ran clean isolated (<code class="inline-code">claude -p</code>, zero MCP servers, <code class="inline-code">cwd="/tmp"</code>) on identical workspaces (mean 42.6&nbsp;s/app, $5.72 total). Large-repo split covers the 3 repos ≥500K tokens (17 vulns, 541K–634K tokens).</dd>
+            </div>
+            <div class="notes-row">
+              <dt>CodeReview50 &amp; PatchlessBench</dt>
+              <dd>CodeReview50 scores 50 real PRs on both Kodus (136 goldens, <code class="inline-code">claude-haiku-4-5</code> judge) and Martian (173 goldens, <code class="inline-code">claude-opus-4-5-20251101</code> judge) rubrics (1,630/1,630 pairs judged). ZeroGrep v2 runs native <code class="inline-code">n=5 high</code> Savant&nbsp;1.4 passes plus verifier ($0.0587/PR, 179 findings); higher recall (59.6%) comes with lower precision (44.5% vs. 74–75% leaderboard references). PatchlessBench evaluates 40 public episodes (8,000 commits, 35 silent fixes) on attempt 1 under a strict 300&nbsp;s deadline; 3 episodes hit deadline cutoffs and returned 0 alerts (left un-retried for fairness). Full-100 paper rows are a different split.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Scoring scope</dt>
+              <dd>Localization benchmarks evaluate identifying the relevant files or line spans, not generating patches. This page foregrounds headline metrics; every metric and confidence interval is stored in the repository.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Published baselines</dt>
+              <dd>Scores for external systems come from their respective papers or the live ContextBench leaderboard, recorded on December 15, 2026. On SWE-bench Lite, ZeroGrep excludes test files per the task prompt, while published papers report whole-repository search.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Zero-keyword subset</dt>
+              <dd>In the 20-PR FastAPI ablation, all seven arms ran Savant&nbsp;1.4. A changed file counts as zero-keyword when neither its file path nor its modified symbol names share a token with the request (15 of 20 PRs).</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Cold vs. warm setup</dt>
+              <dd>Prefix packing incurs a one-time cold fill (83.6&nbsp;s mean setup across the Pillar&nbsp;3 runs) that amortizes over subsequent edits and turns in the same session. Single-shot cold repos route through Snap&nbsp;1.3.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>LongBench v2</dt>
+              <dd>On LongBench&nbsp;v2 code-repository understanding (50 tasks, up to 3.05M tokens), raw Savant&nbsp;1.4 scored 72% (95% CI 60–84%; paper human experts: 44%) and ZeroGrep’s two-model mode scored 68%.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Model pairing</dt>
+              <dd>ZeroGrep Snap runs on Snap&nbsp;1.3 alone. Full <code class="inline-code">locate --precise</code> and sweep confirmation pair Snap&nbsp;1.3 with Savant&nbsp;1.4. All controlled search-agent and RAG baselines run on Savant&nbsp;1.4.</dd>
+            </div>
+          </dl>
+          </details>
+
+          <details class="zg-details" id="faq">
+            <summary>
+              <span>Frequently asked questions</span>
+              <span class="zg-det-meta">8 answers · pricing, agents &amp; limits</span>
+            </summary>
+            <dl class="notes-list">
+            <div class="notes-row">
+              <dt>What is ZeroGrep?</dt>
+              <dd>ZeroGrep is a free, MIT-licensed Python Model Context Protocol (MCP) server built by Yigit Kucuk (distinct from standalone CLI grep replacements). It connects to coding agents over stdio, freezes a repository, its dependencies, and its git history into one byte-stable prompt prefix on SubQ&nbsp;Savant&nbsp;1.4 and Snap&nbsp;1.3, appends local edits as unified diffs, and verifies every cited file and line range on disk.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>How is ZeroGrep different from RAG, ripgrep, or AST MCP servers like Serena?</dt>
+              <dd>Keyword search (ripgrep), 64K RAG, and symbol-index MCP servers retrieve small slices of a codebase by matching terms or AST links, which can miss files whose names or symbols share no words with the request. ZeroGrep keeps the entire repository in one cached prompt (up to 3.35M tokens) and still routes simple lookups to ripgrep or ast-grep in 0.23&nbsp;s via Snap&nbsp;1.3. On 20 held-out FastAPI changes, ZeroGrep found 71.1% of zero-keyword files versus 53.6% for 64K keyword RAG and 58.9% for the best search agent.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>How does ZeroGrep compare to GitHub Copilot Code Review, Greptile, Cursor Bugbot, Devin, and Qodo?</dt>
+              <dd>On GitHub ReviewBench (219 public PRs, 187 repositories), ZeroGrep ran as a single local pass ($0.25/PR, Claude Opus&nbsp;5.5 matcher) and reached #1 of 26 on high-severity grounded F<sub>0.5</sub> (90.0%), #1 on all-severity F<sub>0.5</sub> (76.3%), #1 on high + medium precision (97.0%), and #3 on high-severity F1 (79.7%), behind OhMyBug (83.0%) and Intent Review Agent (82.2%), and ahead of GitHub Copilot Code Review Max (75.7% F1), Codex GPT-5.6 Sol Max (70.2%), Qodo (68.3%), Devin (66.1%), Cursor Bugbot (60.9%), and Greptile (33.4%).</dd>
+            </div>
+            <div class="notes-row">
+              <dt>How much does ZeroGrep cost to run?</dt>
+              <dd>ZeroGrep itself is open source under the MIT license ($0, no per-seat fee). You pay only for your own SubQ API usage via <code class="inline-code">SUBQ_API_KEY</code>. Measured benchmark costs are $0.059/PR on CodeReview50 (72× cheaper than GPT-6.3 Astra at $4.21/PR), $0.25/PR on GitHub ReviewBench, $1.11 total across all 20 Snyk VulnBench&nbsp;2.0 applications (versus $5.72 for isolated Claude Opus&nbsp;5.5), and $0.026/query on SWE-bench Lite.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Which coding agents support ZeroGrep?</dt>
+              <dd>ZeroGrep runs over standard MCP stdio and exposes 16 tools plus 2 live resources (<code class="inline-code">zerogrep://status</code> and <code class="inline-code">zerogrep://manifest</code>). Ready-to-copy install commands are provided for Claude Code, OpenAI Codex, Cursor (including a one-click deeplink), Pi, and OpenCode, and it works with any MCP-compatible client.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Does ZeroGrep clone my repository or send code to an external API?</dt>
+              <dd>ZeroGrep does not create a separate clone on disk or upload to a persistent third-party index; it reads your local working tree directly and runs over local stdio. To compute semantic localization, reviews, or audits, it sends the serialized repository prefix and diff tail to the SubQ API using your own <code class="inline-code">SUBQ_API_KEY</code>. Local checks (ripgrep, ast-grep, disk verification, cache status, and compaction) run on your machine.</dd>
+            </div>
+            <div class="notes-row">
+              <dt>Why does ZeroGrep achieve a 99.99% prefix cache hit rate?</dt>
+              <dd>Repacking a repository after each edit shifts bytes inside the prompt and invalidates the server-side KV cache (48.7% hit rate and $1.43 across 10 live edits). ZeroGrep freezes the 2.54M-token five-tier base prefix in deterministic SHA-256-stable byte order and appends subsequent edits as unified <code class="inline-code">&lt;delta&gt;</code> blocks at the tail, preserving 99.99% cache hits ($0.256 total, 5.6× cheaper, and 10/10 edit-aware answers).</dd>
+            </div>
+            <div class="notes-row">
+              <dt>What are ZeroGrep’s current limits and context cap?</dt>
+              <dd>Whole-repository Repo RAM caps at 3.35M tokens (within Savant&nbsp;1.4’s 4M window) and requires a one-time cold fill (83.6&nbsp;s mean in Pillar&nbsp;3) that amortizes over subsequent edits in a session. Larger monorepos fall back to Snap&nbsp;1.3 cold-repository tools. On single-pass reviews, ZeroGrep can be slower in wall-clock time than lightweight diff bots (for example 406&nbsp;s/app on VulnBench&nbsp;2.0’s 3+1 parallel pass setup versus 42.6&nbsp;s/app for one isolated Opus&nbsp;5.5 pass).</dd>
+            </div>
+            </dl>
+          </details>
+
+          <a class="callout-strip" href="https://github.com/yigitkucuk/zerogrep" target="_blank" rel="noreferrer">
+            <div>
+              <div class="callout-strip-title">yigitkucuk/zerogrep</div>
+              <div class="callout-strip-sub">Source code, raw JSON traces, benchmark harness, and MIT license.</div>
+            </div>
+            <span class="callout-strip-action">
+              <span>View repository</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <div class="footer-dither-wrap" aria-hidden="true">
+        <canvas class="footer-dither-canvas" data-dither="footer-horizon"></canvas>
+      </div>
+      <div class="prose footer-grid">
+        <div>
+          <a class="brand" href="#top">
+            <svg width="16" height="19" viewBox="-0.9 -0.9 21.8 25.8" aria-hidden="true">
+              <path fill="#FFFFFF" fill-rule="evenodd" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" />
+              <path fill="#E9ECF1" d="M10 0V4.7L3.4 7.82ZM0 5.86 3.4 7.82 5.99 12 3.4 16.18ZM20 18.14 16.6 16.18 14.01 12 16.6 7.82ZM10 24V19.3L16.6 16.18Z" />
+              <path fill="#D3D8E0" d="M10 0 0 5.86 3.4 7.82ZM10 0 20 5.86 16.6 7.82ZM10 24 0 18.14 3.4 16.18ZM10 24 20 18.14 16.6 16.18Z" />
+              <path fill="none" stroke="#08090C" stroke-width="1.5" stroke-linejoin="round" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" />
+            </svg>
+            <span>ZeroGrep</span>
+          </a>
+          <p class="footer-meta">MIT licensed. Built on <a class="body-link" href="https://subq.ai/savant" target="_blank" rel="noreferrer">SubQ&nbsp;Savant&nbsp;1.4</a> and <a class="body-link" href="https://subq.ai/snap" target="_blank" rel="noreferrer">Snap&nbsp;1.3</a>.</p>
+        </div>
+        <div>
+          <div class="footer-col-title">Product</div>
+          <div class="footer-links">
+            <a class="footer-link" href="#install">Install MCP</a>
+            <a class="footer-link" href="#frontier">Security &amp; PR</a>
+            <a class="footer-link" href="#reviewbench">ReviewBench</a>
+            <a class="footer-link" href="#benchmarks">Benchmarks</a>
+            <a class="footer-link" href="#how-it-works">MCP tools</a>
+            <a class="footer-link" href="./system.html">Design system</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Resources</div>
+          <div class="footer-links">
+            <a class="footer-link" href="https://github.com/yigitkucuk/zerogrep" target="_blank" rel="noreferrer">GitHub</a>
+            <a class="footer-link" href="https://github.com/yigitkucuk/zerogrep/blob/main/docs/PUBLIC_BENCHMARKS.md" target="_blank" rel="noreferrer">PUBLIC_BENCHMARKS.md</a>
+            <a class="footer-link" href="./DESIGN.md">DESIGN.md</a>
+            <a class="footer-link" href="./llms.txt">llms.txt</a>
+            <a class="footer-link" href="./llms-full.txt">llms-full.txt</a>
+            <a class="footer-link" href="./sitemap.xml">sitemap.xml</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ZG:SCRIPTS -->
+    <script src="./data.js" defer></script>
+    <script src="./vendors.js" defer></script>
+    <script src="./charts.js" defer></script>
+    <script src="./field.js" defer></script>
+    <script src="./app.js" defer></script>
+    <!-- /ZG:SCRIPTS -->
+  </body>
+</html>

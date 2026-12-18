@@ -5,29 +5,12 @@
   "type": "module",
   "scripts": {
     "sync-data": "node scripts/sync-results.mjs",
-    "predev": "npm run sync-data",
-    "dev": "astro dev --host 127.0.0.1 --port 5178",
+    "check": "node --check scripts/sync-results.mjs scripts/build.mjs src/app.js src/charts.js src/field.js src/vendors.js",
     "prebuild": "npm run sync-data",
-    "build": "astro check && astro build",
-    "preview": "astro preview --host 127.0.0.1 --port 5178",
-    "typecheck": "astro check"
-  },
-  "dependencies": {
-    "@astrojs/check": "^0.9.6",
-    "@astrojs/react": "^7.1.10",
-    "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1",
-    "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.5.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "shiki": "^4.6.1",
-    "tailwindcss": "^4.3.5"
-  },
-  "devDependencies": {
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "typescript": "^5.9.3"
+    "build": "node scripts/build.mjs",
+    "predev": "npm run build",
+    "dev": "python3 -m http.server 5199 --bind 127.0.0.1 --directory dist",
+    "preview": "python3 -m http.server 5199 --bind 127.0.0.1 --directory dist",
+    "typecheck": "npm run check"
   }
 }

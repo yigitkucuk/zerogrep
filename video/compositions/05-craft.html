@@ -1,5 +1,5 @@
 <template id="scene-05-template">
-  <div id="v5" data-composition-id="scene-05" data-width="1920" data-height="1080" data-duration="8.70">
+  <div id="v5" data-composition-id="scene-05" data-width="1920" data-height="1080" data-duration="9.00">
     <style>
       #v5 {
         position: relative; width: 1920px; height: 1080px; overflow: hidden;
@@ -35,7 +35,6 @@
       }
       #v5 .bh-bot .bh-cap { color: #424549; }
 
-      /* Solid glowing cerulean delta slivers clicking onto the locked strata (nx 0.78 = 1498px) */
       #v5 .delta {
         position: absolute; top: 605px; width: 64px; height: 238px;
         background: linear-gradient(180deg, #1373d8 0%, #0d5bb2 100%);
@@ -46,32 +45,101 @@
       #v5 .d1 { left: 1516px; }
       #v5 .d2 { left: 1592px; background: linear-gradient(180deg, #3c8ee6 0%, #1373d8 100%); }
 
-      /* Part B: Wordless 25-vs-3 ray cinema */
-      #v5 svg.rays { position: absolute; inset: 0; width: 1920px; height: 1080px; }
-      #v5 .ray-lbl {
-        position: absolute; top: 852px; display: flex; justify-content: space-between;
-        align-items: baseline; width: 728px;
+      /* Part B: Real Claude Code (Opus 5.5) paired A/B (n = 13 exhaustive runs) */
+      #v5 .ab-head {
+        position: absolute; top: 88px; left: 154px; right: 154px;
+        display: flex; align-items: baseline; justify-content: space-between;
+        opacity: 0; transform: translateY(16px);
       }
-      #v5 .ray-lbl.l { left: 154px; }
-      #v5 .ray-lbl.r { left: 1037px; }
-      #v5 .rl-name { font-size: 40px; font-weight: 500; letter-spacing: -0.025em; color: #606368; }
-      #v5 .ray-lbl.r .rl-name { color: #0d5bb2; font-weight: 600; }
-      #v5 .rl-stat {
-        font-family: 'Geist Mono', monospace; font-size: 30px; font-weight: 600;
-        color: #606368; font-variant-numeric: tabular-nums;
+      #v5 .ab-title {
+        display: inline-flex; align-items: center; gap: 18px;
+        font-size: 50px; font-weight: 500; letter-spacing: -0.03em; color: #08090c;
+        text-shadow: 0 0 24px rgba(247,246,244,0.98);
       }
-      #v5 .rl-stat .fail { color: #bf1825; margin-left: 14px; }
-      #v5 .rl-stat .pass { color: #156a3e; margin-left: 14px; }
-      #v5 .ray-sub {
-        position: absolute; top: 158px; left: 50%; transform: translateX(-50%);
-        font-family: 'Newsreader Display', Georgia, serif; font-size: 50px;
-        color: #111318; letter-spacing: -0.025em; white-space: nowrap;
+      #v5 .ab-title .v-ico { display: inline-flex; align-items: center; }
+      #v5 .ab-sub {
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 38px; color: #606368;
+        margin-left: 8px; font-weight: 400;
+      }
+      #v5 .ab-legend {
+        display: inline-flex; align-items: center; gap: 28px;
+        font-family: 'Geist Mono', monospace; font-size: 20px; color: #424549;
+      }
+      #v5 .ab-lg-item { display: inline-flex; align-items: center; gap: 10px; }
+      #v5 .ab-sw { width: 20px; height: 12px; display: inline-block; }
+      #v5 .ab-sw.base { background: rgba(17,19,24,0.24); }
+      #v5 .ab-sw.zg { background: #0d5bb2; }
+
+      #v5 .ab-bars {
+        position: absolute; left: 154px; right: 154px; top: 224px;
+        display: flex; flex-direction: column; gap: 38px;
+        background: rgba(247,246,244,0.82); padding: 12px 0;
+      }
+      #v5 .ab-row {
+        display: flex; flex-direction: column; gap: 12px;
+        opacity: 0; transform: translateY(16px);
+      }
+      #v5 .ab-row-top {
+        display: flex; justify-content: space-between; align-items: baseline;
+      }
+      #v5 .ab-lbl { font-size: 30px; font-weight: 500; color: #08090c; letter-spacing: -0.02em; }
+      #v5 .ab-lbl span { font-size: 22px; font-weight: 400; color: #606368; margin-left: 12px; }
+      #v5 .ab-delta {
+        font-family: 'Geist Mono', monospace; font-size: 46px; font-weight: 600;
+        color: #0d5bb2; letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+      }
+      #v5 .ab-pair { display: flex; flex-direction: column; gap: 9px; }
+      #v5 .ab-line {
+        display: grid; grid-template-columns: 1fr 164px; align-items: center; gap: 22px;
+      }
+      #v5 .ab-track { height: 28px; width: 100%; background: rgba(17,19,24,0.045); position: relative; }
+      #v5 .ab-fill {
+        position: absolute; inset: 0 auto 0 0; width: 100%;
+        transform-origin: left; transform: scaleX(0);
+      }
+      #v5 .ab-fill.base { background: rgba(17,19,24,0.24); }
+      #v5 .ab-fill.zg { background: linear-gradient(90deg, #0d5bb2 0%, #1373d8 100%); }
+      #v5 .ab-val {
+        font-family: 'Geist Mono', monospace; font-size: 24px; color: #606368;
+        text-align: right; font-variant-numeric: tabular-nums;
+      }
+      #v5 .ab-val.zg { color: #08090c; font-weight: 600; }
+
+      #v5 .ab-cohorts {
+        position: absolute; left: 154px; right: 154px; top: 734px;
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px;
+        border-top: 2px solid rgba(17,19,24,0.22); padding-top: 26px;
+        background: rgba(247,246,244,0.88);
+      }
+      #v5 .ab-c {
+        display: flex; flex-direction: column; gap: 6px;
+        padding-left: 28px; border-left: 1px solid rgba(17,19,24,0.12);
+        opacity: 0; transform: translateY(14px);
+      }
+      #v5 .ab-c:first-child { padding-left: 0; border-left: 0; }
+      #v5 .ab-c-name { font-size: 22px; color: #424549; font-weight: 500; }
+      #v5 .ab-c-num {
+        font-family: 'Geist Mono', monospace; font-size: 36px; font-weight: 600;
+        color: #0d5bb2; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+      }
+      #v5 .ab-c-sub { font-family: 'Geist Mono', monospace; font-size: 19px; color: #606368; }
+
+      #v5 .ab-foot {
+        position: absolute; bottom: 72px; left: 154px;
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 42px; color: #424549;
+        letter-spacing: -0.02em; opacity: 0;
+        text-shadow: 0 0 24px rgba(247,246,244,0.98);
+      }
+      #v5 .ab-foot strong { color: #08090c; font-weight: 400; }
+      #v5 .ab-note {
+        position: absolute; bottom: 82px; right: 154px;
+        font-family: 'Geist Mono', monospace; font-size: 19px; color: #606368; opacity: 0;
       }
     </style>
 
     <canvas class="art" id="v5-cv" width="1920" height="1080"></canvas>
 
-    <!-- Part A (0.0 -> 4.4s): Shatter vs. Lock -->
+    <!-- Part A (0.0 -> 4.3s): Shatter vs. Lock -->
     <div class="part" id="v5-a">
       <div class="band-head bh-top">
         <span class="bh-lbl">Repacking</span>
@@ -91,74 +159,103 @@
       <div class="delta d2" id="v5-d2">Δ2</div>
     </div>
 
-    <!-- Part B (4.4 -> 8.7s): 25 chaotic gray hops vs. 3 direct cerulean rays -->
+    <!-- Part B (4.3 -> 9.0s): Claude Code Opus 5.5 paired A/B (n = 13 exhaustive runs) -->
     <div class="part" id="v5-b">
-      <div class="ray-sub" id="v5-rs">Every citation verified on disk.</div>
-      <svg class="rays" id="v5-svg" viewBox="0 0 1920 1080" fill="none">
-        <!-- Left: 25-hop wandering gray path inside [180..855, 285..795] -->
-        <polyline id="v5-rg-path" points="518,540 290,340 740,320 340,680 620,410 220,560 790,710 460,300 810,490 260,760 590,620 380,430 710,360 240,440 660,750 490,380 820,610 310,600 540,770 410,330 760,440 280,500 640,560 430,720 720,650 370,510"
-          stroke="#64748b" stroke-width="2.4" stroke-linejoin="round" opacity="0.72" stroke-dasharray="10500" stroke-dashoffset="10500"/>
-        <g id="v5-rg-x" opacity="0">
-          <circle cx="370" cy="510" r="24" fill="#fdecec" stroke="#bf1825" stroke-width="2.5"/>
-          <path d="M361 501L379 519M379 501L361 519" stroke="#bf1825" stroke-width="3" stroke-linecap="square"/>
-        </g>
-
-        <!-- Right: 3 calm direct cerulean rays from (1401, 540) -->
-        <line id="v5-r1" x1="1401" y1="540" x2="1175" y2="375" stroke="#0d5bb2" stroke-width="3.6" stroke-dasharray="320" stroke-dashoffset="320"/>
-        <line id="v5-r2" x1="1401" y1="540" x2="1625" y2="415" stroke="#0d5bb2" stroke-width="3.6" stroke-dasharray="320" stroke-dashoffset="320"/>
-        <line id="v5-r3" x1="1401" y1="540" x2="1520" y2="710" stroke="#0d5bb2" stroke-width="3.6" stroke-dasharray="320" stroke-dashoffset="320"/>
-
-        <!-- Center ZeroGrep origin diamond -->
-        <rect x="1387" y="526" width="28" height="28" fill="#0d5bb2"/>
-        <polygon points="1401,532 1408,540 1401,548 1394,540" fill="#ffffff"/>
-
-        <!-- 3 emerald verified target rings -->
-        <g id="v5-t1" opacity="0">
-          <circle cx="1175" cy="375" r="28" fill="#e8f5ee" stroke="#156a3e" stroke-width="2.8"/>
-          <path d="M1164 375L1172 383L1187 368" stroke="#156a3e" stroke-width="3.2" stroke-linecap="square"/>
-        </g>
-        <g id="v5-t2" opacity="0">
-          <circle cx="1625" cy="415" r="28" fill="#e8f5ee" stroke="#156a3e" stroke-width="2.8"/>
-          <path d="M1614 415L1622 423L1637 408" stroke="#156a3e" stroke-width="3.2" stroke-linecap="square"/>
-        </g>
-        <g id="v5-t3" opacity="0">
-          <circle cx="1520" cy="710" r="28" fill="#e8f5ee" stroke="#156a3e" stroke-width="2.8"/>
-          <path d="M1509 710L1517 718L1532 703" stroke="#156a3e" stroke-width="3.2" stroke-linecap="square"/>
-        </g>
-      </svg>
-
-      <div class="ray-lbl l">
-        <span class="rl-name">ripgrep</span>
-        <span class="rl-stat">25 reads<span class="fail">failed</span></span>
+      <div class="ab-head" id="v5-ab-hd">
+        <div class="ab-title">
+          <span class="v-ico" data-v="claude" data-s="40"></span>
+          <span>Claude Code</span>
+          <span class="ab-sub">· Opus 5.5 paired A/B (n = 13)</span>
+        </div>
+        <div class="ab-legend">
+          <span class="ab-lg-item"><span class="ab-sw base"></span>Baseline</span>
+          <span class="ab-lg-item"><span class="ab-sw zg"></span>+ ZeroGrep</span>
+        </div>
       </div>
-      <div class="ray-lbl r">
-        <span class="rl-name">ZeroGrep</span>
-        <span class="rl-stat">3 reads<span class="pass">4,188 / 4,188</span></span>
+
+      <div class="ab-bars">
+        <div class="ab-row" id="v5-r1">
+          <div class="ab-row-top">
+            <span class="ab-lbl">Agent tokens<span>13 whole-repo tasks</span></span>
+            <span class="ab-delta">−45.8%</span>
+          </div>
+          <div class="ab-pair">
+            <div class="ab-line"><div class="ab-track"><div class="ab-fill base" data-s="1.00"></div></div><span class="ab-val">25.2M</span></div>
+            <div class="ab-line"><div class="ab-track"><div class="ab-fill zg" data-s="0.5418"></div></div><span class="ab-val zg">13.6M</span></div>
+          </div>
+        </div>
+
+        <div class="ab-row" id="v5-r2">
+          <div class="ab-row-top">
+            <span class="ab-lbl">Total cost<span>includes $0.79 SubQ</span></span>
+            <span class="ab-delta">−27.3%</span>
+          </div>
+          <div class="ab-pair">
+            <div class="ab-line"><div class="ab-track"><div class="ab-fill base" data-s="1.00"></div></div><span class="ab-val">$19.47</span></div>
+            <div class="ab-line"><div class="ab-track"><div class="ab-fill zg" data-s="0.7274"></div></div><span class="ab-val zg">$14.16</span></div>
+          </div>
+        </div>
+
+        <div class="ab-row" id="v5-r3">
+          <div class="ab-row-top">
+            <span class="ab-lbl">Tool calls<span>isolated Read · Glob · Grep</span></span>
+            <span class="ab-delta">−19.5%</span>
+          </div>
+          <div class="ab-pair">
+            <div class="ab-line"><div class="ab-track"><div class="ab-fill base" data-s="1.00"></div></div><span class="ab-val">467</span></div>
+            <div class="ab-line"><div class="ab-track"><div class="ab-fill zg" data-s="0.8051"></div></div><span class="ab-val zg">376</span></div>
+          </div>
+        </div>
       </div>
+
+      <div class="ab-cohorts">
+        <div class="ab-c" id="v5-c1">
+          <span class="ab-c-name">MCP SDK audit</span>
+          <span class="ab-c-num">−90.4% tokens</span>
+          <span class="ab-c-sub">31 cited vs. turn cap</span>
+        </div>
+        <div class="ab-c" id="v5-c2">
+          <span class="ab-c-name">VulnBench ≥500K</span>
+          <span class="ab-c-num">16 / 17 · 0 FP</span>
+          <span class="ab-c-sub">97.0% F1 · −63.9% tokens</span>
+        </div>
+        <div class="ab-c" id="v5-c3">
+          <span class="ab-c-name">ReviewBench giant PRs</span>
+          <span class="ab-c-num">76.9% strict P</span>
+          <span class="ab-c-sub">vs. 47.7% · −60.5% tokens</span>
+        </div>
+      </div>
+
+      <div class="ab-foot" id="v5-ab-ft">Same <strong>Opus 5.5</strong> model. <strong>45.8%</strong> fewer tokens, sharper findings.</div>
+      <div class="ab-note" id="v5-ab-nt">All 23 runs: −44.4% tokens · −25.0% cost</div>
     </div>
 
     <script>
       (function () {
         const root = document.querySelector('[data-composition-id="scene-05"]');
         const q = (s) => root.querySelector(s);
+        const V = window.__zgVendors;
+        root.querySelectorAll('[data-v]').forEach((el) => {
+          if (V) el.innerHTML = V.svg(el.dataset.v, Number(el.dataset.s || 36));
+        });
+
         const cv = q('#v5-cv');
         const naEl = q('#v5-na');
         const st = { t: 0 };
 
         const render = () => {
           if (!window.__zgArt) return;
-          if (st.t < 4.45) {
+          if (st.t < 4.28) {
             window.__zgArt.draw(cv, st.t, 'shatter-vs-lock', { cell: 15 });
           } else {
-            window.__zgArt.draw(cv, st.t - 4.45, 'constellation', { cell: 18 });
+            window.__zgArt.draw(cv, st.t - 4.28, 'constellation', { cell: 18 });
           }
-          // Deterministic naive cache drop during Part A edit pulses
           let nv = 99.9;
-          if (st.t >= 0.95 && st.t < 2.35) {
-            const u = Math.min(1, (st.t - 0.95) / 0.55);
+          if (st.t >= 0.90 && st.t < 2.20) {
+            const u = Math.min(1, (st.t - 0.90) / 0.52);
             nv = 99.9 - u * 27.4;
-          } else if (st.t >= 2.35) {
-            const u = Math.min(1, (st.t - 2.35) / 0.55);
+          } else if (st.t >= 2.20) {
+            const u = Math.min(1, (st.t - 2.20) / 0.52);
             nv = 72.5 - u * 23.8;
           }
           naEl.textContent = nv.toFixed(1) + '%';
@@ -166,28 +263,34 @@
         render();
 
         const tl = gsap.timeline({ paused: true });
-        tl.to(st, { t: 8.70, duration: 8.70, ease: 'none', onUpdate: render }, 0);
+        tl.to(st, { t: 9.00, duration: 9.00, ease: 'none', onUpdate: render }, 0);
 
         // Part A: Delta slivers snap smoothly onto locked ZeroGrep strata
-        tl.to(q('#v5-d1'), { opacity: 1, y: 0, duration: 0.48, ease: 'back.out(1.5)' }, 1.05);
-        tl.to(q('#v5-d2'), { opacity: 1, y: 0, duration: 0.48, ease: 'back.out(1.5)' }, 2.45);
+        tl.to(q('#v5-d1'), { opacity: 1, y: 0, duration: 0.46, ease: 'back.out(1.5)' }, 0.98);
+        tl.to(q('#v5-d2'), { opacity: 1, y: 0, duration: 0.46, ease: 'back.out(1.5)' }, 2.30);
 
-        // Flat crossfade Part A -> Part B at 4.30s
-        tl.to(q('#v5-a'), { opacity: 0, duration: 0.35, ease: 'power2.inOut' }, 4.20);
-        tl.set(q('#v5-a'), { visibility: 'hidden' }, 4.56);
-        tl.set(q('#v5-b'), { visibility: 'visible' }, 4.45);
-        tl.fromTo(q('#v5-b'), { opacity: 0 }, { opacity: 1, duration: 0.38 }, 4.45);
+        // Flat crossfade Part A -> Part B at 4.10s
+        tl.to(q('#v5-a'), { opacity: 0, duration: 0.34, ease: 'power2.inOut' }, 4.00);
+        tl.set(q('#v5-a'), { visibility: 'hidden' }, 4.36);
+        tl.set(q('#v5-b'), { visibility: 'visible' }, 4.26);
+        tl.fromTo(q('#v5-b'), { opacity: 0 }, { opacity: 1, duration: 0.34 }, 4.26);
 
-        // Part B: 25 frantic gray hops vs. 3 calm direct cerulean rays
-        tl.to(q('#v5-rg-path'), { attr: { 'stroke-dashoffset': 0 }, duration: 2.30, ease: 'none' }, 4.65);
-        tl.to(q('#v5-rg-x'), { opacity: 1, duration: 0.25 }, 6.90);
-
-        tl.to(q('#v5-r1'), { attr: { 'stroke-dashoffset': 0 }, duration: 0.48, ease: 'expo.out' }, 4.90);
-        tl.to(q('#v5-t1'), { opacity: 1, duration: 0.28 }, 5.26);
-        tl.to(q('#v5-r2'), { attr: { 'stroke-dashoffset': 0 }, duration: 0.48, ease: 'expo.out' }, 5.20);
-        tl.to(q('#v5-t2'), { opacity: 1, duration: 0.28 }, 5.56);
-        tl.to(q('#v5-r3'), { attr: { 'stroke-dashoffset': 0 }, duration: 0.48, ease: 'expo.out' }, 5.50);
-        tl.to(q('#v5-t3'), { opacity: 1, duration: 0.28 }, 5.86);
+        // Part B: Claude Code Opus 5.5 paired A/B bars & cohort proof
+        const o = 4.34;
+        tl.to(q('#v5-ab-hd'), { opacity: 1, y: 0, duration: 0.50, ease: 'expo.out' }, o);
+        ['#v5-r1', '#v5-r2', '#v5-r3'].forEach((sel, i) => {
+          const row = q(sel);
+          const t0 = o + 0.24 + i * 0.22;
+          tl.to(row, { opacity: 1, y: 0, duration: 0.44, ease: 'expo.out' }, t0);
+          row.querySelectorAll('.ab-fill').forEach((f, j) => {
+            tl.to(f, { scaleX: Number(f.dataset.s), duration: 0.72, ease: 'expo.out' }, t0 + 0.08 + j * 0.08);
+          });
+        });
+        ['#v5-c1', '#v5-c2', '#v5-c3'].forEach((sel, i) => {
+          tl.to(q(sel), { opacity: 1, y: 0, duration: 0.46, ease: 'expo.out' }, o + 1.18 + i * 0.14);
+        });
+        tl.to(q('#v5-ab-ft'), { opacity: 1, duration: 0.50, ease: 'power2.out' }, o + 1.68);
+        tl.to(q('#v5-ab-nt'), { opacity: 0.85, duration: 0.45 }, o + 1.82);
 
         window.__timelines = window.__timelines || {};
         window.__timelines['scene-05'] = tl;

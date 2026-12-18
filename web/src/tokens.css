@@ -1,0 +1,229 @@
+/*
+ * ZeroGrep Design System — Tokens
+ * Pure CSS custom properties. No preprocessor, no build step.
+ *
+ * Color space: sRGB-safe oklch() throughout, with optional Display-P3 chroma
+ * refinement inside @media (color-gamut: p3). Primitives live in the first
+ * block and are never referenced directly by components; components consume
+ * semantic tokens only.
+ */
+
+:root {
+  /* -------------------------------------------------------------------------
+   * 1. Primitives (never referenced directly by components)
+   * ---------------------------------------------------------------------- */
+
+  /* Warm archival paper & mineral-graphite neutral ramp */
+  --paper-100: oklch(0.972 0.0025 80);   /* #f7f6f4 */
+  --paper-0: oklch(1 0 0);               /* #ffffff */
+
+  --mineral-950: oklch(0.14 0.006 255);  /* #08090c */
+  --mineral-750: oklch(0.39 0.008 255);  /* #424549 */
+  --mineral-600: oklch(0.50 0.008 255);  /* #606368 */
+  --mineral-500: oklch(0.56 0.007 255);
+  --mineral-450: oklch(0.64 0.007 255);  /* #898c90 */
+  --mineral-300: oklch(0.80 0.005 255);  /* #bbbec1 */
+
+  /* Neutral alpha tints anchored to mineral-950 */
+  --mineral-a03: oklch(0.14 0.006 255 / 0.032);
+  --mineral-a05: oklch(0.14 0.006 255 / 0.056);
+  --mineral-a06: oklch(0.14 0.006 255 / 0.065);
+  --mineral-a11: oklch(0.14 0.006 255 / 0.11);
+  --mineral-a18: oklch(0.14 0.006 255 / 0.18);
+  --mineral-a26: oklch(0.14 0.006 255 / 0.26);
+  --mineral-a40: oklch(0.14 0.006 255 / 0.40);
+
+  /* Refined ZeroGrep cerulean-cobalt ramp (sRGB-verified, hue 252-256 deg) */
+  --cerulean-50: oklch(0.962 0.014 254);   /* #ebf3fd */
+  --cerulean-100: oklch(0.918 0.036 252);  /* #d3e6fc */
+  --cerulean-200: oklch(0.838 0.072 252);  /* #a8cef8 */
+  --cerulean-300: oklch(0.745 0.112 252);  /* #77b1f1 */
+  --cerulean-500: oklch(0.56 0.1751 255);  /* #1373d8 — 4.72:1 w/ white */
+  --cerulean-600: oklch(0.48 0.1554 256);  /* #0d5bb2 — 6.12:1 on paper */
+  --cerulean-700: oklch(0.395 0.1276 256); /* #084489 — 8.78:1 on paper */
+  --cerulean-a14: oklch(0.56 0.1751 255 / 0.14);
+  --cerulean-a28: oklch(0.56 0.1751 255 / 0.28);
+
+  /* Status primitives (only rendered statuses: pass / fail) */
+  --emerald-600: oklch(0.465 0.1062 155);  /* #156a3e — 6.10:1 on paper */
+  --vermilion-600: oklch(0.515 0.1965 25); /* #bf1825 — 5.75:1 on paper */
+
+  /* -------------------------------------------------------------------------
+   * 2. Semantic Roles — Surfaces, Ink, Lines, Accent, Status, Data
+   * ---------------------------------------------------------------------- */
+  --bg-page: var(--paper-100);
+  --bg-sheet: var(--paper-0);
+  --bg-tint: var(--mineral-a03);
+  --bg-tint-solid: color-mix(in oklch, var(--bg-page) 96.8%, var(--ink-primary));
+  --bg-tint-hover: var(--mineral-a05);
+  --bg-inverse: var(--mineral-950);
+  --bg-accent-subtle: var(--cerulean-50);
+  --bg-accent-wash: oklch(0.56 0.1751 255 / 0.08);
+  --bg-accent-solid: var(--cerulean-500);
+  --bg-accent-solid-hover: var(--cerulean-600);
+  --bg-selection: var(--cerulean-a14);
+
+  --ink-primary: var(--mineral-950);       /* 18.36:1 on --bg-page */
+  --ink-secondary: var(--mineral-750);     /* 8.85:1 on --bg-page */
+  --ink-tertiary: var(--mineral-600);      /* 5.53:1 on --bg-page */
+  --ink-muted: var(--mineral-450);         /* decorative / disabled only */
+  --ink-inverse: var(--paper-100);         /* 18.36:1 on --bg-inverse */
+  --ink-on-accent: var(--paper-0);         /* 4.72:1 on --bg-accent-solid */
+  --ink-accent: var(--cerulean-600);       /* 6.12:1 on --bg-page */
+  --ink-accent-hover: var(--cerulean-700); /* 8.78:1 on --bg-page */
+  --ink-accent-on-inverse: var(--cerulean-200);
+
+  --line-rail: var(--mineral-a06);
+  --line-subtle: var(--mineral-a11);
+  --line-hover: var(--mineral-a18);
+  --line-strong: var(--mineral-a26);
+  --line-tick: var(--mineral-a40);
+  --line-accent: var(--cerulean-a28);
+  --line-on-inverse: oklch(1 0 0 / 0.18);
+  --line-media: oklch(0 0 0 / 0.1);        /* pure black inset outline for media */
+
+  --status-pass: var(--emerald-600);
+  --status-fail: var(--vermilion-600);
+
+  /* Chart data ramp */
+  --chart-zg-primary: var(--cerulean-500);
+  --chart-zg-secondary: var(--cerulean-300);
+  --chart-zg-ink: var(--cerulean-600);
+  --chart-delta-1: var(--cerulean-200);
+  --chart-delta-2: var(--cerulean-300);
+  --chart-tier-1: var(--mineral-950);
+  --chart-tier-2: oklch(0.32 0.008 255);
+  --chart-tier-3: oklch(0.49 0.008 255);
+  --chart-tier-4: oklch(0.66 0.006 255);
+  --chart-tier-5: var(--mineral-300);
+  --chart-bar-strong: var(--mineral-500);
+  --chart-bar-mid: var(--mineral-450);
+  --chart-bar-light: var(--mineral-300);
+
+  /* Official model-maker brand primary & secondary bar stops */
+  --brand-claude-1: #D97757;
+  --brand-claude-2: #C46344;
+  --brand-openai-1: #181818;
+  --brand-openai-2: #000000;
+  --brand-snyk-1: #6E44A8;
+  --brand-snyk-2: #4C4A73;
+  --brand-kimi-1: #2A2D36;
+  --brand-kimi-2: #14161B;
+  --brand-meta-1: #7C55FE;
+  --brand-meta-2: #0457CB;
+  --brand-deepseek-1: #4D6BFE;
+  --brand-deepseek-2: #3A65C2;
+  --brand-mistral-1: #FFAF00;
+  --brand-mistral-2: #FA520F;
+  --brand-zhipu-1: #27272A;
+  --brand-zhipu-2: #111113;
+  --brand-gemini-1: #4285F4;
+  --brand-gemini-2: #1B6EF3;
+  --brand-qwen-1: #615CED;
+  --brand-qwen-2: #4A44D4;
+  --brand-minimax-1: #E24A7A;
+  --brand-minimax-2: #C73664;
+  --brand-sourcery-1: #FBB03B;
+  --brand-sourcery-2: #F7931E;
+  --brand-kodus-1: #1F1A42;
+  --brand-kodus-2: #111234;
+
+  /* Syntax tinting (light archival register, no black terminal slabs) */
+  --syn-cmd: var(--mineral-950);
+  --syn-flag: var(--cerulean-600);
+  --syn-str: var(--emerald-600);
+  --syn-key: var(--cerulean-700);
+  --syn-punct: var(--mineral-600);
+  --syn-comment: var(--mineral-600);
+
+  /* -------------------------------------------------------------------------
+   * 3. Typography
+   * ---------------------------------------------------------------------- */
+  --font-serif: 'Newsreader Display', 'Newsreader Fallback', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Geist Variable', 'Geist Fallback', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-display: clamp(2.25rem, 1.5rem + 2.4vw, 3.25rem); /* 36px -> 52px */
+  --text-h2: clamp(1.5rem, 1.25rem + 0.75vw, 1.875rem);    /* 24px -> 30px */
+  --text-h3: 1.0625rem;     /* 17px */
+  --text-body: 0.96875rem;  /* 15.5px */
+  --text-body-sm: 0.9375rem;/* 15px */
+  --text-ui: 0.875rem;      /* 14px */
+  --text-caption: 0.8125rem;/* 13px */
+  --text-meta: 0.75rem;     /* 12px */
+
+  --leading-display: 1.08;
+  --leading-heading: 1.2;
+  --leading-body: 1.58;
+  --leading-ui: 1.4;
+  --leading-code: 1.6;
+
+  --tracking-display: -0.03em;
+  --tracking-heading: -0.024em;
+  --tracking-ui: -0.005em;
+  --tracking-body: 0;
+  --tracking-mono-label: 0.04em;
+
+  /* -------------------------------------------------------------------------
+   * 4. Spacing, Layout & Geometry (4px base grid)
+   * ---------------------------------------------------------------------- */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+  --space-24: 6rem;     /* 96px */
+
+  /* Centered editorial reading measure + symmetrical wide figure breakout */
+  --measure-prose: 42.5rem;   /* 680px */
+  --measure-figure: 50rem;    /* 800px (clean clearance from left rail at 1280px+) */
+  --frame-max: 84rem;         /* 1344px outer architectural rail frame */
+  --gutter: clamp(1.25rem, 0.75rem + 2vw, 2.25rem);
+  --topbar-height: 3.25rem;   /* 52px on viewports < 1280px */
+  --topbar-sub-height: 2.25rem; /* 36px section link strip (42px on coarse pointers) */
+  --topbar-total: calc(var(--topbar-height) + var(--topbar-sub-height) + 2px);
+  --hero-top: 4rem;           /* 64px shared top datum for side rail & hero on >= 1280px */
+  --rail-width: 8.25rem;      /* 132px quiet left margin index on >= 1280px */
+
+  /* Sharp architectural radii (committed flat-surface strategy) */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+
+  /* Elevation — reserved strictly for floating tooltips/popovers */
+  --shadow-float:
+    0 0 0 1px oklch(0 0 0 / 0.08),
+    0 2px 6px -2px oklch(0 0 0 / 0.08),
+    0 8px 20px -6px oklch(0 0 0 / 0.08);
+
+  /* -------------------------------------------------------------------------
+   * 5. Motion (Emil Kowalski / Jakub Krehel standards)
+   * ---------------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-hover: ease;
+
+  --dur-press: 150ms;
+  --dur-tooltip: 140ms;
+  --dur-ui: 200ms;
+  --dur-swap: 220ms;
+  --dur-reveal: 420ms;
+  --dur-bar: 520ms;
+  --dur-draw: 520ms;
+
+  --press-scale: 0.97;
+}
+
+/* Optional Display-P3 chroma lift on capable screens */
+@media (color-gamut: p3) {
+  :root {
+    --cerulean-500: oklch(0.56 0.205 255);
+    --cerulean-600: oklch(0.48 0.180 256);
+  }
+}

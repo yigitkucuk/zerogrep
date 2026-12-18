@@ -20,7 +20,7 @@ jobs:
       - run: uv run zerogrep doctor --root .
 
   web:
-    name: Web Typecheck & Build
+    name: Web Check & Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,7 +30,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci
+      - run: npm run check
       - run: npm run build

@@ -96,10 +96,10 @@ readme:
 web-sync:        ## sync results/*.json -> web/src/data/{benchmarks,traces}.json + public/llms*.txt
 	cd web && npm run sync-data
 
-web-build:       ## typecheck and build the Astro launch site in web/
-	cd web && npm run build
+web-build:       ## syntax-check, sync, and build the zero-dependency static site in web/dist
+	cd web && npm run check && npm run build
 
-web-dev:         ## run the Astro launch site locally on http://127.0.0.1:5178
+web-dev:         ## build and serve the static site locally on http://127.0.0.1:5199
 	cd web && npm run dev
 
-check: lint test web-build  ## full offline verification: lint + pytest + Astro typecheck & build
+check: lint test web-build  ## full offline verification: lint + pytest + web syntax check & build

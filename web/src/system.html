@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ZeroGrep Design System — Specimen</title>
+    <meta name="description" content="Live token, typography, surface, and interaction specimen for the ZeroGrep design system." />
+    <link rel="canonical" href="https://yigitkucuk.com/zerogrep/system" />
+    <meta name="theme-color" content="#f7f6f4" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <!-- ZG:STYLES -->
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./system.css" />
+    <!-- /ZG:STYLES -->
+    <style>
+      .swatch-grid {
+        margin-block-start: var(--space-4);
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+        gap: var(--space-3);
+      }
+      .swatch {
+        border: 1px solid var(--line-subtle);
+        background-color: var(--bg-page);
+      }
+      .swatch-chip {
+        height: 3.5rem;
+        border-block-end: 1px solid var(--line-subtle);
+      }
+      .swatch-info {
+        padding: var(--space-2) var(--space-3);
+        font-family: var(--font-mono);
+        font-size: 0.71875rem;
+        line-height: 1.45;
+      }
+      .swatch-name {
+        color: var(--ink-primary);
+        font-weight: 500;
+      }
+      .swatch-val {
+        color: var(--ink-tertiary);
+      }
+      .type-row {
+        padding-block: var(--space-4);
+        border-block-end: 1px solid var(--line-subtle);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2);
+      }
+      .type-spec {
+        font-family: var(--font-mono);
+        font-size: 0.71875rem;
+        color: var(--ink-tertiary);
+      }
+      .controls-row {
+        margin-block-start: var(--space-4);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="rails" aria-hidden="true">
+      <div class="rails-frame">
+        <span class="rail-line rail-line-start"><span class="rail-progress"></span></span>
+        <span class="rail-line rail-line-end"></span>
+        <span class="rail-tick rail-tick-start"></span>
+        <span class="rail-tick rail-tick-end"></span>
+      </div>
+    </div>
+
+    <div class="hero-field-wrap" aria-hidden="true">
+      <canvas id="hero-field" class="hero-field-canvas"></canvas>
+    </div>
+
+    <main class="page-main">
+      <section class="hero prose">
+        <h1 class="hero-title hero-lead">ZeroGrep Design System</h1>
+        <div class="hero-meta-bar hero-support-1">
+          <span>Specimen · Pure HTML &amp; CSS · sRGB-safe OKLCH</span>
+          <a class="body-link" href="./">Back to product page</a>
+        </div>
+        <p class="hero-lead-copy hero-support-2">
+          Unified token and component specification documented in <code class="inline-code">DESIGN.md</code> and
+          implemented directly in <code class="inline-code">tokens.css</code> and
+          <code class="inline-code">system.css</code>. Zero build tools or runtime frameworks.
+        </p>
+      </section>
+
+      <section class="section prose">
+        <h2 class="section-heading">Color tokens</h2>
+        <p>
+          One warm archival paper ground, one mineral-graphite neutral ramp, one refined cerulean-cobalt accent ramp
+          (shifted subtly from <code class="inline-code">#0B84F3</code> to <code class="inline-code">#1373D8</code> /
+          <code class="inline-code">#0D5BB2</code> for AA legibility), and only the two status hues rendered in data.
+        </p>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-chip" style="background:var(--bg-page)"></div><div class="swatch-info"><div class="swatch-name">--bg-page</div><div class="swatch-val">#f7f6f4</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--bg-sheet)"></div><div class="swatch-info"><div class="swatch-name">--bg-sheet</div><div class="swatch-val">#ffffff</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--bg-tint)"></div><div class="swatch-info"><div class="swatch-name">--bg-tint</div><div class="swatch-val">ink / 3.2%</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--bg-accent-subtle)"></div><div class="swatch-info"><div class="swatch-name">--bg-accent-subtle</div><div class="swatch-val">#ebf3fd</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--ink-primary)"></div><div class="swatch-info"><div class="swatch-name">--ink-primary</div><div class="swatch-val">#08090c · 18.4:1</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--ink-secondary)"></div><div class="swatch-info"><div class="swatch-name">--ink-secondary</div><div class="swatch-val">#424549 · 8.9:1</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--ink-tertiary)"></div><div class="swatch-info"><div class="swatch-name">--ink-tertiary</div><div class="swatch-val">#606368 · 5.5:1</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--bg-accent-solid)"></div><div class="swatch-info"><div class="swatch-name">--bg-accent-solid</div><div class="swatch-val">#1373d8 · 4.7:1</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--ink-accent)"></div><div class="swatch-info"><div class="swatch-name">--ink-accent</div><div class="swatch-val">#0d5bb2 · 6.1:1</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--ink-accent-hover)"></div><div class="swatch-info"><div class="swatch-name">--ink-accent-hover</div><div class="swatch-val">#084489 · 8.8:1</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--status-pass)"></div><div class="swatch-info"><div class="swatch-name">--status-pass</div><div class="swatch-val">#156a3e · 6.1:1</div></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--status-fail)"></div><div class="swatch-info"><div class="swatch-name">--status-fail</div><div class="swatch-val">#bf1825 · 5.8:1</div></div></div>
+        </div>
+      </section>
+
+      <section class="section prose">
+        <h2 class="section-heading">Typography triad</h2>
+        <div class="type-row">
+          <div style="font-family:var(--font-serif);font-size:var(--text-display);line-height:var(--leading-display);letter-spacing:var(--tracking-display);">Give your coding agent the whole repository.</div>
+          <div class="type-spec">Display · Newsreader Display (48pt opsz) · 400 · 36–52px · lh 1.08 · -0.03em · 22 KB</div>
+        </div>
+        <div class="type-row">
+          <div style="font-family:var(--font-sans);font-size:var(--text-h2);font-weight:500;line-height:var(--leading-heading);letter-spacing:var(--tracking-heading);">Ranked #1 on three public benchmarks.</div>
+          <div class="type-spec">Heading 2 · Geist Variable · 500 · 24–30px · lh 1.2 · -0.024em</div>
+        </div>
+        <div class="type-row">
+          <div style="font-family:var(--font-sans);font-size:var(--text-body);line-height:var(--leading-body);color:var(--ink-secondary);">Append-only unified diffs keep the 2.54M-token base prefix byte-identical across consecutive edits, holding a 99.99% cache hit rate over ten turns.</div>
+          <div class="type-spec">Body · Geist Variable · 400 · 15.5px · lh 1.58 · 0em · max 62ch</div>
+        </div>
+        <div class="type-row">
+          <div style="font-family:var(--font-mono);font-size:var(--text-meta);font-variant-numeric:tabular-nums;color:var(--ink-tertiary);">2026.12.18 · 90.0% · 89.1% · 93.0% · 40.5 · 99.99% · $0.0259 · 26.3 s</div>
+          <div class="type-spec">Metadata &amp; Numerals · Geist Mono Variable · 400 · 12px · tabular-nums</div>
+        </div>
+      </section>
+
+      <section class="section prose">
+        <h2 class="section-heading">Interactive controls</h2>
+        <div class="controls-row">
+          <button type="button" class="btn-outline">Outline action</button>
+          <button type="button" class="btn-solid">Primary action</button>
+          <button type="button" class="copy-btn" data-copy-text="uvx --from git+https://github.com/yigitkucuk/zerogrep zerogrep serve-mcp">
+            <span class="copy-btn-icons" aria-hidden="true">
+              <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.75l5 5 10-11"/></svg>
+            </span>
+            <span class="copy-btn-label">Copy</span>
+          </button>
+        </div>
+        <div class="controls-row">
+          <div class="tab-strip" data-clip-tabs>
+            <div class="tab-list" role="tablist" aria-label="Sample metric">
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" tabindex="0">Cache hit</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" tabindex="-1">Cumulative cost</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" tabindex="-1">First token</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ZG:SCRIPTS -->
+    <script src="./field.js" defer></script>
+    <!-- /ZG:SCRIPTS -->
+    <script>
+      // Minimal standalone wiring for specimen controls
+      document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(btn.dataset.copyText).catch(() => {});
+          btn.dataset.copied = 'true';
+          btn.querySelector('.copy-btn-label').textContent = 'Copied';
+          clearTimeout(btn._t);
+          btn._t = setTimeout(() => {
+            delete btn.dataset.copied;
+            btn.querySelector('.copy-btn-label').textContent = 'Copy';
+          }, 1600);
+        });
+      });
+      document.querySelectorAll('[data-clip-tabs]').forEach((strip) => {
+        const list = strip.querySelector('.tab-list');
+        const overlay = list.cloneNode(true);
+        overlay.className = 'tab-list-overlay';
+        overlay.removeAttribute('role');
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.querySelectorAll('button').forEach((b) => { b.tabIndex = -1; b.removeAttribute('id'); });
+        strip.appendChild(overlay);
+        const btns = [...list.querySelectorAll('[role="tab"]')];
+        const sync = (instant) => {
+          const active = btns.find((b) => b.getAttribute('aria-selected') === 'true') || btns[0];
+          const sr = list.getBoundingClientRect();
+          const br = active.getBoundingClientRect();
+          if (instant) overlay.setAttribute('data-instant', '');
+          else overlay.removeAttribute('data-instant');
+          overlay.style.clipPath = `inset(${br.top - sr.top}px ${sr.right - br.right}px ${sr.bottom - br.bottom}px ${br.left - sr.left}px)`;
+          strip.setAttribute('data-ready', '');
+        };
+        btns.forEach((b) => b.addEventListener('click', () => {
+          btns.forEach((x) => { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); x.tabIndex = x === b ? 0 : -1; });
+          sync(false);
+        }));
+        requestAnimationFrame(() => sync(true));
+        window.addEventListener('resize', () => sync(true));
+      });
+    </script>
+  </body>
+</html>

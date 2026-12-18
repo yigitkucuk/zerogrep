@@ -1,5 +1,5 @@
 <template id="scene-04-template">
-  <div id="v4" data-composition-id="scene-04" data-width="1920" data-height="1080" data-duration="6.90">
+  <div id="v4" data-composition-id="scene-04" data-width="1920" data-height="1080" data-duration="6.60">
     <style>
       #v4 {
         position: relative; width: 1920px; height: 1080px; overflow: hidden;
@@ -86,11 +86,11 @@
         </div>
 
         <div class="band" id="v4-b3">
-          <div class="wash" style="width:93.4%"></div>
+          <div class="wash" style="width:93.0%"></div>
           <span class="tick" style="left:89.8%"></span>
           <span class="bn">Loc-Bench V1</span>
           <span class="rk">#1</span>
-          <span class="val">93.4%</span>
+          <span class="val">93.0%</span>
           <span class="vs"><span class="word">ahead of</span><span class="v-ico" data-v="salesforce"></span><span class="rname">SweRankLLM</span><span class="rval">89.8%</span></span>
         </div>
 
@@ -120,7 +120,7 @@
         render();
 
         const tl = gsap.timeline({ paused: true });
-        tl.to(st, { t: 6.90, duration: 6.90, ease: 'none', onUpdate: render }, 0);
+        tl.to(st, { t: 6.60, duration: 6.60, ease: 'none', onUpdate: render }, 0);
         tl.fromTo(q('#v4-hd'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.72, ease: 'expo.out' }, 0.08);
 
         ['#v4-b1', '#v4-b2', '#v4-b3', '#v4-b4'].forEach((sel, i) => {
