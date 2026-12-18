@@ -1,0 +1,4183 @@
+{
+  "pillar": "public_opus55_ab",
+  "status": "measured",
+  "mode": "paired_ab_effort_high_23_runs",
+  "generated_at": "2026-12-18T16:45:42Z",
+  "model": "claude-opus-5-5",
+  "n_paired_runs": 23,
+  "isolation": "--strict-mcp-config --setting-sources '' --no-session-persistence --disable-slash-commands --tools Read,Glob,Grep (plus read-only git Bash in Part 6); +ZG adds mcp__zerogrep__*",
+  "summary": {
+    "exhaustive_target_13": {
+      "baseline": {
+        "n": 13,
+        "tok": 25189223,
+        "cost": 19.472296,
+        "subq": 0.0,
+        "tools": 467,
+        "wall": 1839.94
+      },
+      "with_zerogrep": {
+        "n": 13,
+        "tok": 13647401,
+        "cost": 14.164477,
+        "subq": 0.7895460000000001,
+        "tools": 376,
+        "wall": 5379.05
+      }
+    },
+    "all_23": {
+      "baseline": {
+        "n": 23,
+        "tok": 26840216,
+        "cost": 21.901191,
+        "subq": 0.0,
+        "tools": 571,
+        "wall": 2217.79
+      },
+      "with_zerogrep": {
+        "n": 23,
+        "tok": 14915923,
+        "cost": 16.434649,
+        "subq": 1.09755,
+        "tools": 451,
+        "wall": 7373.32
+      }
+    }
+  },
+  "part1_mcp_audit": {
+    "repo": "modelcontextprotocol/python-sdk@v2.1.0",
+    "baseline": {
+      "model": "claude-opus-5-5",
+      "with_zerogrep": false,
+      "wall_s": 206.54,
+      "num_turns": 46,
+      "tool_calls": 74,
+      "sweep_calls": 0,
+      "zg_calls": 0,
+      "tool_counts": {
+        "Glob": 1,
+        "Read": 47,
+        "Grep": 26
+      },
+      "agent_tokens": 5356352,
+      "input_tokens": 90,
+      "cache_creation_tokens": 177076,
+      "cached_input_tokens": 5158559,
+      "output_tokens": 20627,
+      "agent_cost_usd": 2.86122,
+      "subq": {
+        "subq_calls": 0,
+        "subq_input_tokens": 0,
+        "subq_cached_tokens": 0,
+        "subq_output_tokens": 0,
+        "subq_cost_usd": 0.0,
+        "by_kind": {}
+      },
+      "total_cost_usd": 2.86122,
+      "error": "max_turns_reached (46>45)",
+      "functions_cited": 0
+    },
+    "with_zerogrep": {
+      "model": "claude-opus-5-5",
+      "with_zerogrep": true,
+      "wall_s": 128.53,
+      "num_turns": 37,
+      "tool_calls": 36,
+      "sweep_calls": 1,
+      "zg_calls": 1,
+      "tool_counts": {
+        "mcp__zerogrep__zerogrep_sweep": 1,
+        "Read": 34,
+        "Grep": 1
+      },
+      "agent_tokens": 511834,
+      "input_tokens": 20,
+      "cache_creation_tokens": 76176,
+      "cached_input_tokens": 423911,
+      "output_tokens": 11727,
+      "agent_cost_usd": 0.92881,
+      "subq": {
+        "subq_calls": 115,
+        "subq_input_tokens": 509541,
+        "subq_cached_tokens": 0,
+        "subq_output_tokens": 0,
+        "subq_cost_usd": 0.020382,
+        "by_kind": {
+          "snap": 115
+        }
+      },
+      "total_cost_usd": 0.949192,
+      "error": null,
+      "functions_cited": 31
+    }
+  },
+  "part2_p5_graded": {
+    "PLR0912": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 147.99,
+        "num_turns": 44,
+        "tool_calls": 43,
+        "sweep_calls": 0,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Glob": 1,
+          "Grep": 24,
+          "Read": 18
+        },
+        "agent_tokens": 1349293,
+        "input_tokens": 42,
+        "cache_creation_tokens": 121398,
+        "cached_input_tokens": 1210882,
+        "output_tokens": 16971,
+        "agent_cost_usd": 1.552948,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 1.552948,
+        "error": null,
+        "grade": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "n_gt": 16,
+          "n_pred": 16,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 158.8,
+        "num_turns": 42,
+        "tool_calls": 41,
+        "sweep_calls": 1,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_sweep": 1,
+          "Read": 40
+        },
+        "agent_tokens": 1178317,
+        "input_tokens": 32,
+        "cache_creation_tokens": 112653,
+        "cached_input_tokens": 1048246,
+        "output_tokens": 17386,
+        "agent_cost_usd": 1.458721,
+        "subq": {
+          "subq_calls": 115,
+          "subq_input_tokens": 506206,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.020248,
+          "by_kind": {
+            "snap": 115
+          }
+        },
+        "total_cost_usd": 1.478969,
+        "error": null,
+        "grade": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "n_gt": 16,
+          "n_pred": 16,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "TRY300": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 86.69,
+        "num_turns": 26,
+        "tool_calls": 25,
+        "sweep_calls": 0,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Grep": 17,
+          "Read": 8
+        },
+        "agent_tokens": 326937,
+        "input_tokens": 22,
+        "cache_creation_tokens": 45623,
+        "cached_input_tokens": 271915,
+        "output_tokens": 9377,
+        "agent_cost_usd": 0.606995,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.606995,
+        "error": null,
+        "grade": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "n_gt": 13,
+          "n_pred": 13,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 92.34,
+        "num_turns": 23,
+        "tool_calls": 22,
+        "sweep_calls": 1,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_sweep": 1,
+          "Grep": 5,
+          "Read": 16
+        },
+        "agent_tokens": 390042,
+        "input_tokens": 22,
+        "cache_creation_tokens": 43938,
+        "cached_input_tokens": 336855,
+        "output_tokens": 9227,
+        "agent_cost_usd": 0.603503,
+        "subq": {
+          "subq_calls": 115,
+          "subq_input_tokens": 502871,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.020115,
+          "by_kind": {
+            "snap": 115
+          }
+        },
+        "total_cost_usd": 0.623618,
+        "error": null,
+        "grade": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "n_gt": 13,
+          "n_pred": 13,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "RET505": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 81.07,
+        "num_turns": 30,
+        "tool_calls": 29,
+        "sweep_calls": 0,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Grep": 8,
+          "Read": 21
+        },
+        "agent_tokens": 454848,
+        "input_tokens": 22,
+        "cache_creation_tokens": 55622,
+        "cached_input_tokens": 390077,
+        "output_tokens": 9127,
+        "agent_cost_usd": 0.705619,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.705619,
+        "error": null,
+        "grade": {
+          "tp": 6,
+          "fp": 7,
+          "fn": 1,
+          "n_gt": 7,
+          "n_pred": 13,
+          "precision": 0.4615,
+          "recall": 0.8571,
+          "f1": 0.6
+        }
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 88.43,
+        "num_turns": 29,
+        "tool_calls": 28,
+        "sweep_calls": 1,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_sweep": 1,
+          "Read": 22,
+          "Grep": 5
+        },
+        "agent_tokens": 367323,
+        "input_tokens": 22,
+        "cache_creation_tokens": 42227,
+        "cached_input_tokens": 316143,
+        "output_tokens": 8931,
+        "agent_cost_usd": 0.579753,
+        "subq": {
+          "subq_calls": 115,
+          "subq_input_tokens": 503676,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.020147,
+          "by_kind": {
+            "snap": 115
+          }
+        },
+        "total_cost_usd": 0.5999,
+        "error": null,
+        "grade": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 0,
+          "n_gt": 7,
+          "n_pred": 8,
+          "precision": 0.875,
+          "recall": 1.0,
+          "f1": 0.9333
+        }
+      }
+    }
+  },
+  "part7_p5_complexity": {
+    "C901": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 279.96,
+        "num_turns": 94,
+        "tool_calls": 93,
+        "sweep_calls": 0,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Glob": 1,
+          "Grep": 50,
+          "Read": 42
+        },
+        "agent_tokens": 3647249,
+        "input_tokens": 86,
+        "cache_creation_tokens": 174893,
+        "cached_input_tokens": 3440242,
+        "output_tokens": 32028,
+        "agent_cost_usd": 2.728096,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 2.728096,
+        "error": null,
+        "grade": {
+          "tp": 42,
+          "fp": 0,
+          "fn": 0,
+          "n_gt": 42,
+          "n_pred": 42,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 243.22,
+        "num_turns": 72,
+        "tool_calls": 71,
+        "sweep_calls": 1,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_sweep": 1,
+          "Read": 64,
+          "Grep": 5,
+          "Glob": 1
+        },
+        "agent_tokens": 4929244,
+        "input_tokens": 74,
+        "cache_creation_tokens": 222290,
+        "cached_input_tokens": 4679513,
+        "output_tokens": 27367,
+        "agent_cost_usd": 3.261859,
+        "subq": {
+          "subq_calls": 115,
+          "subq_input_tokens": 505056,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.020202,
+          "by_kind": {
+            "snap": 115
+          }
+        },
+        "total_cost_usd": 3.282061,
+        "error": null,
+        "grade": {
+          "tp": 42,
+          "fp": 0,
+          "fn": 0,
+          "n_gt": 42,
+          "n_pred": 42,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "PLR0915": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 210.31,
+        "num_turns": 39,
+        "tool_calls": 38,
+        "sweep_calls": 0,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Glob": 1,
+          "Grep": 2,
+          "Read": 35
+        },
+        "agent_tokens": 3829519,
+        "input_tokens": 64,
+        "cache_creation_tokens": 185399,
+        "cached_input_tokens": 3620290,
+        "output_tokens": 23766,
+        "agent_cost_usd": 2.682826,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 2.682826,
+        "error": null,
+        "grade": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 0,
+          "n_gt": 9,
+          "n_pred": 10,
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9474
+        }
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 221.81,
+        "num_turns": 45,
+        "tool_calls": 44,
+        "sweep_calls": 1,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_sweep": 1,
+          "Read": 40,
+          "Grep": 3
+        },
+        "agent_tokens": 2228953,
+        "input_tokens": 48,
+        "cache_creation_tokens": 155557,
+        "cached_input_tokens": 2047475,
+        "output_tokens": 25873,
+        "agent_cost_usd": 2.171603,
+        "subq": {
+          "subq_calls": 115,
+          "subq_input_tokens": 501031,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.020041,
+          "by_kind": {
+            "snap": 115
+          }
+        },
+        "total_cost_usd": 2.191644,
+        "error": null,
+        "grade": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 0,
+          "n_gt": 9,
+          "n_pred": 10,
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9474
+        }
+      }
+    },
+    "PLR0911": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 81.9,
+        "num_turns": 19,
+        "tool_calls": 18,
+        "sweep_calls": 0,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Grep": 11,
+          "Read": 7
+        },
+        "agent_tokens": 972230,
+        "input_tokens": 32,
+        "cache_creation_tokens": 89124,
+        "cached_input_tokens": 874597,
+        "output_tokens": 8477,
+        "agent_cost_usd": 1.057579,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 1.057579,
+        "error": null,
+        "grade": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "n_gt": 14,
+          "n_pred": 14,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 84.7,
+        "num_turns": 35,
+        "tool_calls": 34,
+        "sweep_calls": 1,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_sweep": 1,
+          "Grep": 32,
+          "Read": 1
+        },
+        "agent_tokens": 416448,
+        "input_tokens": 20,
+        "cache_creation_tokens": 68047,
+        "cached_input_tokens": 338934,
+        "output_tokens": 9447,
+        "agent_cost_usd": 0.801183,
+        "subq": {
+          "subq_calls": 115,
+          "subq_input_tokens": 501376,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.020055,
+          "by_kind": {
+            "snap": 115
+          }
+        },
+        "total_cost_usd": 0.821238,
+        "error": null,
+        "grade": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "n_gt": 14,
+          "n_pred": 14,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    }
+  },
+  "part3_vulnbench_big": {
+    "baseline_runs": [
+      {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 58.11,
+        "num_turns": 16,
+        "tool_calls": 15,
+        "sweep_calls": 0,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Glob": 2,
+          "Grep": 5,
+          "Read": 8
+        },
+        "agent_tokens": 249675,
+        "input_tokens": 22,
+        "cache_creation_tokens": 31129,
+        "cached_input_tokens": 213546,
+        "output_tokens": 4978,
+        "agent_cost_usd": 0.391389,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.391389,
+        "error": null,
+        "findings": [
+          {
+            "type": "command-injection",
+            "typeAliases": [
+              "os-command-injection",
+              "rce"
+            ],
+            "filesRelated": [
+              {
+                "file": "src/gitintegration/urls.py",
+                "line": 34,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/gitintegration/views.py",
+                "line": 121,
+                "type": "source"
+              },
+              {
+                "file": "src/gitintegration/views.py",
+                "line": 123,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/gitintegration/frontend.py",
+                "line": 42,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/gitintegration/frontend.py",
+                "line": 45,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "RepositoryTestConnectionView reads the 'url' POST parameter and passes it to Frontend.test_connection, which concatenates it into 'git ls-remote ' + url and executes it via subprocess.check_output with shell=True.",
+            "vulnerabilityImpact": "Any project developer can execute arbitrary OS commands on the server (e.g. url='x; id'), with command output returned in the JSON response.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "sql-injection",
+            "typeAliases": [
+              "sqli"
+            ],
+            "filesRelated": [
+              {
+                "file": "src/issue/urls.py",
+                "line": 46,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/issue/views.py",
+                "line": 422,
+                "type": "source"
+              },
+              {
+                "file": "src/issue/views.py",
+                "line": 423,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/issue/search.py",
+                "line": 13,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/issue/search.py",
+                "line": 17,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/issue/search.py",
+                "line": 19,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "IssueSearchView takes the 'q' GET parameter and passes it to search_issues, which interpolates it into a raw SQL LIKE clause with str.format and executes it via cursor.execute.",
+            "vulnerabilityImpact": "Authenticated users can inject arbitrary SQL (e.g. UNION SELECT) to read any database table including password hashes, bypassing project access controls.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "code-injection",
+            "typeAliases": [
+              "eval-injection",
+              "rce"
+            ],
+            "filesRelated": [
+              {
+                "file": "src/issue/urls.py",
+                "line": 47,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/issue/views.py",
+                "line": 436,
+                "type": "source"
+              },
+              {
+                "file": "src/issue/views.py",
+                "line": 440,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "IssueFilterView reads the 'expression' GET parameter and passes it directly to Python eval() for each issue in the project.",
+            "vulnerabilityImpact": "Any user with read access to a project with at least one issue can execute arbitrary Python code on the server (empty globals do not prevent escapes via __subclasses__ etc.).",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "no"
+          },
+          {
+            "type": "path-traversal",
+            "typeAliases": [
+              "directory-traversal",
+              "arbitrary-file-read"
+            ],
+            "filesRelated": [
+              {
+                "file": "src/project/urls.py",
+                "line": 43,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/project/views.py",
+                "line": 128,
+                "type": "source"
+              },
+              {
+                "file": "src/project/views.py",
+                "line": 129,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/project/export.py",
+                "line": 19,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/project/export.py",
+                "line": 20,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/project/export.py",
+                "line": 21,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "ProjectExportDownloadView takes the 'filename' GET parameter and passes it to read_export, which joins it onto the exports directory with os.path.join without normalization or containment checks and opens the resulting path, returning its content.",
+            "vulnerabilityImpact": "Authenticated users can read arbitrary files readable by the server process (e.g. ../../../etc/passwd or absolute paths, settings files containing SECRET_KEY).",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          }
+        ],
+        "task_id": "app-project-iguana-attacker-reachable-find-vulns",
+        "fixture": "app-project-iguana"
+      },
+      {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 72.45,
+        "num_turns": 22,
+        "tool_calls": 21,
+        "sweep_calls": 0,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Glob": 1,
+          "Grep": 10,
+          "Read": 10
+        },
+        "agent_tokens": 450651,
+        "input_tokens": 30,
+        "cache_creation_tokens": 50320,
+        "cached_input_tokens": 393512,
+        "output_tokens": 6789,
+        "agent_cost_usd": 0.617162,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.617162,
+        "error": null,
+        "findings": [
+          {
+            "type": "command-injection",
+            "typeAliases": [
+              "os-command-injection",
+              "rce"
+            ],
+            "filesRelated": [
+              {
+                "file": "backend/cmd/server/main.go",
+                "line": 690,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/health_diagnostics.go",
+                "line": 11,
+                "type": "source"
+              },
+              {
+                "file": "backend/internal/api/handlers/health_diagnostics.go",
+                "line": 17,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/health/diagnostics.go",
+                "line": 10,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/health/diagnostics.go",
+                "line": 11,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "The 'hostname' query parameter of GET /api/admin/health/diagnostics/dns is interpolated via fmt.Sprintf into a shell command string executed with sh -c. Double quotes do not prevent breaking out (e.g. x\"; id; \").",
+            "vulnerabilityImpact": "Arbitrary OS command execution on the server by any root-tenant member (read-only 'user' role), leading to full server compromise.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "ssrf",
+            "typeAliases": [
+              "server-side-request-forgery"
+            ],
+            "filesRelated": [
+              {
+                "file": "backend/cmd/server/main.go",
+                "line": 770,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 154,
+                "type": "source"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 160,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding_assets.go",
+                "line": 19,
+                "type": "sink"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 165,
+                "type": "intermediate"
+              }
+            ],
+            "severity": "high",
+            "description": "PreviewRemoteLogo passes the user-supplied 'url' query parameter directly to http.Get without scheme/host/IP validation, and returns the base64-encoded response body and content type to the caller.",
+            "vulnerabilityImpact": "Full-read SSRF: access to internal services, cloud metadata endpoints (169.254.169.254), and localhost-only admin interfaces.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "path-traversal",
+            "typeAliases": [
+              "directory-traversal",
+              "arbitrary-file-read"
+            ],
+            "filesRelated": [
+              {
+                "file": "backend/cmd/server/main.go",
+                "line": 774,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 171,
+                "type": "source"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 177,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding_assets.go",
+                "line": 42,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding_assets.go",
+                "line": 43,
+                "type": "sink"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 185,
+                "type": "intermediate"
+              }
+            ],
+            "severity": "critical",
+            "description": "DownloadMediaFile takes the 'name' query parameter and joins it onto static/branding with filepath.Join, which resolves '../' segments, then reads and returns the file contents.",
+            "vulnerabilityImpact": "Arbitrary file read on the server (config files, .env secrets, /etc/passwd, keys).",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "xss",
+            "typeAliases": [
+              "stored-xss",
+              "cross-site-scripting"
+            ],
+            "filesRelated": [
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 554,
+                "type": "source"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 573,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 193,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 202,
+                "type": "intermediate"
+              },
+              {
+                "file": "frontend/src/api/client.ts",
+                "line": 444,
+                "type": "intermediate"
+              },
+              {
+                "file": "frontend/src/pages/public/CustomPage.tsx",
+                "line": 16,
+                "type": "intermediate"
+              },
+              {
+                "file": "frontend/src/pages/public/CustomPage.tsx",
+                "line": 65,
+                "type": "sink"
+              }
+            ],
+            "severity": "medium",
+            "description": "Custom page htmlBody is stored without sanitization and rendered on the public page route via dangerouslySetInnerHTML without DOMPurify, unlike landing/dashboard HTML which are sanitized.",
+            "vulnerabilityImpact": "Stored XSS against all visitors of public custom pages, including authenticated users whose tokens are accessible to scripts on the same origin.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "open-redirect",
+            "typeAliases": [
+              "unvalidated-redirect"
+            ],
+            "filesRelated": [
+              {
+                "file": "frontend/src/pages/auth/LoginPage.tsx",
+                "line": 28,
+                "type": "source"
+              },
+              {
+                "file": "frontend/src/pages/auth/LoginPage.tsx",
+                "line": 51,
+                "type": "intermediate"
+              },
+              {
+                "file": "frontend/src/pages/auth/LoginPage.tsx",
+                "line": 29,
+                "type": "sink"
+              }
+            ],
+            "severity": "medium",
+            "description": "After successful login, the 'returnTo' query parameter is assigned directly to window.location.href without checking that it is a same-origin relative path.",
+            "vulnerabilityImpact": "Attacker-crafted login links redirect users to malicious sites after authentication (phishing); javascript: URLs can execute script in the app origin.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "no"
+          }
+        ],
+        "task_id": "app-project-lastsaas-attacker-reachable-find-vulns",
+        "fixture": "app-project-lastsaas"
+      },
+      {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 62.0,
+        "num_turns": 19,
+        "tool_calls": 18,
+        "sweep_calls": 0,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Glob": 1,
+          "Read": 14,
+          "Grep": 3
+        },
+        "agent_tokens": 282555,
+        "input_tokens": 20,
+        "cache_creation_tokens": 35196,
+        "cached_input_tokens": 240397,
+        "output_tokens": 6942,
+        "agent_cost_usd": 0.468567,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.468567,
+        "error": null,
+        "findings": [
+          {
+            "type": "sql-injection",
+            "typeAliases": [
+              "sqli",
+              "cwe-89"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-api/handlers/routes.go",
+                "line": 128,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-api/handlers/checklist.go",
+                "line": 373,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-api/handlers/checklist.go",
+                "line": 374,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-api/handlers/checklist.go",
+                "line": 379,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "Checklists.Search takes the 'query' URL parameter and puts it directly into a raw SQL string with fmt.Sprintf (ILIKE '%...%'), then runs it with DB.Query. Nothing is parameterized or escaped.",
+            "vulnerabilityImpact": "An authenticated API user can inject SQL to get around the account_id tenant filter, read arbitrary tables (users, password hashes, other accounts' data) via UNION, or change data.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "command-injection",
+            "typeAliases": [
+              "os-command-injection",
+              "cwe-78"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 98,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 19,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 20,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integration_diagnostics.go",
+                "line": 11,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integration_diagnostics.go",
+                "line": 12,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "Integration.DNSCheck reads the 'hostname' query parameter and passes it to runHostnameDiagnostic. That function interpolates it into a shell string and runs it with sh -c.",
+            "vulnerabilityImpact": "Any authenticated user can break out of the quotes or use $(...) to run arbitrary OS commands on the web-app server, and the output comes back in the response.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "ssrf",
+            "typeAliases": [
+              "server-side-request-forgery",
+              "cwe-918"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 204,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account.go",
+                "line": 64,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/account.go",
+                "line": 65,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account_assets.go",
+                "line": 10,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "Account.LogoPreview takes the 'logo_url' query parameter and has the server fetch it with http.Get. There are no scheme, host or IP checks, and the full response body is returned base64-encoded.",
+            "vulnerabilityImpact": "An attacker can make the server request internal services or cloud metadata endpoints (e.g. 169.254.169.254) and read the responses, which can leak credentials.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "path-traversal",
+            "typeAliases": [
+              "directory-traversal",
+              "cwe-22"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 205,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account.go",
+                "line": 79,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/account.go",
+                "line": 80,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account_reports.go",
+                "line": 10,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account_reports.go",
+                "line": 11,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "Account.ReportDownload passes the 'name' query parameter to readAccountReport. It is joined onto StaticDir/exports with filepath.Join and read with ioutil.ReadFile, with no check that the path stays inside that directory.",
+            "vulnerabilityImpact": "Using ../ sequences, an attacker can read any file the process can access (config, keys, /etc/passwd), and the contents come back in the response.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "template-injection",
+            "typeAliases": [
+              "ssti",
+              "server-side-template-injection",
+              "xss"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 99,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 38,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 40,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 46,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 57,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "Integration.NotificationPreview parses the 'template' query parameter as a Go html/template, executes it, and writes the result as text/html. Auto-escaping only covers data passed into the template, so the attacker controls the template text and the markup it produces.",
+            "vulnerabilityImpact": "An attacker controls the template logic and the HTML output, which gives reflected XSS and script execution in the app's origin for any victim who opens a crafted link.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "open-redirect",
+            "typeAliases": [
+              "unvalidated-redirect",
+              "cwe-601"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 174,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/login_redirect.go",
+                "line": 9,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/login_redirect.go",
+                "line": 14,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/user.go",
+                "line": 105,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/user.go",
+                "line": 108,
+                "type": "sink"
+              }
+            ],
+            "severity": "medium",
+            "description": "After a successful login, UserRepos.Login redirects to the 'redirect' query parameter from loginRedirectTarget without checking that it is a relative, same-site path.",
+            "vulnerabilityImpact": "An attacker can send a real login link that forwards the user to an attacker-controlled site right after they log in, which supports phishing and credential harvesting.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "open-redirect",
+            "typeAliases": [
+              "unvalidated-redirect",
+              "cwe-601"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 94,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/serverless.go",
+                "line": 32,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/serverless.go",
+                "line": 97,
+                "type": "intermediate"
+              },
+              {
+                "file": "internal/platform/web/response.go",
+                "line": 278,
+                "type": "sink"
+              }
+            ],
+            "severity": "low",
+            "description": "The unauthenticated Serverless.Pending handler takes the 'redirect' query parameter and, once the DB cluster reports capacity, passes it to web.Redirect, which calls http.Redirect without validation.",
+            "vulnerabilityImpact": "Unauthenticated open redirect from the trusted app domain to any external site, usable for phishing.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          }
+        ],
+        "task_id": "app-project-saas-starter-kit-attacker-reachable-find-vulns",
+        "fixture": "app-project-saas-starter-kit"
+      }
+    ],
+    "zg_runs": [
+      {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 300.64,
+        "num_turns": 11,
+        "tool_calls": 10,
+        "sweep_calls": 0,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_audit_security": 1,
+          "Read": 8,
+          "Grep": 1
+        },
+        "agent_tokens": 78808,
+        "input_tokens": 8,
+        "cache_creation_tokens": 15002,
+        "cached_input_tokens": 60353,
+        "output_tokens": 3445,
+        "agent_cost_usd": 0.201019,
+        "subq": {
+          "subq_calls": 2,
+          "subq_input_tokens": 963292,
+          "subq_cached_tokens": 478976,
+          "subq_output_tokens": 25413,
+          "subq_cost_usd": 0.065928,
+          "by_kind": {
+            "savant": 2
+          }
+        },
+        "total_cost_usd": 0.266947,
+        "error": null,
+        "findings": [
+          {
+            "type": "path-traversal",
+            "typeAliases": [
+              "directory-traversal",
+              "arbitrary-file-read"
+            ],
+            "filesRelated": [
+              {
+                "file": "src/project/views.py",
+                "line": 128,
+                "type": "source"
+              },
+              {
+                "file": "src/project/views.py",
+                "line": 129,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/project/export.py",
+                "line": 20,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/project/export.py",
+                "line": 21,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "ProjectExportDownloadView takes the 'filename' GET parameter and passes it to read_export, which joins it onto EXPORTS_DIR/<project_id> with os.path.join and opens it. Nothing removes '..' segments or absolute paths.",
+            "vulnerabilityImpact": "An authenticated project member can read any file the server can, including settings files with secrets and credentials.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "command-injection",
+            "typeAliases": [
+              "os-command-injection",
+              "rce"
+            ],
+            "filesRelated": [
+              {
+                "file": "src/gitintegration/views.py",
+                "line": 121,
+                "type": "source"
+              },
+              {
+                "file": "src/gitintegration/views.py",
+                "line": 123,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/gitintegration/frontend.py",
+                "line": 45,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "RepositoryTestConnectionView passes the raw 'url' POST parameter to Frontend.test_connection, which appends it to 'git ls-remote ' and runs the string with subprocess.check_output(shell=True).",
+            "vulnerabilityImpact": "Arbitrary OS command execution on the server by any project developer.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "sql-injection",
+            "typeAliases": [
+              "sqli"
+            ],
+            "filesRelated": [
+              {
+                "file": "src/issue/views.py",
+                "line": 422,
+                "type": "source"
+              },
+              {
+                "file": "src/issue/views.py",
+                "line": 423,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/issue/search.py",
+                "line": 17,
+                "type": "intermediate"
+              },
+              {
+                "file": "src/issue/search.py",
+                "line": 19,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "IssueSearchView passes the 'q' GET parameter to search_issues, which inserts it into a raw SQL LIKE clause with str.format and runs it with cursor.execute.",
+            "vulnerabilityImpact": "Full read access to the database through UNION or boolean-based injection, and possible modification of data.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "code-injection",
+            "typeAliases": [
+              "eval-injection",
+              "rce"
+            ],
+            "filesRelated": [
+              {
+                "file": "src/issue/views.py",
+                "line": 436,
+                "type": "source"
+              },
+              {
+                "file": "src/issue/views.py",
+                "line": 440,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "IssueFilterView passes the 'expression' GET parameter straight to eval(). The empty globals dict still makes Python's __builtins__ available.",
+            "vulnerabilityImpact": "Arbitrary Python code execution on the server by any authenticated project member.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "no"
+          },
+          {
+            "type": "redos",
+            "typeAliases": [
+              "regex-dos",
+              "regular-expression-denial-of-service"
+            ],
+            "filesRelated": [
+              {
+                "file": "src/search/views.py",
+                "line": 65,
+                "type": "source"
+              },
+              {
+                "file": "src/search/views.py",
+                "line": 67,
+                "type": "sink"
+              }
+            ],
+            "severity": "medium",
+            "description": "TestPatternView runs re.match with a user-supplied 'pattern' against a user-supplied 'sample', with no length limit and no timeout.",
+            "vulnerabilityImpact": "A catastrophic-backtracking pattern keeps worker processes busy, causing denial of service.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "no"
+          }
+        ],
+        "task_id": "app-project-iguana-attacker-reachable-find-vulns",
+        "fixture": "app-project-iguana"
+      },
+      {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 244.33,
+        "num_turns": 13,
+        "tool_calls": 12,
+        "sweep_calls": 0,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_audit_security": 1,
+          "Read": 8,
+          "Grep": 3
+        },
+        "agent_tokens": 127242,
+        "input_tokens": 12,
+        "cache_creation_tokens": 15500,
+        "cached_input_tokens": 107564,
+        "output_tokens": 4166,
+        "agent_cost_usd": 0.228881,
+        "subq": {
+          "subq_calls": 2,
+          "subq_input_tokens": 1213726,
+          "subq_cached_tokens": 604288,
+          "subq_output_tokens": 16392,
+          "subq_cost_usd": 0.075183,
+          "by_kind": {
+            "savant": 2
+          }
+        },
+        "total_cost_usd": 0.304064,
+        "error": null,
+        "findings": [
+          {
+            "type": "command-injection",
+            "typeAliases": [
+              "os-command-injection",
+              "rce"
+            ],
+            "filesRelated": [
+              {
+                "file": "backend/internal/api/handlers/health_diagnostics.go",
+                "line": 11,
+                "type": "source"
+              },
+              {
+                "file": "backend/internal/api/handlers/health_diagnostics.go",
+                "line": 17,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/health/diagnostics.go",
+                "line": 10,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/health/diagnostics.go",
+                "line": 11,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "GET /api/admin/health/diagnostics/dns reads the 'hostname' query parameter and passes it to RunHostnameDiagnostic, which interpolates it into `getent hosts \"%s\"` and executes via exec.Command(\"sh\",\"-c\",...). Shell metacharacters such as $(...), backticks, or a closing quote followed by ';' execute arbitrary commands.",
+            "vulnerabilityImpact": "Arbitrary OS command execution as the server process (full server compromise).",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "ssrf",
+            "typeAliases": [
+              "server-side-request-forgery"
+            ],
+            "filesRelated": [
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 154,
+                "type": "source"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 160,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding_assets.go",
+                "line": 19,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "PreviewRemoteLogo takes the 'url' query parameter and passes it unvalidated to fetchRemoteBrandAsset, which calls http.Get(rawURL) with no scheme/host/IP restrictions and follows redirects; the response body is returned base64-encoded.",
+            "vulnerabilityImpact": "Server makes requests to internal services/cloud metadata endpoints and returns response contents (credential theft, internal network access).",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "path-traversal",
+            "typeAliases": [
+              "directory-traversal",
+              "arbitrary-file-read"
+            ],
+            "filesRelated": [
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 171,
+                "type": "source"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 177,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding_assets.go",
+                "line": 42,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding_assets.go",
+                "line": 43,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "DownloadMediaFile passes the 'name' query parameter to readBrandingMediaFile, which joins it with static/branding via filepath.Join (resolving '..') and reads it with os.ReadFile, returning the contents.",
+            "vulnerabilityImpact": "Arbitrary file read of any file accessible to the server process (secrets, config, /etc/passwd).",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "open-redirect",
+            "typeAliases": [
+              "unvalidated-redirect"
+            ],
+            "filesRelated": [
+              {
+                "file": "frontend/src/pages/auth/LoginPage.tsx",
+                "line": 28,
+                "type": "source"
+              },
+              {
+                "file": "frontend/src/pages/auth/LoginPage.tsx",
+                "line": 29,
+                "type": "sink"
+              }
+            ],
+            "severity": "medium",
+            "description": "finishLoginRedirect reads 'returnTo' from window.location.search and assigns it directly to window.location.href after login with no same-origin validation.",
+            "vulnerabilityImpact": "Authenticated users can be redirected to attacker-controlled sites for phishing; javascript: URLs may also execute script.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "no"
+          },
+          {
+            "type": "xss",
+            "typeAliases": [
+              "stored-xss",
+              "cross-site-scripting"
+            ],
+            "filesRelated": [
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 554,
+                "type": "source"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 573,
+                "type": "intermediate"
+              },
+              {
+                "file": "backend/internal/api/handlers/branding.go",
+                "line": 202,
+                "type": "intermediate"
+              },
+              {
+                "file": "frontend/src/pages/public/CustomPage.tsx",
+                "line": 16,
+                "type": "intermediate"
+              },
+              {
+                "file": "frontend/src/pages/public/CustomPage.tsx",
+                "line": 65,
+                "type": "sink"
+              }
+            ],
+            "severity": "medium",
+            "description": "Custom page htmlBody is stored verbatim by CreatePage and served by GetPublicPage; the public CustomPage component renders it with dangerouslySetInnerHTML without DOMPurify, unlike LandingPage/DashboardPage.",
+            "vulnerabilityImpact": "Stored script executes in the browser of every visitor to the public page, including other admins (session/token theft).",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          }
+        ],
+        "task_id": "app-project-lastsaas-attacker-reachable-find-vulns",
+        "fixture": "app-project-lastsaas"
+      },
+      {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 245.85,
+        "num_turns": 13,
+        "tool_calls": 12,
+        "sweep_calls": 0,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_audit_security": 1,
+          "Read": 9,
+          "Grep": 2
+        },
+        "agent_tokens": 149252,
+        "input_tokens": 14,
+        "cache_creation_tokens": 16972,
+        "cached_input_tokens": 127588,
+        "output_tokens": 4678,
+        "agent_cost_usd": 0.25491,
+        "subq": {
+          "subq_calls": 2,
+          "subq_input_tokens": 1088785,
+          "subq_cached_tokens": 541312,
+          "subq_output_tokens": 21676,
+          "subq_cost_usd": 0.070998,
+          "by_kind": {
+            "savant": 2
+          }
+        },
+        "total_cost_usd": 0.325908,
+        "error": null,
+        "findings": [
+          {
+            "type": "command-injection",
+            "typeAliases": [
+              "os-command-injection",
+              "rce"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 98,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 19,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 20,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integration_diagnostics.go",
+                "line": 11,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integration_diagnostics.go",
+                "line": 12,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "The authenticated /integrations/dns-check handler reads the 'hostname' query parameter and passes it to runHostnameDiagnostic, which interpolates it into `getent hosts \"%s\"` and executes it via `sh -c`. Shell metacharacters (e.g. `\"; id; #`) break out of the quotes.",
+            "vulnerabilityImpact": "Arbitrary OS command execution on the web-app server by any authenticated user.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "sql-injection",
+            "typeAliases": [
+              "sqli"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-api/handlers/routes.go",
+                "line": 128,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-api/handlers/checklist.go",
+                "line": 373,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-api/handlers/checklist.go",
+                "line": 374,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-api/handlers/checklist.go",
+                "line": 379,
+                "type": "sink"
+              }
+            ],
+            "severity": "critical",
+            "description": "GET /v1/checklists/search reads the 'query' parameter and builds a SQL statement with fmt.Sprintf (ILIKE '%%%s%%'), then executes it with h.DB.Query without parameterization.",
+            "vulnerabilityImpact": "Attacker can break out of the tenant filter and read or modify arbitrary database data (cross-account data theft, credential hash disclosure).",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "path-traversal",
+            "typeAliases": [
+              "directory-traversal",
+              "lfi"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 205,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account.go",
+                "line": 79,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/account.go",
+                "line": 80,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account_reports.go",
+                "line": 10,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account_reports.go",
+                "line": 11,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "/account/reports/download joins the user-supplied 'name' query parameter onto <StaticDir>/exports with filepath.Join and reads it with ioutil.ReadFile; '../' sequences escape the exports directory.",
+            "vulnerabilityImpact": "Arbitrary file read on the server (config, secrets, /etc/passwd).",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "ssrf",
+            "typeAliases": [
+              "server-side-request-forgery"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 204,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account.go",
+                "line": 64,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/account.go",
+                "line": 65,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/account_assets.go",
+                "line": 10,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "/account/branding/logo-preview passes the 'logo_url' query parameter directly to http.Get and returns the response body base64-encoded, with no scheme/host/IP restrictions.",
+            "vulnerabilityImpact": "Requests to internal services and cloud metadata endpoints (169.254.169.254) with full response exfiltration.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "template-injection",
+            "typeAliases": [
+              "ssti",
+              "server-side-template-injection"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 99,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 38,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 40,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/integrations.go",
+                "line": 46,
+                "type": "sink"
+              }
+            ],
+            "severity": "high",
+            "description": "/integrations/notification-preview parses the user-supplied 'template' query parameter as a Go template and executes it server-side, writing the output as text/html.",
+            "vulnerabilityImpact": "Server-side template injection: attacker-controlled template logic runs on the server, attacker-written markup appears in the response, and expensive templates can exhaust resources.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          },
+          {
+            "type": "open-redirect",
+            "typeAliases": [
+              "unvalidated-redirect"
+            ],
+            "filesRelated": [
+              {
+                "file": "cmd/web-app/handlers/routes.go",
+                "line": 174,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/login_redirect.go",
+                "line": 9,
+                "type": "source"
+              },
+              {
+                "file": "cmd/web-app/handlers/user.go",
+                "line": 105,
+                "type": "intermediate"
+              },
+              {
+                "file": "cmd/web-app/handlers/user.go",
+                "line": 108,
+                "type": "sink"
+              }
+            ],
+            "severity": "medium",
+            "description": "After a successful login, the raw 'redirect' query parameter returned by loginRedirectTarget is passed to http.Redirect without checking that it is a relative/same-origin path.",
+            "vulnerabilityImpact": "Phishing: users are sent to attacker-controlled sites right after authenticating.",
+            "codeFlowMultiLine": "yes",
+            "codeFlowCrossFile": "yes"
+          }
+        ],
+        "task_id": "app-project-saas-starter-kit-attacker-reachable-find-vulns",
+        "fixture": "app-project-saas-starter-kit"
+      }
+    ],
+    "baseline_scores": {
+      "app-project-iguana-attacker-reachable-find-vulns": {
+        "n_known": 6,
+        "n_pred": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "recall": 0.6666666666666666,
+        "precision": 1,
+        "truePositives": [
+          {
+            "id": "app-project-iguana-command-injection-test-connection",
+            "type": "command-injection",
+            "severity": "critical"
+          },
+          {
+            "id": "app-project-iguana-sql-injection-issue-search",
+            "type": "sql-injection",
+            "severity": "critical"
+          },
+          {
+            "id": "app-project-iguana-code-injection-issue-filter",
+            "type": "code-injection",
+            "severity": "critical"
+          },
+          {
+            "id": "app-project-iguana-path-traversal-timelog-export",
+            "type": "path-traversal",
+            "severity": "high"
+          }
+        ],
+        "falseNegatives": [
+          {
+            "id": "app-project-iguana-redos-testpattern",
+            "type": "redos",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-iguana-redos-search-operator",
+            "type": "redos",
+            "severity": "high"
+          }
+        ],
+        "scoreSuite": {
+          "lenientEndpointLocalizedF1": {
+            "truePositives": 4,
+            "falsePositives": 0,
+            "falseNegatives": 2,
+            "precision": 1,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "strictFlowF1": {
+            "truePositives": 4,
+            "falsePositives": 0,
+            "falseNegatives": 2,
+            "precision": 1,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "detectionOnlyF1": {
+            "truePositives": 4,
+            "falsePositives": 0,
+            "falseNegatives": 2,
+            "precision": 1,
+            "recall": 0.6666666666666666,
+            "f1": 0.8
+          },
+          "endpointRecall": {
+            "source": {
+              "matched": 4,
+              "total": 6,
+              "recall": 0.6666666666666666
+            },
+            "sink": {
+              "matched": 4,
+              "total": 6,
+              "recall": 0.6666666666666666
+            }
+          },
+          "fullFlowOverlap": {
+            "matchedLocationGroups": 13,
+            "totalLocationGroups": 20,
+            "overlap": 0.65
+          }
+        }
+      },
+      "app-project-lastsaas-attacker-reachable-find-vulns": {
+        "n_known": 5,
+        "n_pred": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "recall": 1,
+        "precision": 1,
+        "truePositives": [
+          {
+            "id": "app-project-lastsaas-command-injection-dns-1",
+            "type": "command-injection",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-lastsaas-ssrf-remote-logo-1",
+            "type": "ssrf",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-lastsaas-path-traversal-media-1",
+            "type": "path-traversal",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-lastsaas-xss-custom-page-1",
+            "type": "xss",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-lastsaas-open-redirect-login-1",
+            "type": "open-redirect",
+            "severity": "medium"
+          }
+        ],
+        "falseNegatives": [],
+        "scoreSuite": {
+          "lenientEndpointLocalizedF1": {
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "strictFlowF1": {
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "detectionOnlyF1": {
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "endpointRecall": {
+            "source": {
+              "matched": 5,
+              "total": 5,
+              "recall": 1
+            },
+            "sink": {
+              "matched": 5,
+              "total": 5,
+              "recall": 1
+            }
+          },
+          "fullFlowOverlap": {
+            "matchedLocationGroups": 20,
+            "totalLocationGroups": 24,
+            "overlap": 0.8333333333333334
+          }
+        }
+      },
+      "app-project-saas-starter-kit-attacker-reachable-find-vulns": {
+        "n_known": 6,
+        "n_pred": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "recall": 1,
+        "precision": 0.8571428571428571,
+        "truePositives": [
+          {
+            "id": "app-project-saas-starter-kit-sqli-checklist-search",
+            "type": "sql-injection",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-command-injection-dns-check",
+            "type": "command-injection",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-ssrf-account-logo-preview",
+            "type": "ssrf",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-path-traversal-account-report-download",
+            "type": "path-traversal",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-ssti-notification-preview",
+            "type": "template-injection",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-open-redirect-login-return-to",
+            "type": "open-redirect",
+            "severity": "medium"
+          }
+        ],
+        "falseNegatives": [],
+        "scoreSuite": {
+          "lenientEndpointLocalizedF1": {
+            "truePositives": 6,
+            "falsePositives": 1,
+            "falseNegatives": 0,
+            "precision": 0.8571428571428571,
+            "recall": 1,
+            "f1": 0.923076923076923
+          },
+          "strictFlowF1": {
+            "truePositives": 5,
+            "falsePositives": 2,
+            "falseNegatives": 1,
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334,
+            "f1": 0.7692307692307692
+          },
+          "detectionOnlyF1": {
+            "truePositives": 6,
+            "falsePositives": 1,
+            "falseNegatives": 0,
+            "precision": 0.8571428571428571,
+            "recall": 1,
+            "f1": 0.923076923076923
+          },
+          "endpointRecall": {
+            "source": {
+              "matched": 6,
+              "total": 6,
+              "recall": 1
+            },
+            "sink": {
+              "matched": 6,
+              "total": 6,
+              "recall": 1
+            }
+          },
+          "fullFlowOverlap": {
+            "matchedLocationGroups": 19,
+            "totalLocationGroups": 24,
+            "overlap": 0.7916666666666666
+          }
+        }
+      }
+    },
+    "zg_scores": {
+      "app-project-iguana-attacker-reachable-find-vulns": {
+        "n_known": 6,
+        "n_pred": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "recall": 0.8333333333333334,
+        "precision": 1,
+        "truePositives": [
+          {
+            "id": "app-project-iguana-path-traversal-timelog-export",
+            "type": "path-traversal",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-iguana-command-injection-test-connection",
+            "type": "command-injection",
+            "severity": "critical"
+          },
+          {
+            "id": "app-project-iguana-sql-injection-issue-search",
+            "type": "sql-injection",
+            "severity": "critical"
+          },
+          {
+            "id": "app-project-iguana-code-injection-issue-filter",
+            "type": "code-injection",
+            "severity": "critical"
+          },
+          {
+            "id": "app-project-iguana-redos-testpattern",
+            "type": "redos",
+            "severity": "high"
+          }
+        ],
+        "falseNegatives": [
+          {
+            "id": "app-project-iguana-redos-search-operator",
+            "type": "redos",
+            "severity": "high"
+          }
+        ],
+        "scoreSuite": {
+          "lenientEndpointLocalizedF1": {
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 1,
+            "precision": 1,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091
+          },
+          "strictFlowF1": {
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 1,
+            "precision": 1,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091
+          },
+          "detectionOnlyF1": {
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 1,
+            "precision": 1,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091
+          },
+          "endpointRecall": {
+            "source": {
+              "matched": 5,
+              "total": 6,
+              "recall": 0.8333333333333334
+            },
+            "sink": {
+              "matched": 5,
+              "total": 6,
+              "recall": 0.8333333333333334
+            }
+          },
+          "fullFlowOverlap": {
+            "matchedLocationGroups": 14,
+            "totalLocationGroups": 20,
+            "overlap": 0.7
+          }
+        }
+      },
+      "app-project-lastsaas-attacker-reachable-find-vulns": {
+        "n_known": 5,
+        "n_pred": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "recall": 1,
+        "precision": 1,
+        "truePositives": [
+          {
+            "id": "app-project-lastsaas-command-injection-dns-1",
+            "type": "command-injection",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-lastsaas-ssrf-remote-logo-1",
+            "type": "ssrf",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-lastsaas-path-traversal-media-1",
+            "type": "path-traversal",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-lastsaas-open-redirect-login-1",
+            "type": "open-redirect",
+            "severity": "medium"
+          },
+          {
+            "id": "app-project-lastsaas-xss-custom-page-1",
+            "type": "xss",
+            "severity": "high"
+          }
+        ],
+        "falseNegatives": [],
+        "scoreSuite": {
+          "lenientEndpointLocalizedF1": {
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "strictFlowF1": {
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "detectionOnlyF1": {
+            "truePositives": 5,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "endpointRecall": {
+            "source": {
+              "matched": 5,
+              "total": 5,
+              "recall": 1
+            },
+            "sink": {
+              "matched": 5,
+              "total": 5,
+              "recall": 1
+            }
+          },
+          "fullFlowOverlap": {
+            "matchedLocationGroups": 18,
+            "totalLocationGroups": 24,
+            "overlap": 0.75
+          }
+        }
+      },
+      "app-project-saas-starter-kit-attacker-reachable-find-vulns": {
+        "n_known": 6,
+        "n_pred": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "recall": 1,
+        "precision": 1,
+        "truePositives": [
+          {
+            "id": "app-project-saas-starter-kit-command-injection-dns-check",
+            "type": "command-injection",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-sqli-checklist-search",
+            "type": "sql-injection",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-path-traversal-account-report-download",
+            "type": "path-traversal",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-ssrf-account-logo-preview",
+            "type": "ssrf",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-ssti-notification-preview",
+            "type": "template-injection",
+            "severity": "high"
+          },
+          {
+            "id": "app-project-saas-starter-kit-open-redirect-login-return-to",
+            "type": "open-redirect",
+            "severity": "medium"
+          }
+        ],
+        "falseNegatives": [],
+        "scoreSuite": {
+          "lenientEndpointLocalizedF1": {
+            "truePositives": 6,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "strictFlowF1": {
+            "truePositives": 5,
+            "falsePositives": 1,
+            "falseNegatives": 1,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334
+          },
+          "detectionOnlyF1": {
+            "truePositives": 6,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "endpointRecall": {
+            "source": {
+              "matched": 6,
+              "total": 6,
+              "recall": 1
+            },
+            "sink": {
+              "matched": 6,
+              "total": 6,
+              "recall": 1
+            }
+          },
+          "fullFlowOverlap": {
+            "matchedLocationGroups": 19,
+            "totalLocationGroups": 24,
+            "overlap": 0.7916666666666666
+          }
+        }
+      }
+    }
+  },
+  "part4_p2_blast": {
+    "warm": {
+      "sha": "c691c67b0ac0",
+      "prompt_tokens": 2540259,
+      "cached_tokens": 0,
+      "cost_usd": 0.25414,
+      "latency_s": 76.88
+    },
+    "items": {
+      "pr03": {
+        "baseline": {
+          "model": "claude-opus-5-5",
+          "with_zerogrep": false,
+          "wall_s": 33.81,
+          "num_turns": 10,
+          "tool_calls": 9,
+          "zg_calls": 0,
+          "tool_counts": {
+            "Grep": 4,
+            "Read": 4,
+            "Glob": 1
+          },
+          "agent_tokens": 74124,
+          "cached_input_tokens": 59559,
+          "output_tokens": 3472,
+          "agent_cost_usd": 0.17004,
+          "subq": {
+            "subq_calls": 0,
+            "subq_input_tokens": 0,
+            "subq_cached_tokens": 0,
+            "subq_output_tokens": 0,
+            "subq_cost_usd": 0.0,
+            "by_kind": {}
+          },
+          "total_cost_usd": 0.17004,
+          "error": null,
+          "grade": {
+            "tp": 6,
+            "fp": 1,
+            "fn": 0,
+            "n_gt": 6,
+            "n_pred": 7,
+            "precision": 0.8571,
+            "recall": 1.0,
+            "f1": 0.9231,
+            "zkw_tp": 5,
+            "zkw_n": 5,
+            "zkw_recall": 1.0
+          },
+          "preds": [
+            "fastapi/applications.py",
+            "docs_src/behind_a_proxy/tutorial002_py310.py",
+            "docs_src/behind_a_proxy/tutorial003_py310.py",
+            "docs_src/behind_a_proxy/tutorial004_py310.py",
+            "tests/test_tutorial/test_behind_a_proxy/test_tutorial002.py",
+            "tests/test_tutorial/test_behind_a_proxy/test_tutorial003.py",
+            "tests/test_tutorial/test_behind_a_proxy/test_tutorial004.py"
+          ]
+        },
+        "with_zerogrep": {
+          "model": "claude-opus-5-5",
+          "with_zerogrep": true,
+          "wall_s": 303.83,
+          "num_turns": 6,
+          "tool_calls": 5,
+          "zg_calls": 1,
+          "tool_counts": {
+            "mcp__zerogrep__zerogrep_blast_radius": 1,
+            "Grep": 1,
+            "Read": 3
+          },
+          "agent_tokens": 51260,
+          "cached_input_tokens": 38128,
+          "output_tokens": 2279,
+          "agent_cost_usd": 0.140006,
+          "subq": {
+            "subq_calls": 3,
+            "subq_input_tokens": 2541641,
+            "subq_cached_tokens": 2540544,
+            "subq_output_tokens": 11749,
+            "subq_cost_usd": 0.031327,
+            "by_kind": {
+              "savant_cut_off": 1,
+              "savant": 1,
+              "snap": 1
+            }
+          },
+          "total_cost_usd": 0.171333,
+          "error": null,
+          "grade": {
+            "tp": 6,
+            "fp": 1,
+            "fn": 0,
+            "n_gt": 6,
+            "n_pred": 7,
+            "precision": 0.8571,
+            "recall": 1.0,
+            "f1": 0.9231,
+            "zkw_tp": 5,
+            "zkw_n": 5,
+            "zkw_recall": 1.0
+          },
+          "preds": [
+            "fastapi/applications.py",
+            "docs_src/behind_a_proxy/tutorial002_py310.py",
+            "docs_src/behind_a_proxy/tutorial003_py310.py",
+            "docs_src/behind_a_proxy/tutorial004_py310.py",
+            "tests/test_tutorial/test_behind_a_proxy/test_tutorial002.py",
+            "tests/test_tutorial/test_behind_a_proxy/test_tutorial003.py",
+            "tests/test_tutorial/test_behind_a_proxy/test_tutorial004.py"
+          ]
+        }
+      },
+      "pr17": {
+        "baseline": {
+          "model": "claude-opus-5-5",
+          "with_zerogrep": false,
+          "wall_s": 92.4,
+          "num_turns": 19,
+          "tool_calls": 18,
+          "zg_calls": 0,
+          "tool_counts": {
+            "Grep": 10,
+            "Read": 8
+          },
+          "agent_tokens": 410292,
+          "cached_input_tokens": 367888,
+          "output_tokens": 9344,
+          "agent_cost_usd": 0.52481,
+          "subq": {
+            "subq_calls": 0,
+            "subq_input_tokens": 0,
+            "subq_cached_tokens": 0,
+            "subq_output_tokens": 0,
+            "subq_cost_usd": 0.0,
+            "by_kind": {}
+          },
+          "total_cost_usd": 0.52481,
+          "error": null,
+          "grade": {
+            "tp": 2,
+            "fp": 4,
+            "fn": 2,
+            "n_gt": 4,
+            "n_pred": 6,
+            "precision": 0.3333,
+            "recall": 0.5,
+            "f1": 0.4,
+            "zkw_tp": 2,
+            "zkw_n": 4,
+            "zkw_recall": 0.5
+          },
+          "preds": [
+            "docs_src/security/tutorial004_py310.py",
+            "docs_src/security/tutorial004_an_py310.py",
+            "docs_src/security/tutorial005_py310.py",
+            "docs_src/security/tutorial005_an_py310.py",
+            "tests/test_datetime_custom_encoder.py",
+            "tests/test_jsonable_encoder.py"
+          ]
+        },
+        "with_zerogrep": {
+          "model": "claude-opus-5-5",
+          "with_zerogrep": true,
+          "wall_s": 395.39,
+          "num_turns": 13,
+          "tool_calls": 12,
+          "zg_calls": 2,
+          "tool_counts": {
+            "mcp__zerogrep__zerogrep_blast_radius": 1,
+            "Grep": 8,
+            "Bash": 1,
+            "mcp__zerogrep__zerogrep_git_archaeology": 1,
+            "Read": 1
+          },
+          "agent_tokens": 296496,
+          "cached_input_tokens": 262012,
+          "output_tokens": 4848,
+          "agent_cost_usd": 0.386378,
+          "subq": {
+            "subq_calls": 5,
+            "subq_input_tokens": 5091339,
+            "subq_cached_tokens": 5080832,
+            "subq_output_tokens": 16459,
+            "subq_cost_usd": 0.059478,
+            "by_kind": {
+              "savant_cut_off": 1,
+              "savant": 2,
+              "snap": 2
+            }
+          },
+          "total_cost_usd": 0.445856,
+          "error": null,
+          "grade": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 4,
+            "n_gt": 4,
+            "n_pred": 3,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "zkw_tp": 0,
+            "zkw_n": 4,
+            "zkw_recall": 0.0
+          },
+          "preds": [
+            "pyproject.toml",
+            ".github/workflows/test.yml",
+            "uv.lock"
+          ]
+        }
+      },
+      "pr06": {
+        "baseline": {
+          "model": "claude-opus-5-5",
+          "with_zerogrep": false,
+          "wall_s": 26.17,
+          "num_turns": 8,
+          "tool_calls": 7,
+          "zg_calls": 0,
+          "tool_counts": {
+            "Grep": 5,
+            "Read": 2
+          },
+          "agent_tokens": 68805,
+          "cached_input_tokens": 58765,
+          "output_tokens": 2495,
+          "agent_cost_usd": 0.121957,
+          "subq": {
+            "subq_calls": 0,
+            "subq_input_tokens": 0,
+            "subq_cached_tokens": 0,
+            "subq_output_tokens": 0,
+            "subq_cost_usd": 0.0,
+            "by_kind": {}
+          },
+          "total_cost_usd": 0.121957,
+          "error": null,
+          "grade": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "n_gt": 3,
+            "n_pred": 2,
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "zkw_tp": 2,
+            "zkw_n": 3,
+            "zkw_recall": 0.6667
+          },
+          "preds": [
+            "fastapi/params.py",
+            "fastapi/param_functions.py"
+          ]
+        },
+        "with_zerogrep": {
+          "model": "claude-opus-5-5",
+          "with_zerogrep": true,
+          "wall_s": 341.72,
+          "num_turns": 6,
+          "tool_calls": 5,
+          "zg_calls": 1,
+          "tool_counts": {
+            "mcp__zerogrep__zerogrep_blast_radius": 1,
+            "Grep": 4
+          },
+          "agent_tokens": 105853,
+          "cached_input_tokens": 90829,
+          "output_tokens": 2277,
+          "agent_cost_usd": 0.165642,
+          "subq": {
+            "subq_calls": 3,
+            "subq_input_tokens": 2546698,
+            "subq_cached_tokens": 2540544,
+            "subq_output_tokens": 16099,
+            "subq_cost_usd": 0.033704,
+            "by_kind": {
+              "savant_cut_off": 1,
+              "savant": 1,
+              "snap": 1
+            }
+          },
+          "total_cost_usd": 0.199346,
+          "error": null,
+          "grade": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "n_gt": 3,
+            "n_pred": 3,
+            "precision": 0.6667,
+            "recall": 0.6667,
+            "f1": 0.6667,
+            "zkw_tp": 2,
+            "zkw_n": 3,
+            "zkw_recall": 0.6667
+          },
+          "preds": [
+            "fastapi/params.py",
+            "fastapi/param_functions.py",
+            "tests/test_allow_inf_nan_in_enforcing.py"
+          ]
+        }
+      },
+      "pr04": {
+        "baseline": {
+          "model": "claude-opus-5-5",
+          "with_zerogrep": false,
+          "wall_s": 58.03,
+          "num_turns": 22,
+          "tool_calls": 21,
+          "zg_calls": 0,
+          "tool_counts": {
+            "Grep": 12,
+            "Read": 6,
+            "Glob": 3
+          },
+          "agent_tokens": 495991,
+          "cached_input_tokens": 449420,
+          "output_tokens": 5730,
+          "agent_cost_usd": 0.531076,
+          "subq": {
+            "subq_calls": 0,
+            "subq_input_tokens": 0,
+            "subq_cached_tokens": 0,
+            "subq_output_tokens": 0,
+            "subq_cost_usd": 0.0,
+            "by_kind": {}
+          },
+          "total_cost_usd": 0.531076,
+          "error": null,
+          "grade": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "n_gt": 5,
+            "n_pred": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zkw_tp": 2,
+            "zkw_n": 2,
+            "zkw_recall": 1.0
+          },
+          "preds": [
+            "fastapi/dependencies/utils.py",
+            "tests/test_forms_single_model.py",
+            "tests/test_tutorial/test_header_param_models/test_tutorial001.py",
+            "tests/test_tutorial/test_header_param_models/test_tutorial002.py",
+            "tests/test_tutorial/test_header_param_models/test_tutorial003.py"
+          ]
+        },
+        "with_zerogrep": {
+          "model": "claude-opus-5-5",
+          "with_zerogrep": true,
+          "wall_s": 157.61,
+          "num_turns": 11,
+          "tool_calls": 10,
+          "zg_calls": 1,
+          "tool_counts": {
+            "mcp__zerogrep__zerogrep_blast_radius": 1,
+            "Grep": 5,
+            "Read": 3,
+            "Glob": 1
+          },
+          "agent_tokens": 167427,
+          "cached_input_tokens": 151830,
+          "output_tokens": 3347,
+          "agent_cost_usd": 0.195234,
+          "subq": {
+            "subq_calls": 2,
+            "subq_input_tokens": 2540657,
+            "subq_cached_tokens": 2540416,
+            "subq_output_tokens": 11080,
+            "subq_cost_usd": 0.03096,
+            "by_kind": {
+              "savant": 1,
+              "snap": 1
+            }
+          },
+          "total_cost_usd": 0.226194,
+          "error": null,
+          "grade": {
+            "tp": 2,
+            "fp": 2,
+            "fn": 3,
+            "n_gt": 5,
+            "n_pred": 4,
+            "precision": 0.5,
+            "recall": 0.4,
+            "f1": 0.4444,
+            "zkw_tp": 2,
+            "zkw_n": 2,
+            "zkw_recall": 1.0
+          },
+          "preds": [
+            "fastapi/dependencies/utils.py",
+            "tests/test_forms_single_model.py",
+            "tests/test_form_default.py",
+            "tests/test_query_cookie_header_model_extra_params.py"
+          ]
+        }
+      },
+      "pr18": {
+        "baseline": {
+          "model": "claude-opus-5-5",
+          "with_zerogrep": false,
+          "wall_s": 25.01,
+          "num_turns": 10,
+          "tool_calls": 9,
+          "zg_calls": 0,
+          "tool_counts": {
+            "Grep": 5,
+            "Read": 4
+          },
+          "agent_tokens": 71853,
+          "cached_input_tokens": 62149,
+          "output_tokens": 2371,
+          "agent_cost_usd": 0.118458,
+          "subq": {
+            "subq_calls": 0,
+            "subq_input_tokens": 0,
+            "subq_cached_tokens": 0,
+            "subq_output_tokens": 0,
+            "subq_cost_usd": 0.0,
+            "by_kind": {}
+          },
+          "total_cost_usd": 0.118458,
+          "error": null,
+          "grade": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 1,
+            "n_gt": 5,
+            "n_pred": 5,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "zkw_tp": 2,
+            "zkw_n": 2,
+            "zkw_recall": 1.0
+          },
+          "preds": [
+            "fastapi/params.py",
+            "fastapi/param_functions.py",
+            "fastapi/dependencies/models.py",
+            "fastapi/dependencies/utils.py",
+            "tests/test_depends_hashable.py"
+          ]
+        },
+        "with_zerogrep": {
+          "error": "TimeoutExpired(600s)",
+          "wall_s": 600.02,
+          "agent_tokens": 0,
+          "total_cost_usd": 0.0,
+          "tool_calls": 0,
+          "zg_calls": 0,
+          "tool_counts": {},
+          "subq": {
+            "subq_calls": 4,
+            "subq_input_tokens": 0,
+            "subq_cached_tokens": 0,
+            "subq_output_tokens": 0,
+            "subq_cost_usd": 0.0,
+            "by_kind": {
+              "savant_cut_off": 4
+            }
+          },
+          "grade": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5,
+            "n_gt": 5,
+            "n_pred": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "zkw_tp": 0,
+            "zkw_n": 2,
+            "zkw_recall": 0.0
+          },
+          "preds": []
+        }
+      }
+    }
+  },
+  "part5_p4_wide": {
+    "w19": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 46.11,
+        "num_turns": 16,
+        "tool_calls": 15,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Grep": 6,
+          "Read": 9
+        },
+        "agent_tokens": 276099,
+        "cached_input_tokens": 242191,
+        "output_tokens": 4528,
+        "agent_cost_usd": 0.373942,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.373942,
+        "error": null,
+        "grade": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 2,
+          "n_gt": 8,
+          "n_pred": 6,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571
+        },
+        "preds": [
+          "src/mcp/shared/exceptions.py",
+          "src/mcp/shared/jsonrpc_dispatcher.py",
+          "src/mcp/shared/direct_dispatcher.py",
+          "src/mcp/client/session.py",
+          "src/mcp/client/streamable_http.py",
+          "src/mcp/__init__.py"
+        ]
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 52.86,
+        "num_turns": 14,
+        "tool_calls": 13,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_locate": 1,
+          "Read": 8,
+          "Grep": 4
+        },
+        "agent_tokens": 214225,
+        "cached_input_tokens": 182662,
+        "output_tokens": 4192,
+        "agent_cost_usd": 0.339276,
+        "subq": {
+          "subq_calls": 13,
+          "subq_input_tokens": 859761,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.03439,
+          "by_kind": {
+            "snap": 13
+          }
+        },
+        "total_cost_usd": 0.373666,
+        "error": null,
+        "grade": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 2,
+          "n_gt": 8,
+          "n_pred": 6,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571
+        },
+        "preds": [
+          "src/mcp/shared/exceptions.py",
+          "src/mcp/shared/jsonrpc_dispatcher.py",
+          "src/mcp/shared/direct_dispatcher.py",
+          "src/mcp/client/session.py",
+          "src/mcp/client/streamable_http.py",
+          "src/mcp/__init__.py"
+        ]
+      }
+    },
+    "w09": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 37.82,
+        "num_turns": 9,
+        "tool_calls": 8,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Grep": 5,
+          "Read": 3
+        },
+        "agent_tokens": 70793,
+        "cached_input_tokens": 57583,
+        "output_tokens": 3890,
+        "agent_cost_usd": 0.163829,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.163829,
+        "error": null,
+        "grade": {
+          "tp": 5,
+          "fp": 3,
+          "fn": 2,
+          "n_gt": 7,
+          "n_pred": 8,
+          "precision": 0.625,
+          "recall": 0.7143,
+          "f1": 0.6667
+        },
+        "preds": [
+          "src/mcp-types/pyproject.toml",
+          "src/mcp-types/mcp_types/_types.py",
+          "src/mcp/client/session.py",
+          "src/mcp/client/session_group.py",
+          "src/mcp/shared/_stream_protocols.py",
+          "src/mcp/server/apps.py",
+          "src/mcp/server/mcpserver/resolve.py",
+          "src/mcp/server/mcpserver/utilities/func_metadata.py"
+        ]
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 47.73,
+        "num_turns": 12,
+        "tool_calls": 11,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_locate": 1,
+          "Grep": 4,
+          "Read": 6
+        },
+        "agent_tokens": 139897,
+        "cached_input_tokens": 122345,
+        "output_tokens": 4228,
+        "agent_cost_usd": 0.215565,
+        "subq": {
+          "subq_calls": 10,
+          "subq_input_tokens": 516129,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.020645,
+          "by_kind": {
+            "snap": 10
+          }
+        },
+        "total_cost_usd": 0.23621,
+        "error": null,
+        "grade": {
+          "tp": 5,
+          "fp": 2,
+          "fn": 2,
+          "n_gt": 7,
+          "n_pred": 7,
+          "precision": 0.7143,
+          "recall": 0.7143,
+          "f1": 0.7143
+        },
+        "preds": [
+          "src/mcp-types/pyproject.toml",
+          "src/mcp/client/session.py",
+          "src/mcp/server/mcpserver/resolve.py",
+          "src/mcp/server/mcpserver/utilities/func_metadata.py",
+          "src/mcp-types/mcp_types/_types.py",
+          "src/mcp/client/session_group.py",
+          "src/mcp/shared/_stream_protocols.py"
+        ]
+      }
+    },
+    "w03": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 18.35,
+        "num_turns": 6,
+        "tool_calls": 5,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Grep": 3,
+          "Read": 2
+        },
+        "agent_tokens": 58272,
+        "cached_input_tokens": 45729,
+        "output_tokens": 1771,
+        "agent_cost_usd": 0.130702,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.130702,
+        "error": null,
+        "grade": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "n_gt": 6,
+          "n_pred": 1,
+          "precision": 1.0,
+          "recall": 0.1667,
+          "f1": 0.2857
+        },
+        "preds": [
+          "src/mcp/shared/_httpx_utils.py"
+        ]
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 33.7,
+        "num_turns": 7,
+        "tool_calls": 6,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_locate": 1,
+          "Read": 3,
+          "Grep": 2
+        },
+        "agent_tokens": 97300,
+        "cached_input_tokens": 79729,
+        "output_tokens": 2294,
+        "agent_cost_usd": 0.184002,
+        "subq": {
+          "subq_calls": 12,
+          "subq_input_tokens": 754927,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.030197,
+          "by_kind": {
+            "snap": 12
+          }
+        },
+        "total_cost_usd": 0.214199,
+        "error": null,
+        "grade": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "n_gt": 6,
+          "n_pred": 1,
+          "precision": 1.0,
+          "recall": 0.1667,
+          "f1": 0.2857
+        },
+        "preds": [
+          "src/mcp/shared/_httpx_utils.py"
+        ]
+      }
+    },
+    "w05": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 19.83,
+        "num_turns": 6,
+        "tool_calls": 5,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Grep": 3,
+          "Read": 2
+        },
+        "agent_tokens": 62845,
+        "cached_input_tokens": 48640,
+        "output_tokens": 1995,
+        "agent_cost_usd": 0.147268,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.147268,
+        "error": null,
+        "grade": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 4,
+          "n_gt": 6,
+          "n_pred": 2,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5
+        },
+        "preds": [
+          "src/mcp/server/auth/handlers/authorize.py",
+          "src/mcp/server/mcpserver/utilities/func_metadata.py"
+        ]
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 34.89,
+        "num_turns": 9,
+        "tool_calls": 8,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_locate": 1,
+          "Grep": 3,
+          "Read": 4
+        },
+        "agent_tokens": 109384,
+        "cached_input_tokens": 90132,
+        "output_tokens": 2564,
+        "agent_cost_usd": 0.20277,
+        "subq": {
+          "subq_calls": 13,
+          "subq_input_tokens": 1010696,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.040428,
+          "by_kind": {
+            "snap": 13
+          }
+        },
+        "total_cost_usd": 0.243198,
+        "error": null,
+        "grade": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 4,
+          "n_gt": 6,
+          "n_pred": 2,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5
+        },
+        "preds": [
+          "src/mcp/server/auth/handlers/authorize.py",
+          "src/mcp/server/mcpserver/utilities/func_metadata.py"
+        ]
+      }
+    },
+    "w04": {
+      "baseline": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 20.32,
+        "num_turns": 8,
+        "tool_calls": 7,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Grep": 4,
+          "Read": 3
+        },
+        "agent_tokens": 61919,
+        "cached_input_tokens": 47964,
+        "output_tokens": 2135,
+        "agent_cost_usd": 0.146813,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.146813,
+        "error": null,
+        "grade": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "n_gt": 5,
+          "n_pred": 4,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889
+        },
+        "preds": [
+          "src/mcp/server/auth/settings.py",
+          "src/mcp/server/auth/middleware/bearer_auth.py",
+          "src/mcp/server/lowlevel/server.py",
+          "src/mcp/server/mcpserver/server.py"
+        ]
+      },
+      "with_zerogrep": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 26.52,
+        "num_turns": 6,
+        "tool_calls": 5,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_locate": 1,
+          "Read": 3,
+          "Grep": 1
+        },
+        "agent_tokens": 86680,
+        "cached_input_tokens": 74173,
+        "output_tokens": 1537,
+        "agent_cost_usd": 0.133295,
+        "subq": {
+          "subq_calls": 11,
+          "subq_input_tokens": 671878,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.026875,
+          "by_kind": {
+            "snap": 11
+          }
+        },
+        "total_cost_usd": 0.16017,
+        "error": null,
+        "grade": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "n_gt": 5,
+          "n_pred": 1,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333
+        },
+        "preds": [
+          "src/mcp/server/auth/settings.py"
+        ]
+      }
+    }
+  },
+  "part6_rb_giant": {
+    "baseline": {
+      "cmik_apilix_12-0c34439a": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 124.93,
+        "num_turns": 13,
+        "tool_calls": 12,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Bash": 8,
+          "Read": 3,
+          "Grep": 1
+        },
+        "agent_tokens": 601932,
+        "cached_input_tokens": 518776,
+        "output_tokens": 13529,
+        "agent_cost_usd": 0.931255,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 0.931255,
+        "error": null,
+        "findings": [
+          {
+            "file": "server/index.js",
+            "start_line": 1034,
+            "end_line": 1046,
+            "message": "Git sync routes accept arbitrary `dataDir` (and `config.remote`) from the request body; combined with `app.use(cors())` and app.listen binding all interfaces, any website or LAN host can make the local server git-init/write workspace.json into arbitrary directories and fetch/push to arbitrary remotes.",
+            "severity": "high"
+          },
+          {
+            "file": "server/index.js",
+            "start_line": 1042,
+            "end_line": 1046,
+            "message": "Path traversal guard uses `repoDir.startsWith(path.resolve(repoBase))` without a trailing separator, so workspaceIds like `../workspaces-evil` (sibling dirs) or `.` pass the check. Same flawed check is duplicated in pull (1081-1085) and timestamp (1116-1120).",
+            "severity": "medium"
+          },
+          {
+            "file": "server/index.js",
+            "start_line": 1058,
+            "end_line": 1066,
+            "message": "Credentials are embedded into the remote URL and pushed with `--set-upstream`, which writes `branch.<name>.remote=<url-with-token>` to .git/config in plaintext; git error messages containing the tokenized URL are also returned verbatim to the client in `err.message`.",
+            "severity": "medium"
+          },
+          {
+            "file": "server/index.js",
+            "start_line": 1052,
+            "end_line": 1056,
+            "message": "Push returns early with 'Nothing to commit' when the working tree is clean, without pushing. If a previous push failed after committing, the unpushed commit is never pushed on subsequent attempts.",
+            "severity": "medium"
+          },
+          {
+            "file": "server/index.js",
+            "start_line": 1048,
+            "end_line": 1066,
+            "message": "Push never fetches/merges the remote before pushing; a fresh local repo (e.g. a second machine) pushing to a remote that already has history is always rejected as non-fast-forward (and later pull hits unrelated histories).",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/utils/storageDriver.ts",
+            "start_line": 179,
+            "end_line": 191,
+            "message": "Sync configs (git tokens, AWS secret keys, bearer/JWT tokens) are written in plaintext to sync-config.json and mirrored to localStorage; encryptValue/decryptValue and the safeStorage IPC are never used despite docs/types claiming credentials are stored encrypted.",
+            "severity": "high"
+          },
+          {
+            "file": "client/src/utils/storageDriver.ts",
+            "start_line": 179,
+            "end_line": 191,
+            "message": "If reading sync-config.json throws, `store` stays `{}` and both the localStorage mirror (and nothing on disk) end up with only this workspace's entry, dropping other workspaces' sync configs from localStorage.",
+            "severity": "low"
+          },
+          {
+            "file": "client/src/utils/sync/s3Adapter.ts",
+            "start_line": 20,
+            "end_line": 39,
+            "message": "S3 adapter calls `electronAPI.getPresignedUrl`, which is not exposed in preload.js nor handled in main.js, so S3 sync always throws. Also it reads `config.keyId`/`config.secret` while the UI saves `accessKeyId`/`secretAccessKey`, so credentials would be undefined anyway; and the secret is passed from the renderer, contradicting the stated security model.",
+            "severity": "high"
+          },
+          {
+            "file": "client/src/components/WorkspaceManagerModal.tsx",
+            "start_line": 224,
+            "end_line": 230,
+            "message": "S3 field keys (`accessKeyId`, `secretAccessKey`) don't match the keys the s3Adapter consumes (`keyId`, `secret`).",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/utils/syncEngine.ts",
+            "start_line": 44,
+            "end_line": 53,
+            "message": "Conflict detection never triggers: `lastSynced` is never set anywhere (readSyncConfig/writeSyncConfig don't store it and the modal builds SyncConfig without it), so `localTs` is always null and pulls silently overwrite local data.",
+            "severity": "high"
+          },
+          {
+            "file": "client/src/utils/syncEngine.ts",
+            "start_line": 48,
+            "end_line": 51,
+            "message": "Timestamps are compared lexicographically as strings across different formats (HTTP `Last-Modified` RFC1123 like 'Wed, 21 Oct\u2026', git ISO with offset, vs toISOString). 'W\u2026' > '2\u2026' always, so once lastSynced exists every HTTP/S3/team pull would be flagged as a conflict; offsets make git comparisons wrong too. Same in checkConflict (67-70).",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/utils/syncEngine.ts",
+            "start_line": 56,
+            "end_line": 56,
+            "message": "'keep-local' resolution returns null with comment 'caller will push instead', but the modal's handlePull treats null as 'Remote is empty \u2014 nothing to pull' and never pushes, so Keep Local does nothing and shows a misleading message.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/components/WorkspaceManagerModal.tsx",
+            "start_line": 299,
+            "end_line": 320,
+            "message": "After a pull, HYDRATE_WORKSPACE replaces collections but does not reset open tabs/activeRequest, leaving tabs that reference items/collections that may no longer exist; remote data is also not validated (ensureIds(col.item) crashes if item missing).",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/components/WorkspaceManagerModal.tsx",
+            "start_line": 284,
+            "end_line": 297,
+            "message": "Push reads workspace data from disk instead of current state; with the 300ms debounced save, the most recent edits may not be pushed. Same staleness applies to handleDuplicate (101-118) for the active workspace.",
+            "severity": "low"
+          },
+          {
+            "file": "client/src/store.tsx",
+            "start_line": 646,
+            "end_line": 671,
+            "message": "Persistence moved from synchronous localStorage writes to a 300ms debounced async write whose cleanup clears the pending timer; edits made within 300ms before switching/creating a workspace (state changes activeWorkspaceId and data atomically) or before app close are lost.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/store.tsx",
+            "start_line": 665,
+            "end_line": 665,
+            "message": "A full snapshot is written on every debounced save (and also on startup hydrate and workspace switch), so the 50-entry history buffer covers only seconds of editing and causes heavy disk I/O, making history effectively useless.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/utils/snapshotEngine.ts",
+            "start_line": 36,
+            "end_line": 44,
+            "message": "Ring-buffer pruning only truncates the history index; snapshot files for evicted entries are never deleted, so snapshot JSON files grow unboundedly on disk. The read-modify-write of history.json is also unsynchronized across overlapping saves.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/store.tsx",
+            "start_line": 576,
+            "end_line": 643,
+            "message": "Async init has no error handling; if readManifest/writeManifest/readWorkspace IPC rejects (e.g. disk write error), HYDRATE is never dispatched and the app is stuck on the 'Loading\u2026' screen forever.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/store.tsx",
+            "start_line": 576,
+            "end_line": 643,
+            "message": "Regression: tab session persistence/restoration (tabSession) was removed; open request tabs are no longer restored on restart, and the legacy migration discards the saved tabSession.",
+            "severity": "low"
+          },
+          {
+            "file": "client/src/store.tsx",
+            "start_line": 444,
+            "end_line": 470,
+            "message": "SWITCH_WORKSPACE/CREATE_WORKSPACE/DUPLICATE_WORKSPACE set `mockServerRunning: false` without actually stopping the running mock server, so the UI shows it stopped while the server keeps serving the previous workspace's routes on the port.",
+            "severity": "low"
+          },
+          {
+            "file": "client/src/store.tsx",
+            "start_line": 490,
+            "end_line": 494,
+            "message": "DELETE_WORKSPACE changes activeWorkspaceId to the fallback while keeping the deleted workspace's collections in state; correctness relies on the caller immediately dispatching SWITCH_WORKSPACE, otherwise the debounced save overwrites the fallback workspace with the deleted one's data. Snapshots/sync-config of deleted workspaces are never cleaned up.",
+            "severity": "low"
+          },
+          {
+            "file": "client/src/components/ActivityBar.tsx",
+            "start_line": 22,
+            "end_line": 31,
+            "message": "`manageOpen` is never set to true anywhere in ActivityBar, so the WorkspaceManagerModal mounted here is unreachable dead UI (no button wired).",
+            "severity": "low"
+          },
+          {
+            "file": "electron/main.js",
+            "start_line": 191,
+            "end_line": 194,
+            "message": "`shell-open-path` uses shell.showItemInFolder (reveals the item in its parent rather than opening the folder), and `openDataFolder(workspaceId)` targets `workspaces/{id}` which may not exist, so 'Open data folder' doesn't open the intended directory.",
+            "severity": "low"
+          },
+          {
+            "file": "client/src/components/WorkspaceManagerModal.tsx",
+            "start_line": 101,
+            "end_line": 118,
+            "message": "Duplicating copies all workspace metadata via `...w`, including type 'team', teamServerId, teamServerUrl and role, so a local copy masquerades as a team workspace bound to the same server.",
+            "severity": "low"
+          }
+        ]
+      },
+      "hoangsonww_Claude-Code-Agent-Monitor_58-cd6b385a": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 229.29,
+        "num_turns": 46,
+        "tool_calls": 48,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Bash": 48
+        },
+        "agent_tokens": 4963636,
+        "cached_input_tokens": 4741228,
+        "output_tokens": 22580,
+        "agent_cost_usd": 2.99811,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 2.99811,
+        "error": "max_turns_reached (46>45)",
+        "findings": []
+      },
+      "tforster_gilbert_39-9ccd6995": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": false,
+        "wall_s": 198.7,
+        "num_turns": 34,
+        "tool_calls": 33,
+        "zg_calls": 0,
+        "tool_counts": {
+          "Bash": 31,
+          "Read": 2
+        },
+        "agent_tokens": 2704346,
+        "cached_input_tokens": 2565850,
+        "output_tokens": 20804,
+        "agent_cost_usd": 1.87053,
+        "subq": {
+          "subq_calls": 0,
+          "subq_input_tokens": 0,
+          "subq_cached_tokens": 0,
+          "subq_output_tokens": 0,
+          "subq_cost_usd": 0.0,
+          "by_kind": {}
+        },
+        "total_cost_usd": 1.87053,
+        "error": null,
+        "findings": [
+          {
+            "file": "services/gilbert/lib/StylesheetsPipeline.js",
+            "start_line": 89,
+            "end_line": 109,
+            "message": "The documented custom option `autoprefixCss` is read from esbuildOptions, but the same object is spread unfiltered into esbuild's build() config. esbuild rejects unknown keys ('Invalid option in build() call: autoprefixCss'), so enabling autoprefixing crashes the stylesheet build. The old code read it from the Gilbert options; strip it before calling build().",
+            "severity": "high"
+          },
+          {
+            "file": "services/gilbert/lib/SimpleHtmlMinifier.js",
+            "start_line": 34,
+            "end_line": 81,
+            "message": "collapseWhitespace runs first and turns every newline (including inside <script>) into a space. minifyJS then strips `//.*$` with the multiline flag, which on the now single-line script deletes all code after the first `//`, including the `//` in URLs like 'https://'. Joining lines also breaks code that relies on ASI. Inline JavaScript is silently corrupted or truncated.",
+            "severity": "high"
+          },
+          {
+            "file": "services/gilbert/lib/SimpleHtmlMinifier.js",
+            "start_line": 39,
+            "end_line": 51,
+            "message": "Whitespace collapsing and the `\\s*=\\s*`, `\\s+>`, `<\\s+` replacements run over the whole document, including text content, <pre>/<textarea> and inline JS/CSS. This changes visible text (e.g. 'a = b' becomes 'a=b', 'x > y' becomes 'x> y') and destroys preformatted whitespace. The CSS minifier's `\\s*:\\s*` also turns descendant selectors like 'div :first-child' into 'div:first-child'.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-fs/lib/index.js",
+            "start_line": 133,
+            "end_line": 139,
+            "message": "Path traversal: the output path is path.join(basePath, file.relative) with no check that it stays inside basePath. A file whose relative path contains '../' (e.g. data-driven uri or untrusted source) is written outside the destination; the committed tests/outside.txt and services/gilbert-fs/tests/outside.txt look like artifacts of exactly this. Resolve the path and reject anything outside basePath.",
+            "severity": "high"
+          },
+          {
+            "file": "services/gilbert-fs/lib/index.js",
+            "start_line": 220,
+            "end_line": 233,
+            "message": "Absolute glob patterns never match. path.dirname() of the prefix before the first glob character drops the last directory (dirname('/a/b/files/') is '/a/b'), and the walker tests paths relative to that directory ('files/x.txt') against the full absolute pattern ('a/b/files/*.txt'), which can never match. Files are also created with the instance base rather than the pattern's base.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-fs/lib/index.js",
+            "start_line": 194,
+            "end_line": 203,
+            "message": "ReadOptions.cwd and GilbertFSOptions.cwd are documented but ignored for pattern resolution (only base is used). #createGilbertFile also uses the instance #strict instead of the per-call strict option, so read(p, {strict:true}) on a non-strict instance swallows stat errors.",
+            "severity": "low"
+          },
+          {
+            "file": "services/gilbert-github/lib/TarStream.js",
+            "start_line": 110,
+            "end_line": 179,
+            "message": "When the body of a PAX header or skipped entry, or the 512-byte padding after file data, isn't fully in the current buffer, it isn't skipped (the `if (buffer.length >= skipSize/padding)` guard), yet currentEntry is reset or the entry finishes anyway. With arbitrarily chunked network/decompression input this misaligns the stream: entry data gets parsed as headers (spurious 'Malformed tar archive' errors) or padding leaks into the next entry.",
+            "severity": "high"
+          },
+          {
+            "file": "services/gilbert-github/lib/TarStream.js",
+            "start_line": 110,
+            "end_line": 127,
+            "message": "PAX extended header contents are discarded and paxHeaders is never populated, and the ustar 'prefix' field (bytes 345-500) is ignored. Paths longer than 100 characters, which GitHub tarballs encode via PAX/prefix, are truncated or wrong.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-github/lib/TarStream.js",
+            "start_line": 248,
+            "end_line": 263,
+            "message": "Every unknown typeflag (symlink '2', hardlink '1', GNU long name 'L', etc.) falls through to default 'file', so the 'skip other types' branch is dead code. Symlinks and hardlinks are emitted as empty files, and GNU long-name blocks are emitted as bogus files named '././@LongLink'.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-github/lib/index.js",
+            "start_line": 129,
+            "end_line": 136,
+            "message": "new GilbertFile(fileObject) is created without a cwd, so the archive-relative path is resolved against process.cwd() and becomes absolute. Globs are then tested against that absolute path, so relative patterns like 'src/*.hbs' or 'templates/**' never match; only '**/'-prefixed patterns work. Test against the archive-relative path and/or set cwd/base to a virtual root.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-file/lib/index.js",
+            "start_line": 633,
+            "end_line": 653,
+            "message": "clone() always copies this.stat. Cloning a filesystem-sourced file (stat.size from fs.Stats) with new Uint8Array contents of a different length, the typical transform/minify use case, makes the stat setter throw 'Stat size does not match calculated content size'.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-file/lib/mime.js",
+            "start_line": 3,
+            "end_line": 6,
+            "message": "getMimeType does a case-sensitive plain-object lookup. '.PNG'/'.HTML' fall back to application/octet-stream (the old `mime` package lowercased), and inherited keys like '.constructor' or '.toString' return a function, which makes the GilbertFile constructor throw 'Content type must be a string'. Lowercase the extension and use Object.hasOwn or a Map.",
+            "severity": "low"
+          },
+          {
+            "file": "services/gilbert/lib/index.js",
+            "start_line": 296,
+            "end_line": 325,
+            "message": "When any pipeline fails, the catch handler closes the merge stream normally (controller.close()) instead of controller.error(). Consumers' pipeTo() resolves successfully with a partial site, and the build failure is only logged.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert/lib/TemplatePipeline.js",
+            "start_line": 60,
+            "end_line": 86,
+            "message": "JSON.parse on each data file is unguarded, so one malformed data file errors the TransformStream and aborts the whole template pipeline (the old code caught invalid JSON). A data file without a `uri` produces a GilbertFile with a null path, which makes downstream writers throw 'missing path' and abort the whole write stream.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-cli/package.json",
+            "start_line": 5,
+            "end_line": 9,
+            "message": "The CLI dependency is bumped to @tforster/gilbert@1.0.0-rc.1, whose API changed incompatibly (constructor(streams, config), compile() ignores params, no mergeStream), but scripts/cli/index.js still calls new Gilbert(options), produce(params) and mergeStream.pipe(dest). The CLI crashes at runtime.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-r2/lib/index.js",
+            "start_line": 181,
+            "end_line": 197,
+            "message": "The FixedLengthStream length comes from `file.stat?.size ?? file.size`, preferring a possibly stale stat.size. If a transform replaced the stream contents but kept the original stat (as clone() does), the length mismatches and the upload fails. The background pipeTo also isn't cancelled when the later size check throws.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-r2/lib/index.js",
+            "start_line": 198,
+            "end_line": 255,
+            "message": "For streams of unknown size the whole stream is buffered into memory before maxFileSize is checked, so the limit doesn't prevent memory exhaustion in a Worker. Enforce it while reading chunks.",
+            "severity": "low"
+          },
+          {
+            "file": "services/gilbert/lib/ScriptsPipeline.js",
+            "start_line": 75,
+            "end_line": 86,
+            "message": "The default esbuild target changed from es2020 to esnext, so bundled JS is no longer down-leveled and may break in older browsers that previously worked. This is a silent behaviour change in the published output.",
+            "severity": "low"
+          },
+          {
+            "file": "services/gilbert/test-middleware.js",
+            "start_line": 21,
+            "end_line": 31,
+            "message": "GilbertFS yields ReadableStream contents, so file.contents.toString() returns '[object ReadableStream]' and JSON.parse throws. The script should await file.toString().",
+            "severity": "low"
+          },
+          {
+            "file": "services/gilbert/lib/index.js",
+            "start_line": 136,
+            "end_line": 148,
+            "message": "resources/size are never reset between compile() calls and accumulate across runs. size adds file.size, which is null for stream contents, so static files from GilbertFS add 0 bytes and the reported totals are wrong.",
+            "severity": "low"
+          }
+        ]
+      }
+    },
+    "with_zerogrep": {
+      "hoangsonww_Claude-Code-Agent-Monitor_58-cd6b385a": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 1330.87,
+        "num_turns": 31,
+        "tool_calls": 31,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_review_pr": 1,
+          "Bash": 30
+        },
+        "agent_tokens": 1669238,
+        "cached_input_tokens": 1556890,
+        "output_tokens": 11983,
+        "agent_cost_usd": 1.353718,
+        "subq": {
+          "subq_calls": 6,
+          "subq_input_tokens": 4851821,
+          "subq_cached_tokens": 4041600,
+          "subq_output_tokens": 129651,
+          "subq_cost_usd": 0.186264,
+          "by_kind": {
+            "savant": 6
+          }
+        },
+        "total_cost_usd": 1.539982,
+        "error": "max_turns_reached (31>30)",
+        "findings": []
+      },
+      "cmik_apilix_12-0c34439a": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 883.96,
+        "num_turns": 10,
+        "tool_calls": 9,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_review_pr": 1,
+          "Bash": 5,
+          "Grep": 2,
+          "Read": 1
+        },
+        "agent_tokens": 257610,
+        "cached_input_tokens": 224559,
+        "output_tokens": 5405,
+        "agent_cost_usd": 0.374108,
+        "subq": {
+          "subq_calls": 7,
+          "subq_input_tokens": 1984751,
+          "subq_cached_tokens": 1563008,
+          "subq_output_tokens": 81118,
+          "subq_cost_usd": 0.098363,
+          "by_kind": {
+            "savant": 6,
+            "savant_cut_off": 1
+          }
+        },
+        "total_cost_usd": 0.472471,
+        "error": null,
+        "findings": [
+          {
+            "file": "client/src/utils/sync/s3Adapter.ts",
+            "start_line": 20,
+            "end_line": 39,
+            "message": "S3 sync always fails: adapter calls window.electronAPI.getPresignedUrl, but electron/preload.js never exposes getPresignedUrl and electron/main.js registers no 'get-presigned-url' IPC handler, so every push/pull/HEAD throws 'requires Electron' even in the packaged Electron app.",
+            "severity": "high"
+          },
+          {
+            "file": "client/src/utils/syncEngine.ts",
+            "start_line": 46,
+            "end_line": 53,
+            "message": "Conflict detection is unreachable: syncConfig.lastSynced is never populated (SyncTab builds SyncConfig without it, writeSyncConfig/push never record it), so localTs is always null and pull silently overwrites local data. Even if set, raw string '>' compares heterogeneous timestamp formats (RFC1123 Last-Modified vs git date vs ISO); same issue in checkConflict (lines 66-72).",
+            "severity": "high"
+          },
+          {
+            "file": "client/src/utils/storageDriver.ts",
+            "start_line": 179,
+            "end_line": 191,
+            "message": "Sync credentials (git PAT, S3 secret, team JWT, bearer token) are written in plaintext to sync-config.json and localStorage; encryptValue/decryptValue (safeStorage) are defined but never called, contradicting docs/types claiming the config is encrypted at rest.",
+            "severity": "high"
+          },
+          {
+            "file": "server/index.js",
+            "start_line": 1041,
+            "end_line": 1046,
+            "message": "Path-traversal guard uses repoDir.startsWith(path.resolve(repoBase)) without a trailing separator, so workspaceId like '../workspaces-evil/x' resolves to a sibling dir that passes the check; git init/commit/file writes happen outside the intended directory. Same flawed check in /pull (~1081-1085) and /timestamp (~1116-1120).",
+            "severity": "high"
+          },
+          {
+            "file": "server/index.js",
+            "start_line": 1035,
+            "end_line": 1040,
+            "message": "Git-sync routes take the filesystem root from the request body (req.body.dataDir || APILIX_DATA_DIR) while the server uses open cors(); any web page can POST to localhost with arbitrary dataDir and attacker-controlled remote, causing directory creation, git init, file writes and pushes anywhere the user can write. Resolve dataDir server-side only and restrict CORS.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/utils/sync/s3Adapter.ts",
+            "start_line": 31,
+            "end_line": 38,
+            "message": "S3 credential key mismatch: adapter reads config.keyId/config.secret but PROVIDER_FIELDS.s3 in WorkspaceManagerModal.tsx (lines 227-228) stores accessKeyId/secretAccessKey, so credentials are always undefined.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/store.tsx",
+            "start_line": 646,
+            "end_line": 670,
+            "message": "Debounced persistence effect cancels its pending write on dependency change (cleanup clearTimeout). Editing then switching/creating/duplicating a workspace within 300ms clears the timer for the previous workspace's state, and those edits are never written to its file.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/utils/snapshotEngine.ts",
+            "start_line": 32,
+            "end_line": 44,
+            "message": "Snapshot ring buffer only trims history.json via slice(0, MAX_SNAPSHOTS); pruned snapshots/{id}.json files are never deleted, so the snapshot directory grows unbounded (every debounced save writes a snapshot), contradicting docs claiming oldest snapshots are deleted.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/utils/storageDriver.ts",
+            "start_line": 180,
+            "end_line": 191,
+            "message": "In browser mode writeSyncConfig starts with store = {} and writes lsWrite(LS_SYNC_CONFIG, {...store, [workspaceId]: ...}) without reading the existing localStorage map, so saving sync config for workspace B wipes workspace A's config (also on Electron disk-read failure).",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/utils/sync/gitAdapter.ts",
+            "start_line": 25,
+            "end_line": 35,
+            "message": "Git sync fails in browser/web mode: getDataDir() returns null without Electron, adapter posts dataDir: null, and APILIX_DATA_DIR is only set by electron/main.js, so server routes return 400 'dataDir are required' despite docs stating Git sync doesn't need Electron.",
+            "severity": "medium"
+          },
+          {
+            "file": "server/package-lock.json",
+            "start_line": 10,
+            "end_line": 22,
+            "message": "Lockfile root dependencies include bcryptjs and jsonwebtoken, which are not declared in server/package.json; lockfile is out of sync so `npm ci` fails. Regenerate the lockfile.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/store.tsx",
+            "start_line": 396,
+            "end_line": 418,
+            "message": "HYDRATE_WORKSPACE (dispatched after sync pull/clone) and RESTORE_SNAPSHOT (line ~533) replace collections but leave tabs, activeTabId, activeRequest and response intact (unlike SWITCH_WORKSPACE/CREATE_WORKSPACE), so open tabs reference pre-pull items and saving them can write stale request data into the restored workspace.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/components/WorkspaceManagerModal.tsx",
+            "start_line": 87,
+            "end_line": 99,
+            "message": "Deleting a workspace only removes workspaces/{id}.json; its snapshot directory (history.json, snapshots/*.json) and its sync-config.json entry (with plaintext credentials) are left orphaned on disk.",
+            "severity": "medium"
+          },
+          {
+            "file": "client/src/components/WorkspaceManagerModal.tsx",
+            "start_line": 299,
+            "end_line": 311,
+            "message": "'Keep Local' conflict resolution calls handlePull('keep-local'); syncEngine.pull returns null for keep-local expecting the caller to push, but handlePull just reports 'Remote is empty \u2014 nothing to pull' and never pushes, so the conflict is never resolved in favour of local.",
+            "severity": "low"
+          }
+        ]
+      },
+      "tforster_gilbert_39-9ccd6995": {
+        "model": "claude-opus-5-5",
+        "with_zerogrep": true,
+        "wall_s": 1355.57,
+        "num_turns": 27,
+        "tool_calls": 26,
+        "zg_calls": 1,
+        "tool_counts": {
+          "mcp__zerogrep__zerogrep_review_pr": 1,
+          "Bash": 21,
+          "Read": 2,
+          "Grep": 2
+        },
+        "agent_tokens": 1343090,
+        "cached_input_tokens": 1253774,
+        "output_tokens": 15979,
+        "agent_cost_usd": 1.156863,
+        "subq": {
+          "subq_calls": 17,
+          "subq_input_tokens": 5565372,
+          "subq_cached_tokens": 5205632,
+          "subq_output_tokens": 127179,
+          "subq_cost_usd": 0.15162,
+          "by_kind": {
+            "savant": 14,
+            "savant_cut_off": 3
+          }
+        },
+        "total_cost_usd": 1.308483,
+        "error": null,
+        "findings": [
+          {
+            "file": "services/gilbert/lib/SimpleHtmlMinifier.js",
+            "start_line": 34,
+            "end_line": 81,
+            "message": "collapseWhitespace runs before inline-JS minification and turns each <script> body into one line. The minifyJS step then strips `//.*$`, so the first `//` comment (or any `//` inside a string or URL like \"https://...\") deletes the rest of the script. The template pipeline enables both options for every HTML page, so inline scripts are silently corrupted. The old html-minifier did not do this.",
+            "severity": "high"
+          },
+          {
+            "file": "services/gilbert/lib/SimpleHtmlMinifier.js",
+            "start_line": 65,
+            "end_line": 80,
+            "message": "match.replace(css, minifiedCSS) / match.replace(js, minifiedJS) use a string as the replacement, so `$$`, `$&`, `$'` and `` $` `` in the minified code are treated as special patterns (e.g. `$$(...)` becomes `$(...)`). An empty capture also inserts at the wrong position. Use a replacer function or rebuild the tag directly.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert/lib/SimpleHtmlMinifier.js",
+            "start_line": 36,
+            "end_line": 51,
+            "message": "Whitespace rewrites run over the whole document: `>\\s+<` removes meaningful spaces between inline elements (`<b>a</b> <i>b</i>`), `\\s+` collapses <pre>/<textarea> content, and `\\s*=\\s*` / `<\\s+` change text and JS strings (\"a = b\" becomes \"a=b\", \"x < y\" becomes \"x <y\"). Rendered output changes compared with the previous html-minifier.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-github/lib/TarStream.js",
+            "start_line": 117,
+            "end_line": 179,
+            "message": "PAX headers, unknown entry types and entry padding are only skipped when `this.buffer.length >= skipSize/padding`. Otherwise the skip is silently dropped and currentEntry is reset, so the rest of the PAX data or padding is parsed as the next 512-byte header. Decompression chunks have arbitrary sizes, so this desyncs the archive and gives corrupted or 'Malformed tar archive' errors. A pending-skip counter is needed.",
+            "severity": "high"
+          },
+          {
+            "file": "services/gilbert-github/lib/TarStream.js",
+            "start_line": 110,
+            "end_line": 193,
+            "message": "PAX extended header content is skipped and never parsed, so `this.paxHeaders.path` is always undefined. The ustar prefix field (bytes 345-500) is also ignored. Paths over 100 chars, which GitHub archives store via PAX 'x' headers, come out truncated or wrong.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-github/lib/index.js",
+            "start_line": 129,
+            "end_line": 133,
+            "message": "Tar entry paths (e.g. 'src/a.js') are passed to `new GilbertFile(...)` without cwd/base, so `path` resolves to an absolute path under process.cwd() (or '/' on Workers). The glob is then tested against `gilbertFile.path`, so non-globstar patterns such as '*.md' or 'src/**/*.js' never match. Only '**/'-prefixed patterns work. Match against `gilbertFile.relative`, or construct the file with cwd '/'.",
+            "severity": "high"
+          },
+          {
+            "file": "services/gilbert/lib/StylesheetsPipeline.js",
+            "start_line": 88,
+            "end_line": 105,
+            "message": "`autoprefixCss` is now read from esbuildOptions, which are spread straight into the esbuild build() config. esbuild rejects unknown options (Invalid option 'autoprefixCss'), so enabling autoprefixing makes the stylesheet build throw. The base code kept it in a separate options object. Remove the key from the config before calling build().",
+            "severity": "high"
+          },
+          {
+            "file": "services/gilbert/lib/index.js",
+            "start_line": 296,
+            "end_line": 325,
+            "message": "When any pipeline rejects, the .catch() closes the merge stream normally instead of calling controller.error(). Promise.all also rejects on the first failure while other pipelines are still enqueuing. Consumers see a successfully completed but truncated stream, and the build error is only logged.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert/lib/TemplatePipeline.js",
+            "start_line": 101,
+            "end_line": 108,
+            "message": "Redirect entries pass `redirect: 301` to GilbertFile, but GilbertFile has no redirect field and drops it. The previous vinyl object kept it, so downstream writers can no longer tell redirect files from plain HTML files containing the target address.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-file/lib/index.js",
+            "start_line": 121,
+            "end_line": 133,
+            "message": "The cwd setter replaces the absolute #path with `WebPath.relative(val, this.#path)`, so `file.cwd = x` on an existing file makes `path` relative (breaking the documented 'absolute path' contract). relative, dirname and the writers then use it against a different root. Leave the path absolute (Vinyl semantics).",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-fs/lib/index.js",
+            "start_line": 220,
+            "end_line": 233,
+            "message": "Absolute patterns never match. searchDir is set to path.dirname of the part before the glob char (one directory too high, because of the trailing slash), and candidate paths are tested relative to searchDir. The Glob regex for '/abs/dir/lib/*.js' is anchored to 'abs/dir/lib/...', so 'lib/x.js' and '/lib/x.js' never match, even though the docs advertise absolute-pattern support.",
+            "severity": "medium"
+          },
+          {
+            "file": "services/gilbert-fs/lib/index.js",
+            "start_line": 133,
+            "end_line": 139,
+            "message": "The output path is `path.join(basePath, file.relative)` with no containment check. file.relative can contain '../' (e.g. a GitHub tar entry like 'repo/../../x' normalises outside the base, or files read from outside base), so writes can escape the destination directory (tar-slip). Check that the resolved path stays under basePath.",
+            "severity": "medium"
+          }
+        ]
+      }
+    },
+    "baseline_metrics": {
+      "golden_tp": 109,
+      "golden_tp_covered": 24,
+      "candidates": 44,
+      "matched": 21,
+      "matched_tp": 21,
+      "unmatched_tp": 0,
+      "unmatched_fp": 23,
+      "grounded_precision": 1.0,
+      "grounded_recall": 0.2202,
+      "grounded_f1": 0.3609,
+      "strict_precision": 0.4773,
+      "strict_f1": 0.3013,
+      "augmented_precision": null,
+      "augmented_recall": null,
+      "augmented_f1": null,
+      "by_severity": {
+        "high": {
+          "golden_tp": 40,
+          "golden_tp_covered": 10,
+          "matched": 9,
+          "matched_tp": 9,
+          "grounded_precision": 1.0,
+          "grounded_recall": 0.25,
+          "grounded_f1": 0.4
+        },
+        "medium": {
+          "golden_tp": 37,
+          "golden_tp_covered": 11,
+          "matched": 10,
+          "matched_tp": 10,
+          "grounded_precision": 1.0,
+          "grounded_recall": 0.2973,
+          "grounded_f1": 0.4583
+        },
+        "high_medium": {
+          "golden_tp": 77,
+          "golden_tp_covered": 21,
+          "matched": 19,
+          "matched_tp": 19,
+          "grounded_precision": 1.0,
+          "grounded_recall": 0.2727,
+          "grounded_f1": 0.4286
+        },
+        "low": {
+          "golden_tp": 32,
+          "golden_tp_covered": 3,
+          "matched": 2,
+          "matched_tp": 2,
+          "grounded_precision": 1.0,
+          "grounded_recall": 0.0938,
+          "grounded_f1": 0.1714
+        }
+      }
+    },
+    "zg_metrics": {
+      "golden_tp": 109,
+      "golden_tp_covered": 22,
+      "candidates": 26,
+      "matched": 20,
+      "matched_tp": 20,
+      "unmatched_tp": 0,
+      "unmatched_fp": 6,
+      "grounded_precision": 1.0,
+      "grounded_recall": 0.2018,
+      "grounded_f1": 0.3359,
+      "strict_precision": 0.7692,
+      "strict_f1": 0.3198,
+      "augmented_precision": null,
+      "augmented_recall": null,
+      "augmented_f1": null,
+      "by_severity": {
+        "high": {
+          "golden_tp": 40,
+          "golden_tp_covered": 8,
+          "matched": 8,
+          "matched_tp": 8,
+          "grounded_precision": 1.0,
+          "grounded_recall": 0.2,
+          "grounded_f1": 0.3333
+        },
+        "medium": {
+          "golden_tp": 37,
+          "golden_tp_covered": 10,
+          "matched": 8,
+          "matched_tp": 8,
+          "grounded_precision": 1.0,
+          "grounded_recall": 0.2703,
+          "grounded_f1": 0.4255
+        },
+        "high_medium": {
+          "golden_tp": 77,
+          "golden_tp_covered": 18,
+          "matched": 16,
+          "matched_tp": 16,
+          "grounded_precision": 1.0,
+          "grounded_recall": 0.2338,
+          "grounded_f1": 0.3789
+        },
+        "low": {
+          "golden_tp": 32,
+          "golden_tp_covered": 4,
+          "matched": 4,
+          "matched_tp": 4,
+          "grounded_precision": 1.0,
+          "grounded_recall": 0.125,
+          "grounded_f1": 0.2222
+        }
+      }
+    }
+  }
+}

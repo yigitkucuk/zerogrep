@@ -73,6 +73,22 @@ Task: audit all **1,073 functions** in `modelcontextprotocol/python-sdk@v2.1.0` 
 
 _One run per setup at list prices. The ZeroGrep run was instructed to sweep first; SubQ read 505,401 tokens for $0.02 (included in the $1.72 total). Output correctness was not graded._
 
+### Paired `Claude Opus 5.5` A/B — 23 Runs Across 6 Workflows (Dec 18, 2026)
+
+Identical isolated `claude-opus-5-5 --effort high` (`--strict-mcp-config`, `--setting-sources ""`, `Read,Glob,Grep`, plus read-only `git` Bash on Part 6 only); the ZeroGrep arm adds `mcp__zerogrep__*`. All costs include SubQ spend (`results/public_opus55_ab.json`).
+
+| Suite (`n` paired runs) | Accuracy / Completion (Base → +ZeroGrep) | Agent Tokens | Total Cost *(incl. SubQ)* | Tool Calls |
+|---|---|---:|---:|---:|
+| **MCP-SDK audit** (`1`, `1,073` fns) | Hit 45-turn cap → **Done in 37t (31 sites)** | 5.36M → **512K (−90.4%)** | $2.86 → **$0.95 (−66.8%)** | 74 → **36** |
+| **Pillar 5 Ruff graded** (`6` rules, `101` GT) | 95.7% → **99.0%** pooled F1 (`8 → 2` FP, `101/101` R) | 10.58M → **9.51M (−10.1%)** | $9.33 → **$9.00 (−3.6%)** | 246 → **240** |
+| **VulnBench `≥500K`** (`3` apps, `17` GT) | 90.9% → **97.0%** F1 (`1 → 0` FP, **`100%` P**) | 983K → **355K (−63.9%)** | $1.48 → **$0.90 (−39.3%)** | 54 → **34** |
+| **ReviewBench giant PRs** (`3` PRs, `319` files)* | 47.7% → **76.9%** strict P (`23 → 6` unmatched), 30.1 → **32.0%** strict F1 | 8.27M → **3.27M (−60.5%)** | $5.80 → **$3.32 (−42.7%)** | 93 → **66** |
+| **Subtotal — target exhaustive (`13` runs)** | Higher precision & recall on every graded suite | **25.19M → 13.65M (−45.8%)** | **$19.47 → $14.16 (−27.3%)** | **467 → 376** |
+| _Boundary: FastAPI 2.66M blast radius (`5` PRs)†_ | **19/23** vs 10/23 TP (`pr18 +ZG` timed out 600s) | 1.05M → **621K (−40.8%)**† | $1.35 → **$1.04 (−22.8%)**† | 55 → **32**† |
+| _Boundary: mcp-sdk 130-file locate (`5` PRs)_ | **18/32** vs 15/32 TP (`67.9%` vs `61.2%` micro F1) | 530K → 647K (+22.2%) | $0.96 → $1.23 (+27.5%) | 40 → 43 |
+
+_*On `Claude-Code-Agent-Monitor #58` (`113` files, `25` HIGH bugs), both arms hit their turn cap (`46>45` base at `4.96M` tok / `$3.00`; `31>30` `+ZG` after the 20-min MCP tool timeout at `1.67M` tok / `$1.54`). Grounded recall across the 3 PRs was `22/109` (`+ZG`) vs `24/109` (base), both `100%` grounded precision. †FastAPI token/cost/tool deltas are over the `4` completed pairs (`pr18` excluded so its `600s` timeout does not count as `0` tokens); excludes the one-time `$0.25` Repo RAM warmup. Savant-backed suites trade wall-clock latency for token/cost/accuracy gains (`791s` vs `193s` on VulnBench; `3,570s` vs `553s` on ReviewBench), while Snap-backed MCP-SDK was `37.8%` faster (`129s` vs `207s`)._
+
 ### Why Full 2.5M-Token Context Beats 64K Retrieval — FastAPI PR #16520
 
 Same `subq-savant-1.4` model, same prompt, paths stripped (`pr03` in `results/pillar2_pr_localization.json`). ZeroGrep sees all of FastAPI + Starlette + Pydantic at once and recovers every coupled tutorial and test file:

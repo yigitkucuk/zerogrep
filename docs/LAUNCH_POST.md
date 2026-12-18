@@ -21,36 +21,69 @@ Built around our highest-multiple non-funding format (`390×` median reach multi
 - **Attach `video/renders/zerogrep-launch.mp4` (`0:48`, `1920×1080`, `16:9`)** natively to the lead post.
 - **Post all caveats immediately in Reply 2** to pre-empt Community Notes.
 
-**Lead Post (human/HN voice, zero bullets, zero em-dashes, 1 `@mention`, attach `video/renders/zerogrep-launch.mp4`):**
+**Lead Post — no external URL (`278` chars on X · 1 `@mention`, put GitHub link in Reply 1):**
 ```text
-Open-sourced ZeroGrep, an MIT MCP server keeping a repo, deps, and git history in one cached 2.5M-token SubQ Savant 1.4 prompt with append-only diff tails (99.99% cache hit). 79.74 HIGH F1 on ReviewBench, 87.4% on VulnBench 2.0. @subquadratic #BuiltWithSavant #contest
+We just open-sourced ZeroGrep: Repo RAM for coding agents.
+
+- #1 VulnBench 2.0 (87.4% F1, 5.2x cheaper)
+- #1 ReviewBench H+M precision (97.0%)
+- #1 Kodus recall ($0.059/PR, 72x under Astra)
+- #1 SWE-bench Lite, Loc-Bench V1, ContextBench
+
+@subquadratic #BuiltWithSavant #contest
 ```
 
-*(Single-post variant with repo link directly inside, `<=280` chars on X:)*
+**Single-Post Variant — with repo link inside (`275` chars on X · satisfies every contest rule in one post):**
 ```text
-Open-sourced ZeroGrep, an MIT MCP server holding a repo in one cached SubQ Savant 1.4 prompt with diff tails (99.99% cache hit). 79.74 on ReviewBench, 87.4% VulnBench 2.0, 40.5 ContextBench. https://github.com/yigitkucuk/zerogrep @subquadratic #BuiltWithSavant #contest
+Open-sourced ZeroGrep: Repo RAM for coding agents.
+
+- #1 VulnBench 2.0 (87.4% F1, 5.2x cheaper)
+- #1 ReviewBench H+M prec (97.0%)
+- #1 Kodus recall (72x under Astra)
+- #1 SWE-bench Lite, Loc-Bench, ContextBench
+
+https://github.com/yigitkucuk/zerogrep @subquadratic #BuiltWithSavant #contest
 ```
 
-**Reply Chain (post immediately beneath the lead post, plain prose, zero bullets, zero em-dashes):**
+**Reply Chain (post immediately beneath the lead post — every reply verified `<=275` chars):**
 
-1. **Code, site & install:**
+1. **Code, site & install *(`226` chars on X — attach `web/public/assets/og.png`)*:**
 ```text
-Repo, raw JSON traces, and one-command uvx install (16 MCP tools for Claude Code, Codex, Cursor, OpenCode) are at https://github.com/yigitkucuk/zerogrep and https://yigitkucuk.com/zerogrep. Needs a SubQ API key; built for the Contextmaxxing contest using free SubQ preview credits.
+Code, raw JSON traces & 1-command install (MIT, 16 MCP tools for Claude Code, Codex, Cursor, OpenCode — zero clone):
+
+GitHub: https://github.com/yigitkucuk/zerogrep
+Site: https://yigitkucuk.com/zerogrep
+
+Needs a SubQ API key (Savant 1.4 + Snap 1.3).
 ```
 
-2. **Fair caveats up front:**
+2. **Fair caveats up front *(`264` chars — pre-empts Community Notes)*:**
 ```text
-Caveats up front. ReviewBench (219 PRs, $0.25/PR, 98.4% grounded HIGH prec, 97.0% H+M) was judged locally with claude-opus-5-5 while the live board uses Sonnet 5 / Opus 5. VulnBench runs 3+1 passes (406s/app) vs 1 Opus 5.5 run (42.6s), and the >=500K slice is n=3.
+Fair caveats up front (full JSON in results/):
+- ReviewBench: local claude-opus-5-5 judge (live board uses Sonnet 5 / Opus 5).
+- VulnBench 2.0: 3+1 passes (406s/app) vs 1 Opus 5.5 run (42.6s). >=500K is n=3.
+- CodeReview50: #1 recall, lower prec (44.5% vs 74-75%).
 ```
 
-3. **More numbers & what failed:**
+3. **Why 2.5M tokens stay cheap while you edit *(`273` chars — attach Cache Curve)*:**
 ```text
-Localization: 89.1% Acc@1 on SWE-bench Lite, 93.4% ALL@10 Loc-Bench V1, 99.7% Acc@10 Multilingual (Snap ft16), 40.5 Line F1 on official ContextBench. CodeReview50 v2 hit 59.6% recall at $0.059/PR (72x under Astra, 44.5% prec); dual-scale v3 hurt F2 so we kept v2.
+Why 2.5M tokens/call doesn't nuke your bill:
+
+Repacking after edits busts KV cache (48.7% hit, $1.43 / 10 edits, 7/10 right).
+
+ZeroGrep freezes a byte-stable 5-tier prefix (repo + deps + git) and appends edits as a diff tail: 99.99% hit, $0.256 (5.6x cheaper), 10/10 right.
 ```
 
-4. **Why it works & the weirdest win:**
+4. **Localization, Multilingual & live Claude Code audit *(`275` chars)*:**
 ```text
-Repacking after edits drops cache to 48.7% ($1.43 / 10 edits, 7/10 right); diff tails hold 99.99% ($0.256, 10/10). Best ReviewBench gain was propagating verified bugs across same-basename siblings in one Snap 1.3 call: +3.84 HIGH F1 in 21.7s for $0.16, 9/9 TP, 0 FP.
+Same stack on code retrieval & audits:
+- #1 SWE-bench Lite: 89.1% Acc@1
+- #1 Loc-Bench V1: 93.4% ALL@10
+- #1 ContextBench: 40.5 Line F1
+- Multilingual: 99.7% Acc@10 (Snap ft16)
+- Whole-repo audit (1,073 fns): 84.6 vs 53.2 F1
+
+1 live Claude Code audit: -81% tokens, -66% cost.
 ```
 
 5. **Same-model FastAPI `#16520` proof *(271 chars — attach `6/6` vs `0–3/6` grid)*:**
@@ -61,11 +94,19 @@ Same Savant 1.4 model, 20 held-out FastAPI PRs (paths stripped):
 On FastAPI #16520, ZeroGrep found 6/6 files. Every RAG & search agent found 0-3/6.
 ```
 
-6. **Martian judge & PatchlessBench detail *(275 chars — optional)*:**
+6. **Martian & PatchlessBench *(optional, `275` chars)*:**
 ```text
 On CodeReview50 with the Martian Opus judge: 51.8 All F1 (52.4 Core) vs published refs claude-code (48.7), sourcery (48.3), kodus-v2 (44.8).
 
 On PatchlessBench (40 public episodes, 300s cap, attempt 1): 40/40 completed, 63.2% precision vs GPT-6.2 Astra 57.6% ($0.12/episode).
+```
+
+7. **Bonus — 13 paired `Claude Opus 5.5` exhaustive-workflow runs *(optional, `272` chars)*:**
+```text
+We also ran Claude Opus 5.5 with vs without ZeroGrep MCP (23 paired runs, 6 workflows):
+- 13 exhaustive runs (audits, VulnBench >=500K, 319-file PRs): -45.8% tokens, -27.3% cost
+- VulnBench: 90.9% -> 97.0% F1 (100% P, 0 FP)
+- MCP-SDK audit: -90.4% tokens (base hit turn cap)
 ```
 
 **T+24h Follow-Up Post *(257 chars — quote-tweet your launch post with the #1 real objection + 1 shipped fix)*:**
