@@ -6,6 +6,8 @@ import threading
 import time
 from pathlib import Path
 
+import pytest
+
 from zerogrep.clients.savant import SavantClient, SavantDeadlineError
 from zerogrep.config import Settings
 from zerogrep.index.git_memory import cochange_neighbors, load_recent_commits, render_repo_memory
@@ -63,6 +65,7 @@ def test_hedged_complete_returns_fast_first_without_second_call() -> None:
 
 
 def test_outline_ts_multilang_and_exact_qualname_span() -> None:
+    pytest.importorskip("tree_sitter_language_pack")
     ts = (
         "import { x } from './a';\n"
         "export class Foo {\n"
