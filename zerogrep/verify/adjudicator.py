@@ -49,6 +49,23 @@ ROUTE_QUESTION = choice(
 )
 _BARE = re.compile(r"^\s*[`'\"]?([A-Za-z_][\w.]*(?:/[\w.\-]+)*)[`'\"]?\s*[?.]?\s*$")
 _COST_ORDER = ("locate", "sweep", "savant_ram")  # model-backed routes, cheapest first
+PRIMITIVES_ROUTABLE = (
+    "surgical_brief", "blast_radius", "check_invariants", "git_archaeology",
+    "review_pr", "audit_security", "triage_commits", "hunt_bugs",
+)
+PRIMITIVE_QUESTION = choice(
+    "If handled by whole-repository Savant Repo-RAM, which specialized ZeroGrep primitive best fits this task?",
+    {
+        "surgical_brief": "General architecture question or starting a task: minimal edit targets, callers, tests, and plan",
+        "blast_radius": "Impact analysis: what callers, contracts, schemas, configs, or tests a diff or refactor will break",
+        "check_invariants": "Negative-space convention check: what unwritten repository conventions a change omits or violates",
+        "git_archaeology": "History question: why code is written this way, originating commits, or past bug fixes",
+        "review_pr": "Code review of a pull request or current working-tree diff for bugs, security, races, or defects",
+        "audit_security": "Whole-repo security vulnerability audit tracing attacker-reachable source-to-sink flows",
+        "triage_commits": "Scan recent git commits for silent, unannounced high-severity security fixes (patchless window)",
+        "hunt_bugs": "Autonomous whole-repo bug hunt with no hint: discover bugs contradicting docs, types, or standards",
+    },
+)
 
 
 @dataclass
@@ -213,10 +230,12 @@ class Adjudicator:
         state = {"task": task, "repository": repo_summary[:4000]}
         t0 = time.perf_counter()
         try:
-            resp = self.snap.decide(state, {"route": ROUTE_QUESTION}, tag="route")
+            resp = self.snap.decide(state, {"route": ROUTE_QUESTION, "primitive": PRIMITIVE_QUESTION}, tag="route")
         except Exception as e:  # router failure must never block the agent
             return RouteInfo(route="savant_ram", used_snap=False, reason=f"Snap router error: {e}"[:300])
         ans = resp.answers.get("route")
+        pans = resp.answers.get("primitive")
+        picked_prim = pans.choice if (isinstance(pans, ChoiceAnswer) and pans.choice in PRIMITIVES_ROUTABLE) else None
         if not isinstance(ans, ChoiceAnswer):  # a reply without the answer is a router failure like any other
             return RouteInfo(route="savant_ram", used_snap=True, latency_s=round(time.perf_counter() - t0, 4),
                              reason="Snap router reply carried no route; defaulting to warm Repo-RAM")
@@ -235,7 +254,8 @@ class Adjudicator:
             route, reason = "savant_ram", f"unknown route {ans.choice!r}; escalated"
         return RouteInfo(route=route, fallback=fallback if route == "local_rg" else "savant_ram", confidence=conf,
                          probabilities=ans.probabilities, used_snap=True,
-                         latency_s=round(time.perf_counter() - t0, 4), reason=reason)
+                         latency_s=round(time.perf_counter() - t0, 4), reason=reason,
+                         primitive=picked_prim if route == "savant_ram" else None)
 
     # ---------------------------------------------------------------- findings
     def adjudicate_findings(self, task: str, findings: list[VerifiedFinding], primitive: str = "",

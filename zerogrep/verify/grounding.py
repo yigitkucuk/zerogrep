@@ -30,7 +30,7 @@ from zerogrep.config import (
     GROUNDING_MAX_SNIPPET_LINES,
     GROUNDING_SHIFT_WINDOW,
 )
-from zerogrep.packer.secrets import read_text_file, to_lines
+from zerogrep.packer.secrets import is_secret_filename, read_text_file, redact_secrets, to_lines
 
 _LINE_PREFIX = re.compile(r"^\s*\d+\s*\|\s?")
 _WS = re.compile(r"\s+")
@@ -126,7 +126,7 @@ def find_quote(lines: list[str], qlines: list[str], lo: int, hi: int) -> tuple[i
                 ok = False
                 break
             last = j == len(qlines) - 1
-            if not ((q in norm[k]) if last else (q == norm[k] or q in norm[k])):
+            if not ((q in norm[k]) if last else (q == norm[k])):
                 ok = False
                 break
             k += 1
@@ -230,12 +230,13 @@ class GroundingVerifier:
     def _clean(path: str) -> str:
         p = (path or "").strip().strip("`'\"").replace("\\", "/")
         p = re.sub(r":\d+(-\d+)?$", "", p)
-        for pre in ("./", "a/", "b/"):
-            if p.startswith(pre) and len(p) > len(pre):
-                p = p[len(pre):]
+        while p.startswith("./") and len(p) > 2:
+            p = p[2:]
         return p.lstrip("/")
 
     def _within(self, base: Path, rel: str) -> Path | None:
+        if is_secret_filename(Path(rel).name):
+            return None
         try:
             cand = (base / rel).resolve()
             cand.relative_to(base)
@@ -243,9 +244,7 @@ class GroundingVerifier:
             return None
         return cand if cand.is_file() else None
 
-    def resolve(self, path: str) -> tuple[Path, str] | None:
-        """Return (absolute path, canonical snapshot path) or None. Never escapes the roots."""
-        rel = self._clean(path)
+    def _resolve_one(self, rel: str) -> tuple[Path, str] | None:
         if not rel or ".." in Path(rel).parts:
             return None
         head, _, rest = rel.partition("/")
@@ -262,10 +261,25 @@ class GroundingVerifier:
                 return p, f"{name}/{rel}"
         return None
 
+    def resolve(self, path: str) -> tuple[Path, str] | None:
+        """Return (absolute path, canonical snapshot path) or None. Never escapes the roots."""
+        rel = self._clean(path)
+        hit = self._resolve_one(rel)
+        if hit is not None:
+            return hit
+        # Fall back to stripping git diff `a/`/`b/` prefixes only when the literal path does not exist.
+        if rel.startswith(("a/", "b/")) and len(rel) > 2:
+            return self._resolve_one(rel[2:])
+        return None
+
     def read_lines(self, abspath: Path) -> list[str] | None:
         if abspath not in self._file_cache:
             text, reason = read_text_file(abspath)
-            self._file_cache[abspath] = to_lines(text) if text is not None and not reason else None
+            if text is not None and not reason:
+                text, _ = redact_secrets(text)
+                self._file_cache[abspath] = to_lines(text)
+            else:
+                self._file_cache[abspath] = None
         return self._file_cache[abspath]
 
     def invalidate(self) -> None:
@@ -337,9 +351,10 @@ class GroundingVerifier:
             return base
 
         if 1 <= start <= n:
-            base.status = CitationStatus.EXACT
+            base.status = CitationStatus.SHIFTED
             base.start_line, base.end_line = start, min(max(end, start), n)
             base.evidence = "range_only"
+            base.reason = "line range in bounds; no quote or symbol provided"
             return base
         base.reason = "line range outside file and no quote/symbol to re-anchor"
         return base
@@ -348,16 +363,32 @@ class GroundingVerifier:
         if abspath.suffix == ".py":
             table, ok = _python_symbols("\n".join(lines))
             if ok:
-                for cand in (symbol, symbol.split(".")[-1]):
-                    if cand in table:
-                        return table[cand]
+                if symbol in table:
+                    return table[symbol]
+                if "." in symbol:
+                    # Allow module-prefixed names (e.g. `pkg.app.Router.dispatch` -> `Router.dispatch`)
+                    # without confusing `Foo.bar` with `Baz.bar`.
+                    parts = symbol.split(".")
+                    path_tokens = {p.lower() for p in (*abspath.parts[:-1], abspath.stem)}
+                    for i in range(1, len(parts)):
+                        if i == len(parts) - 1 and parts[0].lower() not in path_tokens:
+                            break
+                        cand = ".".join(parts[i:])
+                        if cand in table:
+                            return table[cand]
+                return None
         leaf = re.escape(symbol.split(".")[-1])
         pat = re.compile(rf"\b(?:def|class|function|func|fn|const|let|var|type|interface|struct|enum)\s+{leaf}\b")
         for i, line in enumerate(lines, 1):
             if pat.search(line):
                 return i, i
+        if abspath.suffix == ".py" and "." in symbol:
+            return None
         word = re.compile(rf"\b{leaf}\b")
         for i, line in enumerate(lines, 1):
+            stripped = line.lstrip()
+            if stripped.startswith(("#", "//", "/*", "*")):
+                continue
             if word.search(line):
                 return i, i
         return None
@@ -457,10 +488,9 @@ class GroundingVerifier:
     # ---------------------------------------------------------------- related tests
     def related_tests(self, symbols: list[str] | set[str], edited_files: list[str] | set[str] = (),
                       limit: int = 12) -> list[str]:
-        """Deterministic, zero-API lookup of existing pytest test node IDs pinning `symbols` or `edited_files`."""
-        tests_dir = self.root / "tests"
-        if not tests_dir.is_dir():
-            return []
+        """Deterministic, zero-API lookup of existing test files/node IDs pinning `symbols` or `edited_files`."""
+        from zerogrep.packer.canonical import TEST_DIRS, TEST_FILE_RE
+
         terms: list[str] = []
         for s in symbols:
             clean = (s or "").strip().strip("`").removesuffix("()")
@@ -476,7 +506,30 @@ class GroundingVerifier:
         stems = list(dict.fromkeys(stems))[:6]
         if not terms and not stems:
             return []
-        test_paths = sorted(tests_dir.rglob("test_*.py"))
+        skip_dirs = {
+            "node_modules", ".git", ".venv", "venv", "dist", "build", "__pycache__",
+            ".tox", ".mypy_cache", ".pytest_cache", ".bench_cache", "target", "vendor",
+        }
+        import os
+
+        test_paths: list[Path] = []
+        for dname in sorted(TEST_DIRS):
+            td = self.root / dname
+            if not td.is_dir():
+                continue
+            for dp, dn, fn in os.walk(td):
+                dn[:] = [d for d in dn if d not in skip_dirs and not d.startswith(".")]
+                for fname in fn:
+                    if TEST_FILE_RE.match(fname) and fname != "conftest.py":
+                        test_paths.append(Path(dp) / fname)
+        if not test_paths:
+            # Also catch colocated test files (e.g. Go `*_test.go`, JS/TS `*.test.ts`, Rust/Python).
+            for dp, dn, fn in os.walk(self.root):
+                dn[:] = [d for d in dn if d not in skip_dirs and not d.startswith(".")]
+                for fname in fn:
+                    if TEST_FILE_RE.match(fname) and fname != "conftest.py":
+                        test_paths.append(Path(dp) / fname)
+        test_paths = sorted(set(test_paths))
         if not test_paths:
             return []
         # Whole-word matching + document-frequency rarity filter so generic names (e.g. FastAPI, post) don't flood results.
@@ -507,6 +560,9 @@ class GroundingVerifier:
             file_hits = sum(max(1, 10 - int(10 * df[t] / max(1, len(file_texts)))) for t in matched_terms)
             file_hits += sum(3 for st in stems if st in rel)
             if file_hits == 0:
+                continue
+            if not rel.endswith(".py"):
+                scored.append((file_hits, rel, rel))
                 continue
             try:
                 tree = ast.parse(text)

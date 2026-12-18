@@ -90,7 +90,7 @@ def harness_fingerprint() -> str:
     for rel in ("zerogrep/tools/locate.py", "zerogrep/tools/sweep.py", "zerogrep/tools/scale.py",
                 "zerogrep/index/lexical.py", "zerogrep/index/skeleton.py", "zerogrep/index/outline_code.py"):
         h.update((REPO_ROOT / rel).read_bytes())
-    h.update(json.dumps([TASK_TEMPLATE, ISSUE_MAX_CHARS, RETURN_K, SHUFFLE_SEED, "product-file-rules-v1"]).encode())
+    h.update(json.dumps([TASK_TEMPLATE, ISSUE_MAX_CHARS, RETURN_K, SHUFFLE_SEED, "product-file-rules-top32-v2"]).encode())
     return h.hexdigest()[:10]
 
 
@@ -258,13 +258,13 @@ def run_instance(item: dict[str, Any], corpus: GitCorpus, arms: list[str], sweep
         locator.focus._view = narrowed
         res = locator.locate(task, deep=False, refresh=False, tag=f"cb:{item['instance_id'][-8:]}")
         ranked = [p for p, _ in res.candidates]
-        out.append({**base, "arm": "zerogrep_locate", "ranked": ranked[:10], "returned": res.paths,
+        out.append({**base, "arm": "zerogrep_locate", "ranked": ranked[:32], "returned": res.paths,
                     **score(res.paths, ranked, gold), "files_swept": len(narrowed.files),
                     "gold_swept": round(sum(1 for g in gold if g in narrowed.files) / len(gold), 4) if gold else 0.0,
                     "latency_s": round(res.latency_s + gate_s, 3), "cost_usd": round(res.cost_usd, 6),
                     "snap_calls": res.snap.snap_calls, "snap_input_tokens": res.snap.input_tokens,
                     "timings": {**{k: round(v, 3) for k, v in res.timings.items()}, "gate_s": round(gate_s, 3)},
-                    "candidate_scores": [[p, round(v, 4)] for p, v in res.candidates[:10]],
+                    "candidate_scores": [[p, round(v, 4)] for p, v in res.candidates[:32]],
                     "error": res.error or ("; ".join(res.snap.errors[:2]) or None)})
     return out
 

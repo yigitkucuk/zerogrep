@@ -145,6 +145,11 @@ def write_submission_readme(out_dir: Path, *, split: str = "lite") -> Path:
     """Write protocol-compliant submission README.md inside the submission folder."""
     readme = out_dir / "README.md"
     readme.parent.mkdir(parents=True, exist_ok=True)
+    trajs_dir = readme.parent / "trajs"
+    has_trajs = trajs_dir.is_dir() and any(trajs_dir.glob("*.traj.json"))
+    has_eval = (readme.parent / "results.json").is_file()
+    trajs_mark = "x" if has_trajs else " "
+    eval_mark = "x" if has_eval else " "
     content = f"""# ZeroGrep Agent (`subq-savant-1.4` + `subq-snap-1.3`) — SWE-bench-Live ({split})
 
 - **Agent:** `zerogrep-agent` (ZeroGrep v0.2 Two-Model Repo Memory + ReAct executor)
@@ -157,8 +162,8 @@ def write_submission_readme(out_dir: Path, *, split: str = "lite") -> Path:
 - [x] Single rollout per instance (no best-of-N selection or hidden test retries).
 - [x] Strictly receives ONLY `problem_statement` and the `/testbed` container at `base_commit`.
 - [x] Zero access to `hints_text`, `all_hints_text`, `FAIL_TO_PASS`, `PASS_TO_PASS`, `test_patch`, `patch`, or future commits.
-- [x] Full turn-by-turn trajectories stored under `trajs/<instance_id>.traj.json`.
-- [x] Evaluated with official `swebench.harness.run_evaluation --dataset_name {DATASET_NAME} --split {split} --namespace starryzhang`.
+- [{trajs_mark}] Full turn-by-turn trajectories stored under `trajs/<instance_id>.traj.json`{"" if has_trajs else " _(pending Docker rollout)_"}.
+- [{eval_mark}] Evaluated with official `swebench.harness.run_evaluation --dataset_name {DATASET_NAME} --split {split} --namespace starryzhang`{"" if has_eval else " _(pending Docker rollout)_"}.
 
 ## Reproduction Commands
 

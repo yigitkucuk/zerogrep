@@ -1,0 +1,213 @@
+<template id="scene-03-template">
+  <div id="v3" data-composition-id="scene-03" data-width="1920" data-height="1080" data-duration="9.30">
+    <style>
+      #v3 {
+        position: relative; width: 1920px; height: 1080px; overflow: hidden;
+        background: #f7f6f4; color: #111318; font-family: 'Geist', sans-serif;
+      }
+      #v3 * { box-sizing: border-box; margin: 0; padding: 0; }
+      #v3 canvas.art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+
+      #v3 .bench-head {
+        position: absolute; top: 88px; left: 132px; z-index: 6;
+        display: inline-flex; align-items: center; gap: 18px;
+      }
+      #v3 .b-name { font-size: 52px; font-weight: 500; letter-spacing: -0.03em; color: #111318; }
+      #v3 .b-rank {
+        font-family: 'Geist Mono', monospace; font-size: 28px; font-weight: 600;
+        color: #ffffff; background: #0d5bb2; padding: 6px 18px;
+      }
+      #v3 .b-sub {
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 40px; color: #606368;
+        margin-left: 8px; opacity: 0;
+      }
+      #v3 .v-ico { display: inline-flex; align-items: center; }
+      #v3 .inline-ico { vertical-align: -4px; margin: 0 8px 0 2px; }
+
+      #v3 .part { position: absolute; inset: 0; z-index: 5; }
+      #v3-b { opacity: 0; visibility: hidden; }
+
+      /* Part A: 4 monumental open-canvas vertical bars + floating cost callout */
+      #v3 .bars-area {
+        position: absolute; left: 210px; top: 270px; width: 920px;
+      }
+      #v3 .bars-row {
+        height: 450px; display: flex; align-items: flex-end; gap: 76px;
+        border-bottom: 2px solid rgba(17,19,24,0.26); padding: 0 24px;
+      }
+      #v3 .bs { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 148px; }
+      #v3 .bv {
+        font-family: 'Geist Mono', monospace; font-size: 32px; font-weight: 600;
+        color: #424549; font-variant-numeric: tabular-nums;
+      }
+      #v3 .bv.zg { color: #0d5bb2; font-size: 38px; }
+      #v3 .bar {
+        width: 128px; display: flex; align-items: flex-end; justify-content: center;
+        padding-bottom: 20px; transform-origin: bottom; transform: scaleY(0.01);
+      }
+      #v3 .bar.zg { background: linear-gradient(180deg, #1373d8 0%, #0d5bb2 100%); }
+      #v3 .bar.claude { background: linear-gradient(180deg, #d97757 0%, #c46344 100%); }
+      #v3 .bar.snyk { background: linear-gradient(180deg, #6e44a8 0%, #4c4a73 100%); }
+      #v3 .bar.openai { background: linear-gradient(180deg, #2b2d32 0%, #16171a 100%); }
+      #v3 .bl-row { display: flex; gap: 76px; padding: 20px 24px 0; }
+      #v3 .bl { width: 148px; text-align: center; font-size: 24px; color: #424549; line-height: 1.25; }
+      #v3 .bl.zg { color: #111318; font-weight: 600; }
+
+      #v3 .cost-float {
+        position: absolute; right: 200px; top: 410px; text-align: right; opacity: 0;
+        display: flex; flex-direction: column; gap: 14px;
+        text-shadow: 0 0 28px rgba(247,246,244,0.98);
+      }
+      #v3 .cf-big {
+        font-size: 86px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.96;
+        color: #0d5bb2; font-variant-numeric: tabular-nums;
+      }
+      #v3 .cf-sub {
+        font-family: 'Geist Mono', monospace; font-size: 32px; color: #424549;
+        font-variant-numeric: tabular-nums;
+      }
+      #v3 .cf-sub strong { color: #111318; }
+
+      /* Part B: 17 sculptural tiles (wordless 500K+ story) */
+      #v3 .mat-stage {
+        position: absolute; left: 210px; right: 210px; top: 310px;
+        display: flex; flex-direction: column; gap: 68px;
+      }
+      #v3 .mr { display: flex; flex-direction: column; gap: 20px; }
+      #v3 .mh { display: flex; justify-content: space-between; align-items: center; }
+      #v3 .mn {
+        display: inline-flex; align-items: center; gap: 16px;
+        font-size: 36px; font-weight: 500; letter-spacing: -0.02em; color: #424549;
+      }
+      #v3 .mn.zg { color: #0d5bb2; font-weight: 600; }
+      #v3 .ms {
+        font-family: 'Geist Mono', monospace; font-size: 38px; font-weight: 600;
+        color: #424549; font-variant-numeric: tabular-nums;
+      }
+      #v3 .ms.zg { color: #0d5bb2; }
+      #v3 .ms span { font-size: 26px; font-weight: 400; color: #606368; margin-left: 16px; }
+      #v3 .tiles { display: grid; grid-template-columns: repeat(17, 1fr); gap: 12px; }
+      #v3 .tile {
+        aspect-ratio: 1 / 1; border: 2px solid rgba(17,19,24,0.16); background: rgba(255,255,255,0.55);
+        position: relative;
+      }
+      #v3 .tile.on-zg {
+        background: #0d5bb2; border-color: #0d5bb2; opacity: 0.12;
+      }
+      #v3 .tile.on-cl {
+        background: #d97757; border-color: #c46344; opacity: 0.12;
+      }
+
+      #v3 .foot-line {
+        position: absolute; bottom: 92px; left: 132px; z-index: 6;
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 46px; font-weight: 400;
+        font-style: normal; letter-spacing: -0.02em; color: #424549;
+      }
+      #v3 .foot-line.is-flex {
+        display: inline-flex; align-items: baseline; gap: 20px;
+      }
+      #v3 .foot-line strong { color: #111318; font-weight: 400; }
+      #v3 .foot-line .pp {
+        font-family: 'Geist', sans-serif; font-size: 76px; font-weight: 600;
+        letter-spacing: -0.04em; color: #0d5bb2; font-variant-numeric: tabular-nums;
+      }
+    </style>
+
+    <canvas class="art" id="v3-cv" width="1920" height="1080"></canvas>
+
+    <div class="bench-head" id="v3-hd">
+      <span class="v-ico" data-v="snyk" data-s="40"></span>
+      <span class="b-name">VulnBench 2.0</span>
+      <span class="b-rank">#1</span>
+      <span class="b-sub" id="v3-sub">· 500K+ tokens</span>
+    </div>
+
+    <!-- Part A: 4 monumental bars (0.0 -> 4.6s) -->
+    <div class="part" id="v3-a">
+      <div class="bars-area">
+        <div class="bars-row">
+          <div class="bs"><span class="bv zg">87.4%</span><div class="bar zg" style="height:367px" data-b="zg"></div></div>
+          <div class="bs"><span class="bv">84.6%</span><div class="bar claude" style="height:355px" data-b="claude"></div></div>
+          <div class="bs"><span class="bv">33.3%</span><div class="bar snyk" style="height:140px" data-b="snyk"></div></div>
+          <div class="bs"><span class="bv">27.8%</span><div class="bar openai" style="height:117px" data-b="openai"></div></div>
+        </div>
+        <div class="bl-row">
+          <span class="bl zg">ZeroGrep</span>
+          <span class="bl">Claude<br/>Opus 5.5</span>
+          <span class="bl">Snyk Code<br/>CLI</span>
+          <span class="bl">Codex<br/>Security</span>
+        </div>
+      </div>
+
+      <div class="cost-float" id="v3-cf">
+        <div class="cf-big">5.2× cheaper</div>
+        <div class="cf-sub"><strong>$1.11</strong> vs $5.72</div>
+      </div>
+
+      <div class="foot-line" id="v3-fa">Ranked <strong>#1</strong> — ahead of <span class="v-ico inline-ico" data-v="claude" data-s="30"></span><strong>Claude Opus 5.5</strong>.</div>
+    </div>
+
+    <!-- Part B: 17 sculptural tiles (4.6 -> 9.3s) -->
+    <div class="part" id="v3-b">
+      <div class="mat-stage" id="v3-mat"></div>
+      <div class="foot-line is-flex" id="v3-fb"><span class="pp">+29.4 pp</span><span>on the largest repositories.</span></div>
+    </div>
+
+    <script>
+      (function () {
+        const root = document.querySelector('[data-composition-id="scene-03"]');
+        const q = (s) => root.querySelector(s);
+        const V = window.__zgVendors;
+        const zgSvg = '<svg width="30" height="36" viewBox="0 0 20 24"><path fill-rule="evenodd" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" fill="#FFFFFF"/></svg>';
+        const zgBlue = '<svg width="26" height="31" viewBox="0 0 20 24"><path fill-rule="evenodd" d="M10 0 20 5.86V18.14L10 24 0 18.14V5.86ZM10 4.7 5.99 12 10 19.3 14.01 12Z" fill="#0d5bb2"/></svg>';
+
+        root.querySelectorAll('[data-v]').forEach((el) => {
+          if (V) el.innerHTML = V.svg(el.dataset.v, Number(el.dataset.s || 36));
+        });
+        root.querySelectorAll('[data-b]').forEach((el) => {
+          const k = el.dataset.b;
+          el.innerHTML = k === 'zg' ? zgSvg : (V ? V.svg(k, 32, '', { onDark: true }) : '');
+        });
+
+        const mat = q('#v3-mat');
+        const addRow = (name, ico, n, cls, pct, isZg) => {
+          const d = document.createElement('div');
+          d.className = 'mr';
+          d.innerHTML = `<div class="mh"><span class="mn ${isZg ? 'zg' : ''}">${ico}${name}</span><span class="ms ${isZg ? 'zg' : ''}">${n} / 17<span>${pct}</span></span></div>` +
+            `<div class="tiles">${Array.from({ length: 17 }, (_, i) => `<span class="tile ${i < n ? cls : ''}"></span>`).join('')}</div>`;
+          mat.appendChild(d);
+        };
+        addRow('ZeroGrep', zgBlue, 15, 'on-zg', '88.2%', true);
+        addRow('Claude Opus 5.5', V ? V.svg('claude', 30) : '', 10, 'on-cl', '58.8%', false);
+
+        const cv = q('#v3-cv');
+        const st = { t: 0 };
+        const render = () => { if (window.__zgArt) window.__zgArt.draw(cv, st.t, 'strata-columns', { cell: 15 }); };
+        render();
+
+        const tl = gsap.timeline({ paused: true });
+        tl.to(st, { t: 9.30, duration: 9.30, ease: 'none', onUpdate: render }, 0);
+
+        tl.fromTo(q('#v3-hd'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.65, ease: 'expo.out' }, 0.08);
+        root.querySelectorAll('.bar').forEach((b, i) => {
+          tl.to(b, { scaleY: 1, duration: 0.95, ease: 'expo.out' }, 0.30 + i * 0.14);
+        });
+        tl.fromTo(q('#v3-cf'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.72, ease: 'expo.out' }, 1.55);
+        tl.fromTo(q('#v3-fa'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.65, ease: 'expo.out' }, 1.25);
+
+        // Smooth flat crossfade to 500K+ 17-tile story at 4.50s
+        tl.to(q('#v3-a'), { opacity: 0, y: -20, duration: 0.50, ease: 'power2.inOut' }, 4.40);
+        tl.set(q('#v3-a'), { visibility: 'hidden' }, 4.92);
+        tl.to(q('#v3-sub'), { opacity: 1, duration: 0.45 }, 4.65);
+        tl.set(q('#v3-b'), { visibility: 'visible' }, 4.65);
+        tl.fromTo(q('#v3-b'), { opacity: 0 }, { opacity: 1, duration: 0.45 }, 4.65);
+        tl.fromTo(root.querySelectorAll('.tile.on-cl'), { opacity: 0.12, scale: 0.76 }, { opacity: 1, scale: 1, duration: 0.34, stagger: 0.06, ease: 'back.out(1.5)' }, 4.88);
+        tl.fromTo(root.querySelectorAll('.tile.on-zg'), { opacity: 0.12, scale: 0.76 }, { opacity: 1, scale: 1, duration: 0.34, stagger: 0.065, ease: 'back.out(1.5)' }, 5.10);
+        tl.fromTo(q('#v3-fb'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.70, ease: 'expo.out' }, 5.95);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['scene-03'] = tl;
+      })();
+    </script>
+  </div>
+</template>

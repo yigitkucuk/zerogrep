@@ -141,6 +141,58 @@ export type Benchmarks = {
   router: Router | null;
   bonus: Bonus[];
   rivals: Rivals | null;
+  frontier?: {
+    vulnbench2?: {
+      generatedAt: string | null;
+      nApps: number;
+      nKnown: number;
+      zerogrep: { f1: number; recall: number; macroRecall: number; precision: number; tp: number; fp: number; cost: number; latency: number };
+      opus55: { f1: number; recall: number; macroRecall: number; precision: number; tp: number; fp: number; cost: number; latency: number } | null;
+      largeRepos: {
+        zerogrep: { n: number; tp: number; fp: number; fn: number; recall: number; precision: number } | null;
+        opus55: { n: number; tp: number; fp: number; fn: number; recall: number; precision: number } | null;
+      };
+      published: { name: string; macro_recall?: number; matched?: string; precision?: number }[];
+    };
+    patchlessbench?: {
+      generatedAt: string | null;
+      tasks: number;
+      fixes: number;
+      recall: number;
+      precision: number;
+      scoreAt3: number | null;
+      fixesRaised: number;
+      raised: number;
+      within300s: number;
+      meanElapsedS: number;
+      maxElapsedS: number;
+      cost: number;
+      publishedPublic40: Record<string, { score: number; precision: number; fixes_raised?: number; raised?: number }>;
+      publishedFull100: { name: string; recall: number; precision: number; score_at_3?: number | null }[];
+    };
+    codereview50?: {
+      generatedAt: string | null;
+      nCases: number;
+      usdPerPr: number;
+      totalCost: number;
+      totalFindings: number;
+      kodusHaiku: { f2: number; recall: number; precision: number; matched: number; total: number } | null;
+      martianOpus: { strictF1: number; coreF1: number | null; allF1: number | null; recall: number; precision: number } | null;
+      kodusRef: { name: string; f2: number; recall: number; precision: number; usd_per_pr: number }[];
+    };
+    reviewbench?: {
+      generatedAt: string | null;
+      nPrs: number;
+      wholeRepoRam: number;
+      totalCost: number;
+      usdPerPr: number;
+      meanFindingsPerPr: number;
+      judgeModel: string;
+      high: { f1: number; precision: number; recall: number; matchedTp: number; matched: number; goldenCovered: number; golden: number };
+      highMed: { f1: number; precision: number; recall: number } | null;
+      all: { f1: number; precision: number; recall: number };
+    };
+  } | null;
   sources: { file: string; status: string | null; mode: string | null; generatedAt: string | null; used: boolean }[];
 };
 

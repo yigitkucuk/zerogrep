@@ -183,7 +183,7 @@ def test_locator_fast_ranks_then_judges_full_text(repo: Path):
     res = Locator(cfg, SnapSweeper(snap)).locate("change clamp bounds")
     assert res.mode == "fast" and res.paths == ["pkg/util.py"] and res.error is None
     assert res.files[0].source == "snap" and set(res.files[0].lenses) == {"must", "impl", "diff"}
-    skeleton, lenses = snap.calls[0][0], snap.calls[-1][0]
+    skeleton, lenses = snap.calls[0][0], snap.calls[1][0]
     assert "outline" in skeleton["files"][0] and "source" in lenses["files"][0]
     md = res.to_markdown()
     assert res.files_total == len(RepoView.scan(cfg).files) and "pkg/util.py" in md

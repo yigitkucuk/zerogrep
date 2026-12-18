@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from collections import deque
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -15,9 +16,9 @@ _LOCK = threading.Lock()
 class Ledger:
     """Thread-safe append-only JSONL log. `path=None` keeps records in memory only."""
 
-    def __init__(self, path: Path | str | None = None) -> None:
+    def __init__(self, path: Path | str | None = None, max_memory: int = 10_000) -> None:
         self.path = Path(path) if path else None
-        self._memory: list[dict[str, Any]] = []
+        self._memory: deque[dict[str, Any]] | list[dict[str, Any]] = deque(maxlen=max_memory) if self.path else []
         if self.path:
             self.path.parent.mkdir(parents=True, exist_ok=True)
 

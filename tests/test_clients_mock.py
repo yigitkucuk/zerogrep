@@ -8,6 +8,8 @@ from conftest import Recorder, chat_completion
 
 from zerogrep.clients.savant import (
     SavantClient,
+    SavantDeadlineError,
+    SavantManyResult,
     SavantTruncatedError,
     SavantUsage,
     SubQConfigError,
@@ -15,6 +17,7 @@ from zerogrep.clients.savant import (
     TPMPacer,
     assert_strict_schema,
     backoff_delay,
+    derive_prompt_cache_key,
     json_schema_format,
 )
 from zerogrep.clients.snap import ChoiceAnswer, NoulAnswer, ScoreAnswer, SnapClient, choice, noul, score
@@ -117,14 +120,87 @@ def test_gives_up_after_max_retries(settings) -> None:
 
 
 def test_truncation_retries_with_larger_budget(settings) -> None:
-    rec = Recorder([(200, chat_completion(None, finish="length")),
+    # Partial non-empty output escalates max_tokens by 1.5x.
+    rec = Recorder([(200, chat_completion('{"a": "part', finish="length")),
                     (200, chat_completion('{"a": "done"}'))])
     res = savant(settings, rec).complete([{"role": "user", "content": "x"}], schema=SCHEMA, max_tokens=24000)
     assert [b["max_tokens"] for b in rec.bodies] == [24000, 36000]
     assert res.parsed == {"a": "done"} and res.extra["truncation_retries"] == 1
+    # Zero-content reasoning spiral does NOT escalate max_tokens and downgrades high -> low.
+    rec_empty = Recorder([(200, chat_completion(None, finish="length")),
+                          (200, chat_completion('{"a": "ok"}'))])
+    res_e = savant(settings, rec_empty).complete(
+        [{"role": "user", "content": "x"}], schema=SCHEMA, reasoning_effort="high", max_tokens=24000
+    )
+    assert [b["max_tokens"] for b in rec_empty.bodies] == [24000, 24000]
+    assert [b["reasoning_effort"] for b in rec_empty.bodies] == ["high", "low"]
+    assert res_e.parsed == {"a": "ok"} and res_e.extra["empty_retries"] == 1
     rec2 = Recorder(lambda req: httpx.Response(200, json=chat_completion(None, finish="length")))
     with pytest.raises(SavantTruncatedError):
         savant(settings, rec2).complete([{"role": "user", "content": "x"}])
+    assert len(rec2.requests) == 2  # initial + at most 1 zero-content retry
+
+
+def test_prompt_cache_key_derivation_and_override(settings) -> None:
+    c = savant(settings, Recorder([]))
+    assert derive_prompt_cache_key([{"role": "user", "content": "short"}]) is None
+    big = "x" * 3000
+    m1 = [{"role": "system", "content": "sys"}, {"role": "user", "content": big}, {"role": "user", "content": "q1"}]
+    m2 = [{"role": "system", "content": "sys"}, {"role": "user", "content": big}, {"role": "user", "content": "q2"}]
+    k1 = c.build_payload(m1)["prompt_cache_key"]
+    k2 = c.build_payload(m2)["prompt_cache_key"]
+    assert k1.startswith("zg:") and k1 == k2
+    assert c.build_payload(m1, prompt_cache_key="custom")["prompt_cache_key"] == "custom"
+    assert "prompt_cache_key" not in c.build_payload(m1, prompt_cache_key="")
+
+
+def test_complete_many_interleaved_sse_and_usage(settings) -> None:
+    chunks = [
+        {"choices": [{"index": 0, "delta": {"reasoning": "r0"}}]},
+        {"choices": [{"index": 1, "delta": {"content": '{"a": "one"}'}, "finish_reason": "stop"}]},
+        {"choices": [{"index": 0, "delta": {"content": '{"a": "zero"}'}, "finish_reason": "stop"}]},
+        {"choices": [{"index": 2, "delta": {"content": ""}, "finish_reason": "length"}]},
+        {"choices": [], "usage": {"prompt_tokens": 1000, "completion_tokens": 60,
+                                  "prompt_tokens_details": {"cached_tokens": 800}}},
+    ]
+    sse = "".join(f"data: {json.dumps(c)}\n\n" for c in chunks) + "data: [DONE]\n\n"
+    rec = Recorder([httpx.Response(200, text=sse, headers={"content-type": "text/event-stream"})])
+    many = savant(settings, rec).complete_many(
+        [{"role": "user", "content": "x"}], n=3, schema=SCHEMA, reasoning_effort="low"
+    )
+    assert isinstance(many, SavantManyResult)
+    assert rec.bodies[0]["n"] == 3 and len(rec.requests) == 1
+    assert [r.parsed for r in many.results] == [{"a": "zero"}, {"a": "one"}, None]
+    assert len(many.errors) == 1 and "c2" in many.errors[0]
+    assert many.usage.prompt_tokens == 1000 and many.usage.cached_tokens == 800
+    assert many.cost_usd > 0 and all(r.cost_usd == 0.0 and r.usage.prompt_tokens == 0 for r in many.results)
+    with pytest.raises(SubQConfigError):
+        savant(settings, Recorder([])).complete_many([{"role": "user", "content": "x"}], n=9)
+
+
+def test_hedged_complete_cancel_and_non_retryable(settings) -> None:
+    import threading
+
+    ext = threading.Event()
+    ext.set()
+    rec = Recorder([(200, chat_completion('{"a": "ok"}'))])
+    with pytest.raises(SavantDeadlineError):
+        savant(settings, rec).hedged_complete([{"role": "user", "content": "x"}], cancel_event=ext)
+    assert len(rec.requests) == 0
+
+    rec_400 = Recorder([(400, "bad_request"), (200, chat_completion('{"a": "ok"}'))])
+    with pytest.raises(SubQHTTPError) as ei:
+        savant(settings, rec_400).hedged_complete([{"role": "user", "content": "x"}], hedge_after_s=1.0)
+    assert ei.value.status == 400 and len(rec_400.requests) == 1
+
+
+def test_model_busy_429_waits_without_burning_attempts(settings) -> None:
+    sleeps: list[float] = []
+    # 8 consecutive model_rejected_request 429s (> RETRY_MAX_ATTEMPTS=6) then 200 -> still succeeds!
+    seq = [(429, '{"error":{"code":"model_rejected_request"}}')] * 8 + [(200, chat_completion('{"a": "ok"}'))]
+    rec = Recorder(seq)
+    res = savant(settings, rec, sleeps).complete([{"role": "user", "content": "x"}], schema=SCHEMA)
+    assert res.parsed == {"a": "ok"} and len(sleeps) == 8
 
 
 def test_streaming_ttft_and_fallback(settings) -> None:
@@ -304,17 +380,21 @@ def test_adjudicator_filters_and_abstains(settings) -> None:
 
 def test_router_confidence_gate(settings) -> None:
     def make(choice_: str, conf: float):
-        return Recorder(lambda req: httpx.Response(200, json={"answers": {"route": {
-            "type": "choice", "choice": choice_, "probabilities": {choice_: conf}, "confidence": conf}}}))
+        return Recorder(lambda req: httpx.Response(200, json={"answers": {
+            "route": {"type": "choice", "choice": choice_, "probabilities": {choice_: conf}, "confidence": conf},
+            "primitive": {"type": "choice", "choice": "surgical_brief", "probabilities": {"surgical_brief": 0.9}, "confidence": 0.9},
+        }}))
 
     assert Adjudicator(snap(settings, make("local_rg", 0.93))).route_query("where is `slugify`").route == "local_rg"
     # exact search is free and checks itself, so it only has to be the likeliest route ...
     r = Adjudicator(snap(settings, make("local_rg", 0.6))).route_query("where could x be")
     assert r.route == "local_rg" and r.fallback in ("locate", "sweep", "savant_ram")
     # ... below that, the likeliest model-backed route takes over instead of the most expensive one
-    low = Recorder(lambda req: httpx.Response(200, json={"answers": {"route": {
-        "type": "choice", "choice": "local_rg", "confidence": 0.4,
-        "probabilities": {"local_rg": 0.4, "locate": 0.35, "sweep": 0.2, "savant_ram": 0.05}}}}))
+    low = Recorder(lambda req: httpx.Response(200, json={"answers": {
+        "route": {"type": "choice", "choice": "local_rg", "confidence": 0.4,
+                  "probabilities": {"local_rg": 0.4, "locate": 0.35, "sweep": 0.2, "savant_ram": 0.05}},
+        "primitive": {"type": "choice", "choice": "surgical_brief", "probabilities": {"surgical_brief": 0.9}, "confidence": 0.9},
+    }}))
     r = Adjudicator(snap(settings, low)).route_query("where could x be")
     assert r.route == "locate" and "took locate" in r.reason
     assert Adjudicator(None).route_query("where could x be").route == "savant_ram"
@@ -358,8 +438,10 @@ def test_router_v02_routes_and_ast_grep_shortcut(settings, monkeypatch) -> None:
     from zerogrep.verify import adjudicator as adj
 
     def make(choice_: str):
-        return Recorder(lambda req: httpx.Response(200, json={"answers": {"route": {
-            "type": "choice", "choice": choice_, "probabilities": {choice_: 0.9}, "confidence": 0.9}}}))
+        return Recorder(lambda req: httpx.Response(200, json={"answers": {
+            "route": {"type": "choice", "choice": choice_, "probabilities": {choice_: 0.9}, "confidence": 0.9},
+            "primitive": {"type": "choice", "choice": "surgical_brief", "probabilities": {"surgical_brief": 0.9}, "confidence": 0.9},
+        }}))
 
     rec = make("sweep")
     assert Adjudicator(snap(settings, rec)).route_query("find every function that swallows exceptions").route == "sweep"

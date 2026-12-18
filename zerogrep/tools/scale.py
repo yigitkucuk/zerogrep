@@ -29,6 +29,16 @@ def narrow_view(view: RepoView, task: str, limit: int = SWEEP_MAX_FILES) -> Repo
         keep.setdefault(p)
     for p in defining_files(task, {p: o.outline for p, o in view.outlines.items()}):
         keep.setdefault(p)
+    # 1-hop dependency-graph expansion from direct mentions/symbol definitions
+    if keep and len(keep) < limit:
+        try:
+            from zerogrep.index.graph import expand_graph_neighbors
+
+            ol_txt = {p: o.outline for p, o in view.outlines.items()}
+            for p, _, _ in expand_graph_neighbors(list(keep)[:10], view.files, ol_txt, task, limit=min(24, limit - len(keep)), top_seeds=8):
+                keep.setdefault(p)
+        except Exception:
+            pass
     for p, _ in view.lexical.rank(task, limit):
         if len(keep) >= limit:
             break

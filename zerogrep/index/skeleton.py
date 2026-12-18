@@ -14,6 +14,7 @@ Built locally from the working tree on every call (milliseconds, no API), so it 
 from __future__ import annotations
 
 import ast
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
@@ -115,13 +116,25 @@ def _python_outline(path: str, text: str) -> FileOutline | None:
                     walk(getattr(node, sub, []) or [], depth, prefix, in_func, parent)
                 for h in getattr(node, "handlers", []) or []:
                     walk(h.body, depth, prefix, in_func, parent)
+            elif isinstance(node, ast.Match):
+                for case in node.cases:
+                    walk(case.body, depth, prefix, in_func, parent)
 
     walk(tree.body, 0, "", False)
     units.sort(key=lambda u: (u.start, u.end))
     return FileOutline(path, _clip("\n".join(out)), len(to_lines(text)), units, "python")
 
 
-def _generic_outline(path: str, lines: list[str]) -> FileOutline:
+def _generic_outline(path: str, lines: list[str], text: str = "") -> FileOutline:
+    if not os.environ.get("ZEROGREP_DISABLE_TREESITTER"):
+        from zerogrep.index.outline_ts import extract_ts_definitions
+
+        ts = extract_ts_definitions(path, text or "\n".join(lines), lines, max_sig_chars=_MAX_SIG_CHARS)
+        if ts is not None:
+            out_lines, fn_tuples = ts
+            units = [FunctionUnit(path, qn, s, e, kind, first) for qn, s, e, kind, first in fn_tuples]
+            if out_lines or units:
+                return FileOutline(path, _clip("\n".join(out_lines)), len(lines), units, "code")
     out: list[str] = []
     starts: list[tuple[int, str]] = []
     for i, name, line in definitions(path, lines):  # language-aware; see zerogrep/index/outline_code.py
@@ -148,7 +161,7 @@ def outline_file(path: str, text: str) -> FileOutline:
             return hit
         return _generic_outline(path, lines)
     if suffix in CODE_EXTS:
-        return _generic_outline(path, lines)
+        return _generic_outline(path, lines, text)
     if suffix in DOC_EXTS:
         return _prose_outline(path, lines)
     head = [ln.rstrip()[:120] for ln in lines if ln.strip()][:8]

@@ -10,10 +10,16 @@
 ## Finding the right code (localization, not issue resolution)
 - SWE-bench Lite, right file ranked first, 274 issues: 89.0% (best published found: FastCode 86.1%).
 - Loc-Bench V1, every file to change in the top 10, 560 issues: 93.0% (best published found: SweRankLLM 89.8%).
-- ContextBench, line-level F1, 500 tasks: 39.4 (best on the live leaderboard, read 2026-12-15: 38.9).
+- ContextBench, line-level F1, 500 tasks: 40.5 (best on the live leaderboard, read 2026-12-15: 38.9).
 - SWE-bench-Live, right file ranked first, 300 issues: 86.7% (best baseline we ran: LSP agent 86.0%).
 - SWE-bench Multilingual, right file in the top 5, 300 issues in 9 languages: 98.0% (best baseline we ran: rg agent 97.7%).
-- Whole-repo audit, average recall over 19 rules and 1,073 functions: 94.5% in 5.1 s per rule (search agent with 4x budget: 51.5% in 324 s).
+- Whole-repo audit, average recall over 19 rules and 1,073 functions: 94.5% in 13.8 s per rule (search agent with 4x budget: 51.5% in 324 s).
+
+## Security, code review & commit triage (2026 frontier benchmarks)
+- Snyk VulnBench 2.0 (20 apps, 108 vulns): 87.39% micro F1 ($1.11) vs clean isolated Claude Opus 5.5 84.55% ($5.72); on >=500K-token repos (n=3), 88.2% vs 58.8% recall.
+- PatchlessBench 1.0.0 (40 public tasks, 35 fixes, strict 300s): 34.29% recall, 63.16% precision ($4.80 total, 40/40 within 300s).
+- Dual Kodus + Martian CodeReview50 (50 PRs, $0.0587/PR): Kodus F2 55.79 (Haiku judge), Martian Strict F1 51.78 (Opus judge).
+- GitHub ReviewBench (219 PRs, 192 whole-repo RAM, $0.2515/PR, claude-opus-5-5 local judge): HIGH F1 79.74 (#3 vs 25 listed), HIGH grounded precision 98.39% (#2/25), HIGH+MED precision 96.99% (#1/25).
 
 ## Install (MCP)
 - Claude Code: `claude mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- uvx --from git+https://github.com/yigitkucuk/zerogrep zerogrep serve-mcp --root "$PWD"`
@@ -26,13 +32,21 @@
 - All results and methods: https://github.com/yigitkucuk/zerogrep/tree/main/results
 - License: MIT
 
-## Nine MCP Tools
-- smart_query: Routes any repository question to ast-grep, rg, locate, sweep, or Repo RAM.
-- surgical_brief: Returns disk-verified files, line ranges, callers, tests, and git history for a task.
-- locate: Scores every file in the tree with Snap 1.3; --precise reranks top candidates with Savant 1.4.
-- sweep: Audits every function against a natural-language rule in parallel.
-- blast_radius: Traces callers, contracts, schemas, docs, and tests impacted by a diff or plan.
-- check_invariants: Surfaces unwritten conventions a diff would violate.
-- git_archaeology: Explains why code exists from commits, fixes, and regressions.
-- verify_change: Checks the working-tree git diff against the task specification.
-- cache_status: Reports Repo RAM prefix SHA-256, delta revision, cache hit rate, and spend.
+## Sixteen MCP Tools (+ 2 Resources)
+- zerogrep_smart_query: Routes any repository question to ast-grep, rg, locate, sweep, or the matching Repo-RAM primitive.
+- zerogrep_surgical_brief: Returns disk-verified files, line ranges, callers, tests, and git history for a task.
+- zerogrep_locate: Scores every file in the tree with Snap 1.3 (plus listwise choice reranking); --precise reranks top candidates with Savant 1.4.
+- zerogrep_spans: Extracts exact Gate-1-verified line ranges and symbols across candidate files.
+- zerogrep_sweep: Audits every function against a natural-language rule in parallel.
+- zerogrep_blast_radius: Traces callers, contracts, schemas, docs, and tests impacted by a diff or plan (defaults to working diff).
+- zerogrep_check_invariants: Surfaces unwritten conventions a diff would violate.
+- zerogrep_git_archaeology: Explains why code exists from commits, fixes, and regressions.
+- zerogrep_verify_change: Checks the working-tree git diff against the task specification.
+- zerogrep_review_pr: Multi-roll whole-repo PR review with adversarial verifier, vote counts, and optional diff shuffling.
+- zerogrep_audit_security: Whole-repo vulnerability audit (with two-regime Snap focus above 2.6M tok) and CVSS scoring.
+- zerogrep_triage_commits: Screens a commit window for silent security fixes via joint comparative Repo RAM.
+- zerogrep_hunt_bugs: Sharded whole-repo bug hunt returning verified, read-only unified diffs.
+- zerogrep_warm: Pre-warms Savant server-side prefix cache for the base snapshot.
+- zerogrep_compact: Bakes accumulated diff tails into a fresh base snapshot.
+- zerogrep_cache_status: Reports Repo RAM prefix SHA-256, delta revision, cache hit rate, and spend.
+- Resources: zerogrep://status, zerogrep://manifest.

@@ -359,7 +359,7 @@ def main(argv: list[str] | None = None) -> None:
     corpora = {r: LocBenchGitCorpus(r) for r in repos}
 
     ledger_path = CACHE_DIR / "ledgers" / "public_locbench.jsonl"
-    ck = Checkpoint("locbench_v1", resume=args.resume)
+    ck = Checkpoint(f"locbench_v1_{locate_fingerprint()}", resume=args.resume)
 
     need_snap = "zerogrep_locate" in want_arms
     if need_snap:

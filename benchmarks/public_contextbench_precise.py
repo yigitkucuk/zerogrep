@@ -75,7 +75,8 @@ def apply(policy: str, rec: dict[str, Any], stored: dict[str, Any]) -> list[str]
         keep.add(stored["ranked"][0])
     if not keep:  # the read kept only context/test files and the policy drops them
         return list(stored["returned"])
-    return [p for p in stored["ranked"] if p in keep]
+    ordered = list(dict.fromkeys([*stored["ranked"], *rec["edit"], *(rec["context"] or []), *test_files]))
+    return [p for p in ordered if p in keep]
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -116,7 +117,7 @@ def main(argv: list[str] | None = None) -> None:
         rec = ck.get(iid)
         if rec is None:
             base = stored[iid]
-            cands = [(p, float(s)) for p, s in base["candidate_scores"][:NARROW_MAX_FILES]]
+            cands = [(p, float(s)) for p, s in base["candidate_scores"][: NARROW_MAX_FILES * 2]]
             try:
                 texts = candidate_texts(corpora[item["repo_url"]], item["base_commit"], [p for p, _ in cands])
                 rec = narrow(savant, task_text(item), texts, cands, tag=f"cbp:{iid[-8:]}").to_dict()

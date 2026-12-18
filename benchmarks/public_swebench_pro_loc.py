@@ -191,8 +191,18 @@ def main(argv: list[str] | None = None) -> None:
     if args.limit:
         items = items[:args.limit]
     repos = sorted({i["repo"] for i in items})
-    for repo in repos:  # every base commit on disk before anything is scored
-        shas = [i["base_commit"] for i in items if i["repo"] == repo]
+    ck = Checkpoint(f"swebench_pro_{args.config}", resume=args.resume)
+    fp, fp_prec = locate_fingerprint(), precise_fingerprint()
+
+    def _need_any(it: dict[str, Any]) -> bool:
+        iid = it["instance_id"]
+        if any(ck.get(f"{fp}|{iid}|{inp}|{a}") is None for inp in want_inputs for a in ("bm25", "zerogrep_locate")):
+            return True
+        return bool(args.precise and any(ck.get(f"{fp_prec}|{iid}|{inp}|narrow") is None for inp in want_inputs))
+
+    needed_repos = sorted({i["repo"] for i in items if _need_any(i)})
+    for repo in needed_repos:  # only check base commits for repos with uncached items
+        shas = [i["base_commit"] for i in items if i["repo"] == repo and _need_any(i)]
         missing = [s[:10] for s in shas if s not in ensure_commits(repo, shas)]
         if missing:
             raise SystemExit(f"{repo}: could not fetch {missing}")
@@ -210,8 +220,6 @@ def main(argv: list[str] | None = None) -> None:
     ledger_path = CACHE_DIR / "ledgers" / f"public_swebench_pro_{args.config}.jsonl"
     ledger = Ledger(ledger_path)
     settings = Settings.from_env(REPO_ROOT)
-    ck = Checkpoint(f"swebench_pro_{args.config}", resume=args.resume)
-    fp, fp_prec = locate_fingerprint(), precise_fingerprint()
     sweeper = SnapSweeper(SnapClient(settings, ledger=ledger, timeout_s=180), max_workers=32)
     done_n, lock = [0], threading.Lock()
 

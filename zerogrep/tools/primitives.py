@@ -68,7 +68,13 @@ Reconstruct why the code is written the way it is: which commits introduced it, 
 
 PRIMITIVE_DEFAULT_EFFORT = {"surgical_brief": "low", "verify_change": "low", "blast_radius": "high",
                             "check_invariants": "high", "git_archaeology": "high"}
-PRIMITIVE_DEADLINE_S: dict[str, float | None] = {"verify_change": 45.0}
+PRIMITIVE_DEADLINE_S: dict[str, float | None] = {
+    "surgical_brief": 90.0,
+    "blast_radius": 120.0,
+    "check_invariants": 120.0,
+    "git_archaeology": 120.0,
+    "verify_change": 45.0,
+}
 VERIFY_CHANGE_MAX_CHARS = 180_000  # ~55K tokens cap for fast FocusPack diff verification
 
 
@@ -181,20 +187,35 @@ class ZeroGrepEngine:
         delta = session.refresh(overrides) if refresh else None
         messages = session.build_messages(query_block)
         est = session.estimate_request_tokens(query_block)
+        cache_key = f"zg:{session.prefix_sha256()[:24]}" if session.base_sha256 else None
         res = None
         for att in range(max(1, attempts)):
-            cur_deadline = deadline_s if (deadline_s and att + 1 < attempts) else None
+            cur_deadline = (deadline_s if att + 1 < attempts else deadline_s * 1.75) if deadline_s else None
+            call_kw: dict[str, Any] = {
+                "schema": schema,
+                "reasoning_effort": effort,
+                "max_tokens": max(max_tokens, MIN_MAX_TOKENS),
+                "est_input_tokens": est,
+                "tag": tag,
+                "stream": self.stream or bool(cur_deadline),
+                "deadline_s": cur_deadline,
+            }
+            if cache_key:
+                call_kw["prompt_cache_key"] = cache_key
             try:
-                res = self.savant.complete(
-                    messages,
-                    schema=schema,
-                    reasoning_effort=effort,
-                    max_tokens=max(max_tokens, MIN_MAX_TOKENS),
-                    est_input_tokens=est,
-                    tag=tag,
-                    stream=self.stream or bool(cur_deadline),
-                    deadline_s=cur_deadline,
-                )
+                if cur_deadline and est < 500_000 and att == 0 and hasattr(self.savant, "hedged_complete"):
+                    call_kw.pop("stream", None)
+                    try:
+                        res = self.savant.hedged_complete(messages, hedge_after_s=max(20.0, cur_deadline * 0.55), **call_kw)
+                    except TypeError:
+                        call_kw.pop("prompt_cache_key", None)
+                        res = self.savant.hedged_complete(messages, hedge_after_s=max(20.0, cur_deadline * 0.55), **call_kw)
+                else:
+                    try:
+                        res = self.savant.complete(messages, **call_kw)
+                    except TypeError:
+                        call_kw.pop("prompt_cache_key", None)
+                        res = self.savant.complete(messages, **call_kw)
                 break
             except SavantDeadlineError:
                 if att + 1 >= attempts:
@@ -217,8 +238,39 @@ class ZeroGrepEngine:
         res, _ = self._call(q, schema, effort, tag="warm", max_tokens=MIN_MAX_TOKENS)
         return res
 
+    def _call_focus_fallback(self, query_block: str, task: str, schema: tuple[str, dict[str, Any]] | None,
+                             effort: str, tag: str, reason: str,
+                             deadline_s: float | None = None, attempts: int = 1) -> tuple[SavantResult, dict[str, Any]]:
+        """Fallback when a repository's source exceeds the 3.35M-token Repo-RAM ceiling."""
+        from zerogrep.clients.savant import SavantDeadlineError
+        from zerogrep.tools.locate import FocusBuilder
+
+        fb = FocusBuilder(self.pack_config, self.sweeper, budget_tokens=1_200_000, max_files=80)
+        view = fb.view(refresh=True)
+        fb._view = narrow_view(view, task)
+        fpack = fb.build(task, refresh=False, tag=f"{tag}:fallback_sweep")
+        msgs = FocusBuilder.messages(fpack, query_block)
+        res = None
+        for att in range(max(1, attempts)):
+            cur_deadline = (deadline_s if att + 1 < attempts else deadline_s * 1.75) if deadline_s else None
+            try:
+                res = self.savant.complete(
+                    msgs, schema=schema, reasoning_effort=effort, max_tokens=DEFAULT_MAX_TOKENS,
+                    tag=f"{tag}:fallback", stream=self.stream or bool(cur_deadline), deadline_s=cur_deadline,
+                )
+                break
+            except SavantDeadlineError:
+                if att + 1 >= attempts:
+                    raise
+        assert res is not None
+        cache = {"mode": "focus_pack_fallback", "reason": reason, "files_in_tree": len(view.files),
+                 "files_in_full": len(fpack.full_files), "files_as_outline": len(fpack.outline_files)}
+        return res, cache
+
     def run_primitive(self, primitive: str, task: str, effort: str | None = None,
                       overrides: dict[str, str | None] | None = None) -> OmniscientBrief:
+        from zerogrep.packer.canonical import PackBudgetError
+
         if primitive not in SCHEMAS:
             raise ValueError(f"unknown primitive {primitive!r}")
         if primitive == "surgical_brief" and task.strip():
@@ -227,8 +279,17 @@ class ZeroGrepEngine:
         deadline = PRIMITIVE_DEADLINE_S.get(primitive) if self.stream else None
         attempts = 2 if deadline else 1
         t0 = time.perf_counter()
-        res, cache = self._call(build_query_block(primitive, task), SCHEMAS[primitive], effort,
-                                tag=primitive, overrides=overrides, deadline_s=deadline, attempts=attempts)
+        query_block = build_query_block(primitive, task)
+        used_session = True
+        try:
+            res, cache = self._call(query_block, SCHEMAS[primitive], effort,
+                                    tag=primitive, overrides=overrides, deadline_s=deadline, attempts=attempts)
+        except PackBudgetError as e:
+            if self.snap is None:
+                raise
+            used_session = False
+            res, cache = self._call_focus_fallback(query_block, task, SCHEMAS[primitive], effort,
+                                                   tag=primitive, reason=str(e), deadline_s=deadline, attempts=attempts)
         brief = self.assemble(primitive, task, res.parsed or {})
         brief.usage = CallUsage(
             prompt_tokens=res.usage.prompt_tokens, cached_tokens=res.usage.cached_tokens,
@@ -236,7 +297,7 @@ class ZeroGrepEngine:
             cache_hit_pct=round(res.cache_hit_pct, 3), latency_s=round(time.perf_counter() - t0, 3),
             ttft_s=res.ttft_s, cost_usd=round(res.cost_usd + brief.adjudication.snap_cost_usd, 8),
             uncached_equivalent_usd=round(res.uncached_equivalent_usd, 8))
-        if brief.adjudication.snap_cost_usd:
+        if used_session and brief.adjudication.snap_cost_usd:
             self.session.stats.cost_usd += brief.adjudication.snap_cost_usd
             self.session.stats.snap_cost_usd += brief.adjudication.snap_cost_usd
             self.session.save()
@@ -302,6 +363,9 @@ class ZeroGrepEngine:
         if brief.abstained:
             brief.findings = findings
             return brief
+        if primitive == "check_invariants" and not raw_findings and not findings and brief.summary:
+            brief.adjudication = Adjudication(adjudicated=False, note="no invariant violations reported")
+            return brief
         outcome = self.adjudicator.adjudicate_findings(task, findings, primitive,
                                                        score_severity=primitive == "check_invariants")
         brief.findings = outcome.kept
@@ -318,11 +382,28 @@ class ZeroGrepEngine:
     def surgical_brief(self, task: str, effort: str | None = None) -> OmniscientBrief:
         return self.run_primitive("surgical_brief", task, effort)
 
-    def blast_radius(self, diff_or_plan: str, effort: str = "high") -> OmniscientBrief:
-        return self.run_primitive("blast_radius", diff_or_plan, effort)
+    def compact(self) -> dict[str, Any]:
+        """Fold pending append-only deltas into a fresh canonical base snapshot."""
+        s = self.session
+        s.compact_snapshot()
+        s.save()
+        return self.cache_status()
 
-    def check_invariants(self, diff_or_plan: str, effort: str = "high") -> OmniscientBrief:
-        return self.run_primitive("check_invariants", diff_or_plan, effort)
+    def blast_radius(self, diff_or_plan: str = "", effort: str = "high") -> OmniscientBrief:
+        text = (diff_or_plan or "").strip()
+        if not text:
+            from zerogrep.tools.ensemble import read_working_diff
+
+            text = read_working_diff(self.root, "HEAD") or "(no working-tree diff found)"
+        return self.run_primitive("blast_radius", text, effort)
+
+    def check_invariants(self, diff_or_plan: str = "", effort: str = "high") -> OmniscientBrief:
+        text = (diff_or_plan or "").strip()
+        if not text:
+            from zerogrep.tools.ensemble import read_working_diff
+
+            text = read_working_diff(self.root, "HEAD") or "(no working-tree diff found)"
+        return self.run_primitive("check_invariants", text, effort)
 
     def git_archaeology(self, symbol_or_question: str, effort: str = "high") -> OmniscientBrief:
         return self.run_primitive("git_archaeology", symbol_or_question, effort)
@@ -338,31 +419,70 @@ class ZeroGrepEngine:
 
         from zerogrep.clients.savant import SavantDeadlineError
         from zerogrep.packer.canonical import render_file
-        from zerogrep.packer.secrets import read_text_file
+        from zerogrep.packer.secrets import read_text_file, redact_secrets, skip_reason_for_path
 
         t0 = time.perf_counter()
         eff_task = (task or "").strip() or self._last_task or "(verify current working-tree diff)"
         raw_diff = (diff or "").strip()
         if not raw_diff:
-            proc = subprocess.run(
-                ["git", "diff", "HEAD", "--", ":(exclude)tests/"],
-                cwd=self.root,
-                capture_output=True,
-                text=True,
-                errors="replace",
-                timeout=30,
-            )
-            raw_diff = proc.stdout.strip()
-            if not raw_diff:
-                proc_all = subprocess.run(
-                    ["git", "diff", "HEAD"],
-                    cwd=self.root,
-                    capture_output=True,
-                    text=True,
-                    errors="replace",
-                    timeout=30,
+            def _run_git(args: list[str]) -> subprocess.CompletedProcess[str] | None:
+                try:
+                    return subprocess.run(
+                        ["git", *args], cwd=self.root, capture_output=True, text=True,
+                        errors="replace", timeout=30,
+                    )
+                except (OSError, subprocess.SubprocessError):
+                    return None
+
+            proc = _run_git(["diff", "HEAD", "--", ":(exclude)tests/"])
+            if proc is None:
+                return OmniscientBrief(
+                    primitive="verify_change", task=eff_task, verdict="revise", abstained=True,
+                    abstain_reason="git is unavailable or timed out",
+                    summary="Could not inspect working-tree diff because `git` failed to execute.",
+                    adjudication=Adjudication(note="git unavailable"),
                 )
-                raw_diff = proc_all.stdout.strip()
+            if proc.returncode == 0:
+                raw_diff = proc.stdout.strip()
+                if not raw_diff:
+                    proc_all = _run_git(["diff", "HEAD"])
+                    raw_diff = proc_all.stdout.strip() if proc_all and proc_all.returncode == 0 else ""
+            else:
+                # 0-commit repo has no HEAD: check staged + unstaged diffs instead of returning a false pass.
+                in_repo = _run_git(["rev-parse", "--is-inside-work-tree"])
+                if not in_repo or in_repo.returncode != 0:
+                    return OmniscientBrief(
+                        primitive="verify_change", task=eff_task, verdict="revise", abstained=True,
+                        abstain_reason="not a git repository",
+                        summary="Could not inspect diff because the root directory is not a git repository.",
+                        adjudication=Adjudication(note="not a git repository"),
+                    )
+                staged = _run_git(["diff", "--cached"])
+                unstaged = _run_git(["diff"])
+                raw_diff = "\n".join(
+                    p.stdout.strip() for p in (staged, unstaged) if p and p.returncode == 0 and p.stdout.strip()
+                ).strip()
+            # Also include untracked non-test source files so newly created files aren't silently skipped.
+            untracked = _run_git(["ls-files", "--others", "--exclude-standard"])
+            if untracked and untracked.returncode == 0 and untracked.stdout.strip():
+                extra_diffs: list[str] = []
+                for rel_u in untracked.stdout.splitlines()[:25]:
+                    rel_u = rel_u.strip()
+                    if not rel_u or skip_reason_for_path(rel_u) is not None:
+                        continue
+                    fp_u = self.root / rel_u
+                    if not fp_u.is_file():
+                        continue
+                    utxt, ureason = read_text_file(fp_u, root=self.root)
+                    if not utxt or ureason:
+                        continue
+                    ulines = utxt.splitlines()[:400]
+                    extra_diffs.append(
+                        f"diff --git a/{rel_u} b/{rel_u}\nnew file mode 100644\n--- /dev/null\n+++ b/{rel_u}\n"
+                        f"@@ -0,0 +1,{len(ulines)} @@\n" + "\n".join(f"+{ln}" for ln in ulines)
+                    )
+                if extra_diffs:
+                    raw_diff = (raw_diff + "\n" if raw_diff else "") + "\n".join(extra_diffs)
         if not raw_diff:
             return OmniscientBrief(
                 primitive="verify_change",
@@ -372,14 +492,17 @@ class ZeroGrepEngine:
                 adjudication=Adjudication(note="no diff to verify"),
             )
 
-        changed_files = list(dict.fromkeys(re.findall(r"^diff --git a/\S+ b/(\S+)", raw_diff, flags=re.M)))
-        src_changed = [p for p in changed_files if not p.startswith("tests/")]
+        diff_header_re = re.compile(r'^diff --git (?:"a/(.+?)"|a/(.+?)) (?:"b/(.+?)"|b/(.+?))$', flags=re.M)
+        raw_changed = [m.group(3) or m.group(4) for m in diff_header_re.finditer(raw_diff)]
+        changed_files = [p for p in dict.fromkeys(raw_changed) if p and skip_reason_for_path(p) is None]
+        src_changed = [p for p in changed_files if not p.startswith(("tests/", "test/"))]
         # Extract modified line spans per file from unified diff hunks so huge files are sliced around actual edits.
         hunk_spans: dict[str, list[tuple[int, int]]] = {}
         cur_file: str | None = None
         for ln in raw_diff.splitlines():
-            if m := re.match(r"^diff --git a/\S+ b/(\S+)", ln):
-                cur_file = m.group(1)
+            if m := diff_header_re.match(ln):
+                cand = m.group(3) or m.group(4)
+                cur_file = cand if cand and skip_reason_for_path(cand) is None else None
             elif cur_file and (m := re.match(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", ln)):
                 st = int(m.group(1))
                 cnt = int(m.group(2) or "1")
@@ -389,17 +512,26 @@ class ZeroGrepEngine:
         rel_tests = self.verifier.related_tests(list(dict.fromkeys(diff_syms + hunk_syms)), src_changed, limit=10)
         test_files = list(dict.fromkeys(t.split("::", 1)[0] for t in rel_tests))[:3]
 
-        parts = ["<focus_pack mode=\"verify_change\">\n", f"<unified_diff>\n{raw_diff[:40_000]}\n</unified_diff>\n"]
+        safe_diff, _ = redact_secrets(raw_diff)
+        parts = ['<focus_pack mode="verify_change">\n', f"<unified_diff>\n{safe_diff[:40_000]}\n</unified_diff>\n"]
         used_chars = len(parts[-1])
         for rel in src_changed + test_files:
+            if skip_reason_for_path(rel) is not None:
+                continue
             resolved = self.verifier.resolve(rel)
             if not resolved:
                 continue
-            text, reason = read_text_file(resolved[0])
+            text, reason = read_text_file(resolved[0], root=self.root)
             if not text or reason:
                 continue
+            text, _ = redact_secrets(text)
             rendered = render_file(rel, "focus", text)
             if used_chars + len(rendered) > VERIFY_CHANGE_MAX_CHARS:
+                remaining = VERIFY_CHANGE_MAX_CHARS - used_chars
+                if remaining < 2_000:
+                    if rel not in src_changed:
+                        continue
+                    break
                 if rel in src_changed and hunk_spans.get(rel):
                     # Slice generously around every modified hunk (+/- 120 lines) with real 1-based line numbers!
                     from zerogrep.packer.secrets import to_lines
@@ -418,10 +550,10 @@ class ZeroGrepEngine:
                         chunks.extend(f"{i}| {lines[i - 1]}" for i in range(lo, hi + 1))
                     chunks.append("</file>\n")
                     rendered = "\n".join(chunks)
-                    if used_chars + len(rendered) > VERIFY_CHANGE_MAX_CHARS + 40_000:
-                        rendered = rendered[: max(30_000, VERIFY_CHANGE_MAX_CHARS - used_chars)] + "\n</file>\n"
+                    if len(rendered) > remaining:
+                        rendered = rendered[:remaining].rsplit("\n", 1)[0] + "\n</file>\n"
                 elif rel in src_changed:
-                    rendered = rendered[: max(20_000, VERIFY_CHANGE_MAX_CHARS - used_chars)] + "\n</file>\n"
+                    rendered = rendered[:remaining].rsplit("\n", 1)[0] + "\n</file>\n"
                 else:
                     continue
             parts.append(rendered)
@@ -439,27 +571,42 @@ class ZeroGrepEngine:
         msgs = [{"role": "system", "content": sys_msg}, {"role": "user", "content": q}]
         res = None
         deadline = PRIMITIVE_DEADLINE_S.get("verify_change") or 45.0
-        for att in range(2):
+        if hasattr(self.savant, "hedged_complete"):
             try:
-                res = self.savant.complete(
+                res = self.savant.hedged_complete(
                     msgs,
                     schema=SCHEMAS["verify_change"],
                     reasoning_effort=effort,
                     tag="verify_change",
-                    stream=True,
-                    deadline_s=deadline if att == 0 else deadline * 1.5,
+                    hedge_after_s=max(18.0, deadline * 0.55),
+                    deadline_s=deadline * 1.6,
                 )
-                break
             except SavantDeadlineError:
-                continue
+                res = None
+        if res is None:
+            for att in range(2):
+                try:
+                    res = self.savant.complete(
+                        msgs,
+                        schema=SCHEMAS["verify_change"],
+                        reasoning_effort=effort,
+                        tag="verify_change",
+                        stream=True,
+                        deadline_s=deadline if att == 0 else deadline * 1.5,
+                    )
+                    break
+                except SavantDeadlineError:
+                    continue
         if res is None:
             return OmniscientBrief(
                 primitive="verify_change",
                 task=eff_task,
-                verdict="pass",
-                summary="Verification timed out; proceed after running the listed tests.",
+                verdict="revise",
+                abstained=True,
+                abstain_reason="verify_change timed out",
+                summary="Verification timed out before completing; do not treat as passed without re-running or running the listed tests.",
                 related_tests=rel_tests,
-                adjudication=Adjudication(note="verify_change timed out"),
+                adjudication=Adjudication(note="verify_change timed out (fail-closed)"),
             )
         parsed = res.parsed or {}
         # Gate 1 grounding on every returned citation (skip Snap Gate 2 to stay sub-10s and avoid false abstention on "pass" diffs)
@@ -525,7 +672,7 @@ class ZeroGrepEngine:
         return SnapSweeper(snap)
 
     def locate(self, task: str, deep: bool = True, effort: str = "low", max_files: int = 0,
-               precise: bool = False) -> LocateResult:
+               precise: bool = False, hydrate: bool = False) -> LocateResult:
         """Which files does `task` touch? Snap scores every file's outline, re-judges the top ones on their
         full text, and (deep) one low-effort Savant read of a ~60K-token focus pack confirms. The tree is
         re-scanned on every call, so the answer always reflects the working tree; no warm prefix needed.
@@ -533,9 +680,11 @@ class ZeroGrepEngine:
         swept instead of everything (zerogrep.tools.scale). `max_files` keeps only the first N files of the
         answer (best first); the ones cut stay visible as next-ranked. 0 keeps the default cut-off, which
         favours recall: it returns the four leaders even when one file is the whole change.
-        `precise=True` trades recall for precision: after the Snap ranking, one Savant read of the ten
-        best-ranked files in full keeps those a correct change edits or needs as context, plus the first
-        file (zerogrep.tools.narrow). It replaces the deep read; if it fails, the default answer stands."""
+        `precise=True` reranks the ten best-ranked files with one Savant 1.4 read (`savant_first` order,
+        `edit_context` selection: `edit` files then `context` files in Savant's priority order). It replaces
+        the deep read; if it fails, the default answer stands.
+        `hydrate=True` runs one fast Snap pass over functions inside the top located files and attaches
+        verbatim disk-hydrated function bodies plus related tests to `res.to_markdown()`."""
         deep = deep and not precise
         loc = Locator(self.pack_config, self.sweeper, self.savant if deep else None, effort=effort)
         view = loc.focus.view(refresh=True)
@@ -546,10 +695,23 @@ class ZeroGrepEngine:
             self._narrow(res, task, view.files, effort)
         if max_files > 0:
             res.files = res.files[:max_files]
+        if hydrate and res.files:
+            from zerogrep.tools.locate_hydrate import hydrate_locate_for_agent
+
+            md, hstats = hydrate_locate_for_agent(
+                self.sweeper, view, res, task, self.root, self.extra_repos,
+            )
+            res.hydrated_markdown = md
+            res.timings["hydrate_s"] = hstats["hydrate_s"]
+            res.latency_s += hstats["hydrate_s"]
+            res.cost_usd += hstats["hydrate_cost_usd"]
+            res.snap.input_tokens += hstats["hydrate_snap_tokens"]
+            res.snap.snap_calls += hstats["hydrate_snap_calls"]
+            res.snap.cost_usd += hstats["hydrate_cost_usd"]
         return res
 
     def _narrow(self, res: LocateResult, task: str, texts: dict[str, str], effort: str) -> None:
-        """Precise mode: keep the candidates the Savant read marks "edit" or "context", plus the first file."""
+        """Precise mode: `savant_first` reranking and `edit_context` selection (matching public benchmarks)."""
         from zerogrep.tools.locate import LocatedFile
         from zerogrep.tools.narrow import NARROW_MAX_FILES, narrow
 
@@ -563,13 +725,14 @@ class ZeroGrepEngine:
         if not nr.ok:  # the ranking's own answer stands
             res.error = f"{nr.error}; default answer returned"
             return
-        keep = {*nr.edit, *nr.context, res.candidates[0][0]}
+        score_by_path = dict(res.candidates)
+        reranked_paths = nr.reranked([p for p, _ in res.candidates])
+        res.candidates = [(p, score_by_path.get(p, 0.0)) for p in reranked_paths]
         have = {f.path: f for f in res.files}
+        ordered_keep = list(dict.fromkeys([*nr.edit, *nr.context]))
         files = []
-        for path, score in res.candidates:
-            if path not in keep:
-                continue
-            f = have.get(path) or LocatedFile(path, score, 0.0, {}, "savant")
+        for path in ordered_keep:
+            f = have.get(path) or LocatedFile(path, score_by_path.get(path, 0.0), 0.0, {}, "savant")
             f.source = "snap+savant" if path in nr.why else f.source
             f.why = (f"[{'context' if path in nr.context else 'edit'}] " + nr.why[path]) if path in nr.why else f.why
             files.append(f)
@@ -581,7 +744,11 @@ class ZeroGrepEngine:
         parallel Savant 1.4 verification over Snap-flagged candidates for high precision. Every reported function
         and line span comes from the parsed working tree, so nothing can be invented."""
         view = RepoView.scan(self.pack_config)
-        outlines = {p: o for p, o in view.outlines.items() if o.functions and p.startswith(under)}
+        prefix = (under or "").strip().replace("\\", "/").removeprefix("./").rstrip("/")
+        outlines = {
+            p: o for p, o in view.outlines.items()
+            if o.functions and (not prefix or p == prefix or p.startswith(prefix + "/"))
+        }
         if confirm:
             from zerogrep.tools.sweep_confirm import sweep_rule_confirmed
 
@@ -633,12 +800,52 @@ class ZeroGrepEngine:
             except Exception as e:  # a failed Snap path must not leave the agent without an answer
                 route.reason += f"; {route.route} failed ({type(e).__name__}: {e})"[:200] + " -> escalated to Repo-RAM"
             route.route = "savant_ram"
-        brief = self.run_primitive("surgical_brief", task, effort)
+        prim = route.primitive or "surgical_brief"
+        if prim in ("review_pr", "audit_security", "triage_commits", "hunt_bugs"):
+            if prim == "review_pr":
+                from zerogrep.tools.audit import review_pr
+
+                return Routed(route=route, result=review_pr(self, effort=effort or "low"), task=task)
+            if prim == "audit_security":
+                from zerogrep.tools.audit import audit_security
+
+                return Routed(route=route, result=audit_security(self, effort=effort or "high"), task=task)
+            if prim == "triage_commits":
+                from zerogrep.tools.triage import triage_commits
+
+                return Routed(route=route, result=triage_commits(self), task=task)
+            from zerogrep.tools.bug_sweep import hunt_bugs
+
+            return Routed(route=route, result=hunt_bugs(self, effort=effort or "low"), task=task)
+        if prim in ("blast_radius", "check_invariants"):
+            brief = getattr(self, prim)(task, effort or PRIMITIVE_DEFAULT_EFFORT[prim])
+        elif prim == "git_archaeology":
+            brief = self.git_archaeology(task, effort or "high")
+        else:
+            brief = self.run_primitive("surgical_brief", task, effort)
         brief.primitive = "smart_query"
         brief.route = route
         return brief
 
     def cache_status(self) -> dict[str, Any]:
+        if self._session is None and not (self.state_dir / "session.json").is_file():
+            return {
+                "repo": self.pack_config.repo_name,
+                "initialized": False,
+                "warmed": False,
+                "base_sha256": None,
+                "base_tokens": 0,
+                "delta_rev": 0,
+                "delta_count": 0,
+                "delta_tokens": 0,
+                "needs_compaction": False,
+                "session_calls": 0,
+                "session_cache_hit_rate": 0.0,
+                "session_cost_usd": 0.0,
+                "estimated_savings_usd": 0.0,
+                "ledger": str(self.ledger.path) if self.ledger.path else None,
+            }
         st = self.session.status()
+        st["initialized"] = True
         st["ledger"] = str(self.ledger.path) if self.ledger.path else None
         return st

@@ -15,6 +15,8 @@ Nothing is sampled or retrieved: a unit that was never asked about cannot be sil
 
 from __future__ import annotations
 
+import itertools
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -222,15 +224,18 @@ class SnapSweeper:
             shards.append(cur)
 
         keys: dict[str, str] = {}  # Snap limits question keys to 100 plain characters: use short ids
+        keys_lock = threading.Lock()
+        seq = itertools.count()
 
         def build(shard: list[str]) -> tuple[Any, dict[str, dict[str, Any]]]:
             state = {"task": task, "files": [{"id": f"f{i}", "path": p, "outline": outlines[p].outline}
                                              for i, p in enumerate(shard)]}
             qs = {}
-            for i, p in enumerate(shard):
-                key = f"q{len(keys)}"
-                keys[key] = p
-                qs[key] = noul(f"Consider state.files[{i}] (id f{i}, path {p}). {ask}", true, false)
+            with keys_lock:
+                for i, p in enumerate(shard):
+                    key = f"q{next(seq)}"
+                    keys[key] = p
+                    qs[key] = noul(f"Consider state.files[{i}] (id f{i}, path {p}). {ask}", true, false)
             return state, qs
 
         def split(job: tuple[Any, dict[str, dict[str, Any]]]) -> list[Any] | None:
@@ -272,6 +277,9 @@ class SnapSweeper:
             shards.append(cur)
 
         index: dict[str, FunctionUnit] = {}
+        index_lock = threading.Lock()
+        seq = itertools.count()
+        total_units = sum(len(outlines[p].functions) for p in targets)
 
         def build(shard: list[str]) -> list[tuple[Any, dict[str, dict[str, Any]]]]:
             state = {"rule": predicate, "files": [{"path": p, "source": numbered(files[p])} for p in shard]}
@@ -279,10 +287,11 @@ class SnapSweeper:
             jobs = []
             for batch in _chunks(units, self.questions_per_call):
                 qs = {}
-                for u in batch:
-                    key = f"q{len(index)}"
-                    index[key] = u
-                    qs[key] = self._function_question(u, "the rule in state.rule")
+                with index_lock:
+                    for u in batch:
+                        key = f"q{next(seq)}"
+                        index[key] = u
+                        qs[key] = self._function_question(u, "the rule in state.rule")
                 jobs.append((state, qs))
             return jobs
 
@@ -291,11 +300,13 @@ class SnapSweeper:
             if len(shard) < 2:
                 return None
             mid = len(shard) // 2
-            keep = {id(index[k]) for k in job[1]}
+            with index_lock:
+                keep = {id(index[k]) for k in job[1]}
             out = []
             for part in (shard[:mid], shard[mid:]):
                 for state, qs in build(part):
-                    qs = {k: v for k, v in qs.items() if id(index[k]) in keep}
+                    with index_lock:
+                        qs = {k: v for k, v in qs.items() if id(index[k]) in keep}
                     if qs:
                         out.append((state, qs))
             return out
@@ -303,7 +314,7 @@ class SnapSweeper:
         jobs = [j for s in shards for j in build(s)]
         raw, usage = self._fan_out(jobs, tag, split)
         verdicts = [FunctionVerdict(index[k], p, p) for k, p in raw.items() if k in index]
-        return FunctionSweep(verdicts, units_scanned=len(index), files_scanned=len(targets), usage=usage)
+        return FunctionSweep(verdicts, units_scanned=total_units, files_scanned=len(targets), usage=usage)
 
     @staticmethod
     def _unit_view(u: FunctionUnit, lines: list[str]) -> dict[str, Any]:
@@ -327,18 +338,19 @@ class SnapSweeper:
         targets = [p for p in sorted(outlines) if outlines[p].functions and p in files]
         index: dict[str, FunctionUnit] = {}
         qmap: dict[str, tuple[str, int]] = {}  # question id -> (unit key, -1 = whole rule | condition index)
+        qmap_lock = threading.Lock()
+        seq = itertools.count()
         jobs: list[tuple[Any, dict[str, dict[str, Any]]]] = []
         cur: list[tuple[str, dict[str, Any]]] = []
         cur_tok = 0
 
-        def flush() -> None:
-            nonlocal cur, cur_tok
-            if cur:
-                state = {"rule": predicate, "functions": [{"id": f"u{i}", **view} for i, (_, view) in enumerate(cur)]}
-                qs: dict[str, dict[str, Any]] = {}
-                for i, (key, view) in enumerate(cur):
+        def make_job(items: list[tuple[str, dict[str, Any]]]) -> tuple[Any, dict[str, dict[str, Any]]]:
+            state = {"rule": predicate, "functions": [{"id": f"u{i}", **view} for i, (_, view) in enumerate(items)]}
+            qs: dict[str, dict[str, Any]] = {}
+            with qmap_lock:
+                for i, (key, view) in enumerate(items):
                     who = f"Consider state.functions[{i}] (id u{i}): `{view['name']}`, a {view['kind']} in {view['file']}. "
-                    qid = f"q{len(qmap)}"
+                    qid = f"q{next(seq)}"
                     qmap[qid] = (key, -1)
                     qs[qid] = noul(
                         who + "Does the rule in state.rule flag this function - does its own signature or body "
@@ -346,17 +358,35 @@ class SnapSweeper:
                         "Yes - this function's own code is a clear instance of what the rule flags",
                         "No - it is not an instance, or an exemption stated in the rule applies")
                     for j, c in enumerate(conditions):
-                        qid = f"q{len(qmap)}"
+                        qid = f"q{next(seq)}"
                         qmap[qid] = (key, j)
                         qs[qid] = noul(who + str(c.get("ask", "")) + " Judge only this function's own signature and "
                                        "body; functions nested inside it are judged separately.",
                                        str(c.get("yes", "Yes")), str(c.get("no", "No")))
-                jobs.append((state, qs))
+            return state, qs
+
+        def flush() -> None:
+            nonlocal cur, cur_tok
+            if cur:
+                jobs.append(make_job(cur))
             cur, cur_tok = [], 0
 
+        def split(job: tuple[Any, dict[str, dict[str, Any]]]) -> list[Any] | None:
+            funcs = job[0].get("functions") or []
+            if len(funcs) < 2:
+                return None
+            items = [(f"{f['file']}::{f['name']}@{f['lines'].split('-')[0]}",
+                      {k: v for k, v in f.items() if k != "id"}) for f in funcs]
+            mid = len(items) // 2
+            return [make_job(items[:mid]), make_job(items[mid:])]
+
+        rule_low = (predicate or "").lower()
+        wants_types = any(k in rule_low for k in ("class", "struct", "interface", "enum", "type "))
         for p in targets:
             lines = to_lines(files[p])
             for u in outlines[p].functions:
+                if u.kind == "type" and not wants_types:
+                    continue
                 view = self._unit_view(u, lines)
                 key = f"{u.file}::{u.qualname}@{u.start}"
                 index[key] = u
@@ -366,7 +396,7 @@ class SnapSweeper:
                 cur.append((key, view))
                 cur_tok += t
         flush()
-        raw, usage = self._fan_out(jobs, tag)
+        raw, usage = self._fan_out(jobs, tag, split)
         whole: dict[str, float] = {}
         conds: dict[str, dict[int, float]] = {}
         for qid, p in raw.items():
@@ -566,7 +596,8 @@ def confirm_candidates(savant: Any, predicate: str, candidates: list[FunctionVer
             except Exception as e:
                 return 0.0, 0, cut, f"{type(e).__name__}: {e}"[:200]
         if res is None:
-            return 0.0, 0, cut, f"no answer within {deadline_s:.0f}s in {cut} attempt(s)"
+            lim = f"{deadline_s:.0f}s" if deadline_s is not None else "deadline"
+            return 0.0, 0, cut, f"no answer within {lim} in {cut} attempt(s)"
         by_id = {str(x.get("id")): x for x in (res.parsed or {}).get("verdicts") or [] if isinstance(x, dict)}
         for cid, v, _ in batch:
             hit = by_id.get(cid)
@@ -613,7 +644,8 @@ def compile_rule(savant: Any, predicate: str, *, effort: str = "low", deadline_s
         out["conditions"] = [{"ask": str(c["ask"]).strip(), "yes": str(c.get("yes", "Yes")).strip(),
                               "no": str(c.get("no", "No")).strip()} for c in conds[:MAX_CONDITIONS]]
         return out
-    out["error"] = f"the rule compiler gave no answer within {deadline_s:.0f}s in {out['cut_off']} attempt(s)"
+    lim = f"{deadline_s:.0f}s" if deadline_s is not None else "deadline"
+    out["error"] = f"the rule compiler gave no answer within {lim} in {out['cut_off']} attempt(s)"
     return out
 
 

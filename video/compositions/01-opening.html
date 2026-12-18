@@ -1,0 +1,214 @@
+<template id="scene-01-template">
+  <div id="v1" data-composition-id="scene-01" data-width="1920" data-height="1080" data-duration="9.90">
+    <style>
+      #v1 {
+        position: relative; width: 1920px; height: 1080px; overflow: hidden;
+        background: #f7f6f4; color: #08090c; font-family: 'Geist', sans-serif;
+      }
+      #v1 * { box-sizing: border-box; margin: 0; padding: 0; }
+      #v1 canvas.art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+      #v1 .layer {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 0 200px;
+      }
+      #v1 .line-mask { overflow: hidden; padding: 6px 12px; }
+      #v1 .wm-mask { overflow: hidden; padding: 4px 8px 18px; }
+      #v1 .hero-line {
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 118px; font-weight: 400;
+        font-style: normal; line-height: 0.98; letter-spacing: -0.034em; text-align: center;
+        color: #08090c; display: block;
+        text-shadow: 0 0 36px rgba(247,246,244,0.95);
+      }
+
+      /* Calm, restrained, borderless editorial reveal — unified Newsreader Display typography */
+      #v1 .brand-layer { opacity: 0; padding-bottom: 48px; }
+      #v1 .wordmark {
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 144px; font-weight: 400;
+        font-style: normal; letter-spacing: -0.032em; line-height: 1; color: #08090c;
+        display: block; text-align: center;
+      }
+
+      /* Single-line zero-jitter ticker: static "#1 on" and "ahead of", vertical-only masked rolls */
+      #v1 .ticker-stage {
+        position: relative; width: 100%; height: 64px; margin-top: 22px;
+        opacity: 0;
+      }
+      #v1 .ticker-row {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      #v1 .tr-grid {
+        display: grid;
+        grid-template-columns: 164px 318px 168px 344px;
+        align-items: center;
+        height: 64px;
+      }
+      #v1 .tr-static {
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 42px; font-weight: 400;
+        font-style: normal; line-height: 64px; letter-spacing: -0.02em; color: #606368;
+        white-space: nowrap;
+      }
+      #v1 .tr-prefix { text-align: right; padding-right: 10px; }
+      #v1 .tr-mid { text-align: center; }
+      #v1 .t-num { color: #0d5bb2; margin-right: 10px; }
+      #v1 .t-on { color: #606368; }
+      #v1 .tg-slot {
+        position: relative; width: 100%; height: 64px; overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      }
+      #v1 .b-item, #v1 .r-item {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; white-space: nowrap;
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 42px; font-weight: 400;
+        font-style: normal; line-height: 64px; letter-spacing: -0.02em; color: #08090c;
+        opacity: 0;
+      }
+      #v1 .b-item { justify-content: center; }
+      #v1 .r-item { justify-content: flex-start; padding-left: 6px; }
+      #v1 .s-ico {
+        display: inline-flex; align-items: center; justify-content: center;
+        margin-right: 10px; flex-shrink: 0;
+      }
+
+      /* Settled dead-centered line (7.78s -> 9.90s) */
+      #v1 .ticker-final {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center; white-space: nowrap;
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 46px; font-weight: 400;
+        font-style: normal; letter-spacing: -0.02em; color: #606368;
+        opacity: 0;
+      }
+      #v1 .t-end { color: #08090c; margin-left: 12px; }
+    </style>
+
+    <canvas class="art" id="v1-cv" width="1920" height="1080"></canvas>
+
+    <!-- 0.0 -> 4.2s: Opening statement over darting keyhole -->
+    <div class="layer" id="v1-open">
+      <div class="line-mask"><span class="hero-line" id="v1-l1">Grep was a workaround</span></div>
+      <div class="line-mask"><span class="hero-line" id="v1-l2">for small windows.</span></div>
+    </div>
+
+    <!-- 4.0 -> 9.9s: Pure-dither, unboxed editorial ZeroGrep reveal -->
+    <div class="layer brand-layer" id="v1-brand">
+      <div class="wm-mask"><span class="wordmark" id="v1-wm">ZeroGrep</span></div>
+
+      <div class="ticker-stage" id="v1-tv">
+        <div class="ticker-row" id="v1-row">
+          <div class="tr-grid">
+            <span class="tr-static tr-prefix"><span class="t-num">#1</span><span class="t-on">on</span></span>
+            <div class="tg-slot">
+              <span class="b-item"><span class="s-ico" data-v="kodus" data-sz="26"></span>CodeReview50</span>
+              <span class="b-item"><span class="s-ico" data-v="snyk" data-sz="26"></span>VulnBench 2.0</span>
+              <span class="b-item">PatchlessBench</span>
+              <span class="b-item">SWE-bench Lite</span>
+              <span class="b-item">Loc-Bench V1</span>
+              <span class="b-item">ContextBench</span>
+            </div>
+            <span class="tr-static tr-mid">ahead of</span>
+            <div class="tg-slot">
+              <span class="r-item"><span class="s-ico" data-v="openai" data-sz="25"></span>GPT-6.3 Astra</span>
+              <span class="r-item"><span class="s-ico" data-v="claude" data-sz="25"></span>Claude Opus 5.5</span>
+              <span class="r-item"><span class="s-ico" data-v="openai" data-sz="25"></span>GPT-6.2 Astra</span>
+              <span class="r-item"><span class="s-ico" data-v="hku" data-sz="30"></span>FastCode</span>
+              <span class="r-item"><span class="s-ico" data-v="salesforce" data-sz="26"></span>SweRankLLM</span>
+              <span class="r-item"><span class="s-ico" data-v="huawei" data-sz="25"></span>JiuwenSwarm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticker-final" id="v1-final">
+          <span class="t-num">#1</span><span class="t-on">on</span><span class="t-end">six public benchmarks.</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const root = document.querySelector('[data-composition-id="scene-01"]');
+        const q = (s) => root.querySelector(s);
+        const V = window.__zgVendors;
+        root.querySelectorAll('[data-v]').forEach((el) => {
+          const sz = Number(el.dataset.sz) || 26;
+          if (V) el.innerHTML = V.svg(el.dataset.v, sz);
+        });
+
+        const cv = q('#v1-cv');
+        const bItems = Array.from(root.querySelectorAll('.b-item'));
+        const rItems = Array.from(root.querySelectorAll('.r-item'));
+        const row = q('#v1-row');
+        const finalLine = q('#v1-final');
+
+        // Accelerating cues synced with the 7 subtle chimes in soundtrack-48s.mp3
+        const cues = [4.72, 5.42, 5.96, 6.44, 6.88, 7.30];
+        const tFinal = 7.78;
+
+        const st = { t: 0 };
+        const render = () => {
+          if (window.__zgArt) window.__zgArt.draw(cv, st.t, 'keyhole-flood', { cell: 15 });
+        };
+        render();
+
+        const tl = gsap.timeline({ paused: true });
+        tl.to(st, { t: 9.90, duration: 9.90, ease: 'none', onUpdate: render }, 0);
+
+        // Opening headline masked upward reveal
+        tl.fromTo(q('#v1-l1'), { yPercent: 112 }, { yPercent: 0, duration: 0.92, ease: 'expo.out' }, 0.15);
+        tl.fromTo(q('#v1-l2'), { yPercent: 112 }, { yPercent: 0, duration: 0.92, ease: 'expo.out' }, 0.30);
+
+        // Simultaneous exit right as the radial cerulean flood erupts
+        tl.to(q('#v1-open'), { opacity: 0, y: -20, duration: 0.56, ease: 'power3.out' }, 3.55);
+
+        // Clean wordmark entrance (no mark icon, no "Introducing")
+        tl.set(q('#v1-brand'), { opacity: 1 }, 3.98);
+        tl.fromTo(q('#v1-wm'), { yPercent: 112 }, { yPercent: 0, duration: 0.78, ease: 'expo.out' }, 4.06);
+
+        // Reveal single-line ticker stage (labels stay bolted in place)
+        tl.fromTo(q('#v1-tv'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.40, ease: 'power3.out' }, 4.62);
+
+        // Vertical-only masked slot rolls (zero horizontal motion, zero filter blur)
+        bItems.forEach((bEl, i) => {
+          const rEl = rItems[i];
+          const tIn = cues[i];
+          const isLast = i === bItems.length - 1;
+
+          tl.fromTo(
+            bEl,
+            { y: 26, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.24, ease: 'expo.out' },
+            tIn
+          );
+          tl.fromTo(
+            rEl,
+            { y: 26, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.24, ease: 'expo.out' },
+            tIn + 0.025
+          );
+
+          if (!isLast) {
+            const tOut = cues[i + 1] - 0.03;
+            tl.to(bEl, { y: -22, opacity: 0, duration: 0.14, ease: 'power3.out' }, tOut);
+            tl.to(rEl, { y: -22, opacity: 0, duration: 0.14, ease: 'power3.out' }, tOut + 0.015);
+          }
+        });
+
+        // Clean single handoff from ticker row to centered "#1 on six public benchmarks."
+        tl.to(row, { y: -18, opacity: 0, duration: 0.18, ease: 'power3.out' }, tFinal - 0.04);
+        tl.fromTo(
+          finalLine,
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.42, ease: 'expo.out' },
+          tFinal
+        );
+
+        // Subtle settled Bayer dither whisper behind the editorial lockup
+        tl.to(cv, { opacity: 0.78, duration: 1.45, ease: 'power2.out' }, 4.90);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['scene-01'] = tl;
+      })();
+    </script>
+  </div>
+</template>

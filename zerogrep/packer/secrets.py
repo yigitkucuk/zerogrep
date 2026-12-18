@@ -71,6 +71,9 @@ SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 PRIVATE_KEY_BEGIN = re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----")
 PRIVATE_KEY_END = re.compile(r"-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----")
+PRIVATE_KEY_INLINE = re.compile(
+    r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----.*?-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"
+)
 
 
 @dataclass
@@ -120,8 +123,13 @@ def to_lines(text: str) -> list[str]:
     return lines
 
 
-def read_text_file(path: Path) -> tuple[str | None, str | None]:
+def read_text_file(path: Path, root: Path | None = None) -> tuple[str | None, str | None]:
     """Read a candidate file. Returns (text, skip_reason)."""
+    if root is not None:
+        try:
+            path.resolve().relative_to(root.resolve())
+        except (ValueError, OSError):
+            return None, "outside_root"
     try:
         st = path.stat()
     except OSError:
@@ -169,10 +177,19 @@ def redact_secrets(text: str) -> tuple[str, Counter]:
             lines[i] = "[REDACTED:private_key]"
             continue
         if PRIVATE_KEY_BEGIN.search(line):
-            counts["private_key"] += 1
-            if not PRIVATE_KEY_END.search(line):
+            if PRIVATE_KEY_END.search(line):
+                redacted, n = PRIVATE_KEY_INLINE.subn("[REDACTED:private_key]", line)
+                if n:
+                    line = redacted
+                    counts["private_key"] += n
+                else:
+                    lines[i] = "[REDACTED:private_key]"
+                    counts["private_key"] += 1
+                    continue
+            else:
+                counts["private_key"] += 1
                 in_key = True
-            continue
+                continue
         for kind, pat in SECRET_PATTERNS:
             if pat.search(line):
                 line, n = pat.subn(f"[REDACTED:{kind}]", line)

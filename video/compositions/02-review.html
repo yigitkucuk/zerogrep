@@ -1,0 +1,204 @@
+<template id="scene-02-template">
+  <div id="v2" data-composition-id="scene-02" data-width="1920" data-height="1080" data-duration="9.30">
+    <style>
+      #v2 {
+        position: relative; width: 1920px; height: 1080px; overflow: hidden;
+        background: #f7f6f4; color: #111318; font-family: 'Geist', sans-serif;
+      }
+      #v2 * { box-sizing: border-box; margin: 0; padding: 0; }
+      #v2 canvas.art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+
+      /* Proud, big benchmark title — no tiny numbered slide kicker */
+      #v2 .bench-head {
+        position: absolute; top: 88px; left: 132px; z-index: 6;
+        display: inline-flex; align-items: center; gap: 18px;
+      }
+      #v2 .b-name { font-size: 52px; font-weight: 500; letter-spacing: -0.03em; color: #111318; text-shadow: 0 0 24px rgba(247,246,244,0.98); }
+      #v2 .b-rank {
+        font-family: 'Geist Mono', monospace; font-size: 28px; font-weight: 600;
+        color: #ffffff; background: #0d5bb2; padding: 6px 18px;
+      }
+      #v2 .v-ico { display: inline-flex; align-items: center; }
+      #v2 .inline-ico { vertical-align: -4px; margin: 0 8px 0 2px; }
+
+      /* Sweeping overhead arc + giant 72x apex */
+      #v2 svg.stage {
+        position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 4; pointer-events: none;
+      }
+      #v2 .apex {
+        position: absolute; left: 50%; top: 208px; transform: translateX(-50%); z-index: 7;
+        text-align: center; opacity: 0;
+      }
+      #v2 .apex-num {
+        font-size: 136px; font-weight: 600; letter-spacing: -0.052em; line-height: 0.96;
+        color: #0d5bb2; font-variant-numeric: tabular-nums;
+        text-shadow: 0 0 32px rgba(247,246,244,0.98);
+      }
+
+      /* Crisp full-color rival marks with clean compact labels at real log-cost x recall */
+      #v2 .ghosts { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+      #v2 .ghost {
+        position: absolute; transform: translate(-18px, -50%);
+      }
+      #v2 .ghost.is-left { transform: translate(calc(-100% + 18px), -50%); }
+      #v2 .g-inner { display: inline-flex; align-items: center; gap: 10px; opacity: 0; }
+      #v2 .ghost.is-left .g-inner { flex-direction: row-reverse; }
+      #v2 .g-ico { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      #v2 .g-lbl {
+        font-size: 20px; font-weight: 500; color: #424549; white-space: nowrap;
+        background: rgba(247,246,244,0.88); padding: 3px 9px;
+      }
+      #v2 .g-lbl span { font-family: 'Geist Mono', monospace; font-size: 17px; color: #606368; margin-left: 7px; font-variant-numeric: tabular-nums; }
+
+      /* Two heroic floating anchor callouts: ZeroGrep (left) & GPT-6.3 Astra (right) */
+      #v2 .hero-pt {
+        position: absolute; z-index: 7; display: flex; flex-direction: column; gap: 10px;
+        opacity: 0; background: rgba(247,246,244,0.92); padding: 10px 18px;
+      }
+      #v2 .hero-pt.zg { left: 212px; top: 576px; align-items: flex-start; padding-left: 0; }
+      #v2 .hero-pt.as { right: 212px; top: 576px; align-items: flex-end; text-align: right; padding-right: 0; }
+      #v2 .hp-row { display: inline-flex; align-items: center; gap: 14px; }
+      #v2 .hp-name { font-size: 38px; font-weight: 600; letter-spacing: -0.025em; color: #111318; }
+      #v2 .hero-pt.zg .hp-name { color: #0d5bb2; }
+      #v2 .hp-stat {
+        font-family: 'Geist Mono', monospace; font-size: 34px; font-weight: 600;
+        color: #111318; font-variant-numeric: tabular-nums;
+      }
+      #v2 .hero-pt.zg .hp-stat { color: #0d5bb2; }
+      #v2 .hp-stat span { color: #606368; font-weight: 400; font-size: 26px; margin-left: 10px; }
+
+      /* Single big editorial takeaway anchored bottom-left */
+      #v2 .foot-line {
+        position: absolute; bottom: 92px; left: 132px; z-index: 6;
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 46px; font-weight: 400;
+        font-style: normal; letter-spacing: -0.02em; color: #424549; opacity: 0;
+        text-shadow: 0 0 24px rgba(247,246,244,0.98);
+      }
+      #v2 .foot-line strong { color: #111318; font-weight: 400; }
+      #v2 .axis-unit {
+        position: absolute; bottom: 102px; right: 132px; z-index: 6;
+        font-family: 'Geist Mono', monospace; font-size: 22px; color: #606368; opacity: 0;
+      }
+    </style>
+
+    <canvas class="art" id="v2-cv" width="1920" height="1080"></canvas>
+
+    <div class="bench-head" id="v2-hd">
+      <span class="v-ico" data-v="kodus" data-s="40"></span>
+      <span class="b-name">CodeReview50</span>
+      <span class="b-rank">#1</span>
+    </div>
+
+    <div class="apex" id="v2-ap">
+      <div class="apex-num">72× cheaper</div>
+    </div>
+
+    <svg class="stage" viewBox="0 0 1920 1080" fill="none">
+      <!-- Quiet horizontal cost baseline -->
+      <line x1="210" y1="840" x2="1710" y2="840" stroke="rgba(17,19,24,0.16)" stroke-width="1.5"/>
+
+      <!-- Vertical drop hairlines from the two heroes to baseline -->
+      <line id="v2-dl-as" x1="1660" y1="536" x2="1660" y2="840" stroke="rgba(17,19,24,0.22)" stroke-width="1.5" stroke-dasharray="5 6" opacity="0"/>
+      <line id="v2-dl-zg" x1="260" y1="524" x2="260" y2="840" stroke="rgba(13,91,178,0.42)" stroke-width="1.5" stroke-dasharray="5 6" opacity="0"/>
+
+      <!-- Sweeping overhead parabolic arc from GPT-6.3 Astra (1660,518) -> above ZeroGrep square (264,484) -->
+      <path id="v2-arc" d="M 1660 516 Q 960 220 268 480" stroke="#0d5bb2" stroke-width="3.2" stroke-dasharray="1520" stroke-dashoffset="1520"/>
+      <polygon id="v2-arr" points="258,484 282,469 278,493" fill="#0d5bb2" opacity="0"/>
+
+      <!-- ZeroGrep luminous landing square + halo -->
+      <rect id="v2-ring" x="234" y="498" width="52" height="52" stroke="#1373d8" stroke-width="2.2" opacity="0" style="transform-box:fill-box;transform-origin:center;"/>
+      <g id="v2-zgdot" opacity="0" style="transform-box:fill-box;transform-origin:center;">
+        <rect x="232" y="496" width="56" height="56" fill="#0d5bb2"/>
+        <path fill-rule="evenodd" d="M260 509 272 516 272 532 260 539 248 532 248 516ZM260 515 255 524 260 533 265 524Z" fill="#FFFFFF"/>
+      </g>
+
+      <!-- GPT-6.3 Astra anchor circle -->
+      <circle id="v2-asdot" cx="1660" cy="536" r="10" fill="#111318" opacity="0"/>
+    </svg>
+
+    <div class="ghosts" id="v2-ghosts"></div>
+
+    <div class="hero-pt zg" id="v2-zg">
+      <div class="hp-row"><span class="hp-name">ZeroGrep</span></div>
+      <div class="hp-stat">$0.059<span>/ PR · 59.6% recall</span></div>
+    </div>
+
+    <div class="hero-pt as" id="v2-as">
+      <div class="hp-row"><span class="v-ico" data-v="openai" data-s="34"></span><span class="hp-name">GPT-6.3 Astra</span></div>
+      <div class="hp-stat">$4.21<span>/ PR · 58.8% recall</span></div>
+    </div>
+
+    <div class="foot-line" id="v2-ft">Ranked <strong>#1</strong> — ahead of <span class="v-ico inline-ico" data-v="openai" data-s="30"></span><strong>GPT-6.3 Astra</strong>.</div>
+    <div class="axis-unit" id="v2-ax">Cost per PR · log scale</div>
+
+    <script>
+      (function () {
+        const root = document.querySelector('[data-composition-id="scene-02"]');
+        const q = (s) => root.querySelector(s);
+        const V = window.__zgVendors;
+        root.querySelectorAll('[data-v]').forEach((el) => {
+          if (V) el.innerHTML = V.svg(el.dataset.v, Number(el.dataset.s || 32));
+        });
+
+        // Crisp full-color marks & labels for all 5 other reference models (exact log-cost x recall)
+        const logMin = Math.log10(0.0587), logMax = Math.log10(4.208);
+        const lx = (c) => 260 + ((Math.log10(c) - logMin) / (logMax - logMin)) * (1660 - 260);
+        const ly = (r) => 808 - ((r - 30) / (54 - 30)) * (808 - 694);
+        const ghosts = [
+          { name: 'Muse Ember 1.1', v: 'meta', c: 0.064, r: 42.0, side: 'right', cost: '$0.064', yAdj: -16 },
+          { name: 'DeepSeek V4.1 Flash', v: 'deepseek', c: 0.136, r: 37.5, side: 'right', cost: '$0.14', yAdj: 4 },
+          { name: 'GPT-6.1 Sol', v: 'openai', c: 0.787, r: 31.4, side: 'left', cost: '$0.79', yAdj: 4 },
+          { name: 'GLM-5.3', v: 'zhipu', c: 1.171, r: 35.1, side: 'right', cost: '$1.17', yAdj: -6 },
+          { name: 'Kimi K3.1 Pro', v: 'kimi', c: 1.244, r: 51.8, side: 'left', cost: '$1.24', yAdj: -8 },
+        ];
+        const gWrap = q('#v2-ghosts');
+        const gEls = ghosts.map((d) => {
+          const el = document.createElement('div');
+          el.className = 'ghost' + (d.side === 'left' ? ' is-left' : '');
+          el.style.left = lx(d.c) + 'px';
+          el.style.top = (ly(d.r) + (d.yAdj || 0)) + 'px';
+          el.innerHTML = `<span class="g-inner"><span class="g-ico">${V ? V.svg(d.v, 32) : ''}</span><span class="g-lbl">${d.name}<span>${d.r.toFixed(1)}% · ${d.cost}</span></span></span>`;
+          gWrap.appendChild(el);
+          return el.firstElementChild;
+        });
+
+        const cv = q('#v2-cv');
+        const st = { t: 0 };
+        const render = () => { if (window.__zgArt) window.__zgArt.draw(cv, st.t, 'topo-horizon', { cell: 15 }); };
+        render();
+
+        const tl = gsap.timeline({ paused: true });
+        tl.to(st, { t: 9.30, duration: 9.30, ease: 'none', onUpdate: render }, 0);
+
+        tl.fromTo(q('#v2-hd'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.70, ease: 'expo.out' }, 0.10);
+        // Organic shrinking-delay stagger (choreograph: no uniform metronome stagger)
+        const gDelays = [0.42, 0.57, 0.69, 0.78, 0.85];
+        gEls.forEach((el, i) => {
+          tl.fromTo(el, { opacity: 0, y: 10 }, { opacity: 0.94, y: 0, duration: 0.42, ease: 'power3.out' }, gDelays[i]);
+        });
+
+        // GPT-6.3 Astra appears on the far right (0.85s)
+        tl.to([q('#v2-asdot'), q('#v2-dl-as')], { opacity: 1, duration: 0.45 }, 0.85);
+        tl.fromTo(q('#v2-as'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.65, ease: 'expo.out' }, 0.90);
+
+        // ZeroGrep lands alone on the far left (1.85s) with sonar ripple
+        tl.to(q('#v2-dl-zg'), { opacity: 1, duration: 0.40 }, 1.80);
+        tl.fromTo(q('#v2-zgdot'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.62, ease: 'back.out(1.6)' }, 1.85);
+        tl.fromTo(q('#v2-ring'), { opacity: 0.85, scale: 1 }, { opacity: 0, scale: 2.8, duration: 1.35, ease: 'power2.out' }, 1.90);
+        tl.fromTo(q('#v2-zg'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.65, ease: 'expo.out' }, 1.95);
+
+        // Sweeping cerulean arc connects Astra -> ZeroGrep (2.65s) + giant 72x apex
+        tl.to(q('#v2-arc'), { attr: { 'stroke-dashoffset': 0 }, duration: 1.15, ease: 'expo.inOut' }, 2.65);
+        tl.to(q('#v2-arr'), { opacity: 1, duration: 0.22 }, 3.68);
+        tl.fromTo(q('#v2-ap'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.78, ease: 'expo.out' }, 3.30);
+
+        // Calm editorial takeaway (3.85s) -> generous hold until 9.30s
+        tl.fromTo(q('#v2-ft'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.72, ease: 'expo.out' }, 3.85);
+        tl.to(q('#v2-ax'), { opacity: 0.78, duration: 0.55 }, 4.05);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['scene-02'] = tl;
+      })();
+    </script>
+  </div>
+</template>

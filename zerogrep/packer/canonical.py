@@ -61,11 +61,15 @@ TEST_FILE_RE = re.compile(
 )
 CODE_EXTS = frozenset(
     {
-        ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".rs", ".java", ".kt",
-        ".scala", ".rb", ".php", ".c", ".h", ".cc", ".cpp", ".hpp", ".cs", ".swift", ".m", ".sh",
-        ".sql", ".lua", ".pyx", ".pxd", ".vue", ".svelte", ".zig", ".ex", ".exs", ".erl", ".hs",
+        ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".go", ".rs",
+        ".java", ".kt", ".scala", ".rb", ".php", ".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp",
+        ".hxx", ".cs", ".swift", ".m", ".sh", ".sql", ".lua", ".pyx", ".pxd", ".vue", ".svelte",
+        ".astro", ".zig", ".ex", ".exs", ".erl", ".hs", ".sol", ".tf", ".tfvars", ".proto",
+        ".graphql", ".gql",
     }
 )
+DATA_EXTS = frozenset({".json", ".jsonl", ".ndjson", ".csv", ".tsv", ".svg", ".geojson", ".har"})
+DEFAULT_MAX_DATA_FILE_BYTES = 32_768
 
 
 # --------------------------------------------------------------------------------------
@@ -91,6 +95,7 @@ class PackConfig:
     history_code_commits_only: bool = True
     max_diff_lines_per_commit: int = MAX_DIFF_LINES_PER_COMMIT
     max_diff_line_chars: int = MAX_DIFF_LINE_CHARS
+    max_data_file_bytes: int = DEFAULT_MAX_DATA_FILE_BYTES
 
     def __post_init__(self) -> None:
         self.root = Path(self.root).resolve()
@@ -104,6 +109,7 @@ class PackConfig:
             "max_commits": self.max_commits, "exclude_globs": list(self.exclude_globs),
             "include_git_history": self.include_git_history,
             "history_code_commits_only": self.history_code_commits_only,
+            "max_data_file_bytes": self.max_data_file_bytes,
             "extra_repos": [{"name": e.name, "path": str(e.path), "max_commits": e.max_commits,
                              "exclude_globs": list(e.exclude_globs)} for e in self.extra_repos],
         }
@@ -117,6 +123,7 @@ class PackConfig:
             exclude_globs=tuple(d.get("exclude_globs", ())),
             include_git_history=d.get("include_git_history", True),
             history_code_commits_only=d.get("history_code_commits_only", True),
+            max_data_file_bytes=d.get("max_data_file_bytes", DEFAULT_MAX_DATA_FILE_BYTES),
             extra_repos=[ExtraRepo(e["name"], Path(e["path"]), e.get("max_commits", 0),
                                    tuple(e.get("exclude_globs", ()))) for e in d.get("extra_repos", [])],
         )
@@ -227,8 +234,17 @@ def parse_snapshot_files(text: str) -> dict[str, str]:
     files: dict[str, str] = {}
     cur: str | None = None
     buf: list[str] = []
+    in_history = False
     for line in text.split("\n"):
         if cur is None:
+            if line in (f"<{T4}>", "<repo_history>"):
+                in_history = True
+                continue
+            if line in (f"</{T4}>", "</repo_history>"):
+                in_history = False
+                continue
+            if in_history:
+                continue
             m = _FILE_OPEN.match(line)
             if m:
                 cur = html.unescape(m.group(1))
@@ -250,18 +266,25 @@ def content_sha(text: str) -> str:
 # --------------------------------------------------------------------------------------
 # Scanning
 # --------------------------------------------------------------------------------------
-def scan_repo(root: Path, exclude_globs: tuple[str, ...] = (), prefix: str = "") -> tuple[dict[str, str], ScanReport]:
+def scan_repo(root: Path, exclude_globs: tuple[str, ...] = (), prefix: str = "",
+              max_data_file_bytes: int = DEFAULT_MAX_DATA_FILE_BYTES) -> tuple[dict[str, str], ScanReport]:
     """Read every packable file under `root` -> {prefix+relpath: processed text}."""
     report = ScanReport()
-    rels, skipped = list_repo_files(root, exclude_globs)
+    resolved_root = Path(root).resolve()
+    rels, skipped = list_repo_files(resolved_root, exclude_globs)
     report.skipped.update(skipped)
     files: dict[str, str] = {}
     for rel in rels:
-        text, reason = read_text_file(root / rel)
+        text, reason = read_text_file(resolved_root / rel, root=resolved_root)
         if reason:
             report.skipped[reason] += 1
             continue
         assert text is not None
+        pp = PurePosixPath(rel)
+        if (max_data_file_bytes > 0 and pp.suffix.lower() in DATA_EXTS and pp.name not in MANIFEST_NAMES
+                and len(text.encode("utf-8")) > max_data_file_bytes):
+            report.skipped["bulk_data"] += 1
+            continue
         text, red = redact_secrets(text)
         report.redactions.update(red)
         key = f"{prefix}{rel}"
@@ -272,10 +295,11 @@ def scan_repo(root: Path, exclude_globs: tuple[str, ...] = (), prefix: str = "")
 
 def scan_tree(config: PackConfig) -> tuple[dict[str, str], dict[str, ScanReport]]:
     """Scan the primary repo and all extra repos with identical rules (used by the delta tail)."""
-    files, rep = scan_repo(config.root, config.exclude_globs)
+    files, rep = scan_repo(config.root, config.exclude_globs, max_data_file_bytes=config.max_data_file_bytes)
     reports = {config.repo_name or "primary": rep}
     for extra in config.extra_repos:
-        ef, er = scan_repo(Path(extra.path), extra.exclude_globs, prefix=f"{extra.name}/")
+        ef, er = scan_repo(Path(extra.path), extra.exclude_globs, prefix=f"{extra.name}/",
+                           max_data_file_bytes=config.max_data_file_bytes)
         files.update(ef)
         reports[extra.name] = er
     return files, reports
@@ -338,7 +362,12 @@ def _attach_key_diffs(root: Path, commits: list[dict[str, Any]], max_lines: int,
         return
     by_hash = {c["hash"]: c for c in commits}
     pathspec = [".", ":(exclude,glob)**/*.md", ":(exclude,glob)**/*.rst", ":(exclude,glob)**/*.txt",
-                ":(exclude,glob)**/*.lock", ":(exclude,glob)**/*.svg", ":(exclude,glob)**/*.json"]
+                ":(exclude,glob)**/*.lock", ":(exclude,glob)**/*.svg", ":(exclude,glob)**/*.json",
+                ":(exclude,glob)**/.env", ":(exclude,glob)**/.env.*", ":(exclude,glob)**/*.pem",
+                ":(exclude,glob)**/*.key", ":(exclude,glob)**/*.tfstate", ":(exclude,glob)**/*.tfstate.*",
+                ":(exclude,glob)**/*.p12", ":(exclude,glob)**/*.pfx", ":(exclude,glob)**/*.keystore",
+                ":(exclude,glob)**/*.jks", ":(exclude,glob)**/id_rsa*", ":(exclude,glob)**/id_ed25519*",
+                ":(exclude,glob)**/.npmrc", ":(exclude,glob)**/.pypirc", ":(exclude,glob)**/.netrc"]
     hashes = [c["hash"] for c in commits]
     for i in range(0, len(hashes), 100):
         try:
@@ -384,21 +413,24 @@ def _diff_priority(path: str) -> int:
 
 
 def render_commit(c: dict[str, Any]) -> str:
+    subject, _ = redact_secrets(c["subject"])
     body = c["body"]
     if len(body) > 1200:
         body = body[:1200] + "…"
+    body, _ = redact_secrets(body)
     stat_lines = []
     for path, add, rem in c["stat"][:40]:
         stat_lines.append(f" {path} +{add} -{rem}")
     if len(c["stat"]) > 40:
         stat_lines.append(f" … {len(c['stat']) - 40} more files")
-    parts = [f'<commit hash="{c["hash"][:12]}" date="{c["date"]}">', c["subject"]]
+    parts = [f'<commit hash="{c["hash"][:12]}" date="{c["date"]}">', subject]
     if body:
         parts.append(body)
     if stat_lines:
         parts.append("stat:\n" + "\n".join(stat_lines))
     if c.get("key_diff"):
-        parts.append("key_diff:\n" + c["key_diff"])
+        key_diff, _ = redact_secrets(c["key_diff"])
+        parts.append("key_diff:\n" + key_diff)
     parts.append("</commit>\n")
     return "\n".join(parts)
 
@@ -419,10 +451,12 @@ class _Unit:
 
 def pack(config: PackConfig, counter: TokenCounter | None = None) -> PackResult:
     counter = counter or TokenCounter()
-    primary_files, primary_report = scan_repo(config.root, config.exclude_globs)
+    primary_files, primary_report = scan_repo(config.root, config.exclude_globs,
+                                              max_data_file_bytes=config.max_data_file_bytes)
     extra_scans = []
     for extra in config.extra_repos:
-        ef, er = scan_repo(Path(extra.path), extra.exclude_globs, prefix=f"{extra.name}/")
+        ef, er = scan_repo(Path(extra.path), extra.exclude_globs, prefix=f"{extra.name}/",
+                           max_data_file_bytes=config.max_data_file_bytes)
         extra_scans.append((extra, ef, er))
 
     units: list[_Unit] = []
@@ -468,7 +502,7 @@ def pack(config: PackConfig, counter: TokenCounter | None = None) -> PackResult:
     # ---------------------------------------------------------------- budget trimming
     kept = {id(u) for u in units}
     total_raw = frame_raw + sum(u.raw for u in units)
-    dropped: dict[str, Any] = {"commits": 0, "tests": [], "docs": [], "extra_files": [], "extra_commits": 0}
+    dropped: dict[str, Any] = {"commits": 0, "tests": [], "docs": [], "data_files": [], "extra_files": [], "extra_commits": 0}
 
     def est(raw: int) -> int:
         return counter.from_raw(raw)
@@ -481,6 +515,9 @@ def pack(config: PackConfig, counter: TokenCounter | None = None) -> PackResult:
         drop_order += [("tests", u) for u in sorted((u for u in units if u.tier == T3), key=lambda u: (-u.raw, u.key))]
         drop_order += [("docs", u) for u in sorted((u for u in units if u.tier == T1 and is_prose_doc(u.key)),
                                                    key=lambda u: (-u.raw, u.key))]
+        drop_order += [("data_files", u) for u in sorted(
+            (u for u in units if u.tier == T2 and not is_code(u.key) and PurePosixPath(u.key).name not in MANIFEST_NAMES),
+            key=lambda u: (-u.raw, u.key))]
         drop_order += [("extra_files", u) for u in sorted(
             (u for u in units if u.tier == T5 and u.kind == "file"),
             key=lambda u: (0 if not is_code(u.key) else 1 if classify(u.key.split("/", 1)[1]) == T3 else 2,
@@ -555,7 +592,7 @@ def pack(config: PackConfig, counter: TokenCounter | None = None) -> PackResult:
         max_tokens=config.max_tokens, tiers=tier_stats,
         commits_included=sum(1 for u in kept_units if u.tier == T4),
         dropped={k: (len(v) if isinstance(v, list) else v) for k, v in dropped.items()}
-        | {"paths": sorted(dropped["tests"] + dropped["docs"] + dropped["extra_files"])},
+        | {"paths": sorted(dropped["tests"] + dropped["docs"] + dropped["data_files"] + dropped["extra_files"])},
         scan={"primary": primary_report.to_dict()}, extra_repos=extra_meta,
         excluded_paths=sorted(excluded),
     )

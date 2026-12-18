@@ -117,7 +117,7 @@ def test_narrow_v2_preserves_savant_order_and_retries_on_deadline() -> None:
             )
 
     sav = FlakyOnceSavant()
-    res = nw.narrow(sav, "fix b", texts, cands)
+    res = nw.narrow(sav, "fix b", texts, cands, samples=1)
     assert res.ok and res.cut_off == 1 and sav.calls == 2
     assert res.edit == ["pkg/b.py"] and res.context == ["pkg/c.py"]
     assert res.reranked([p for p, _ in cands]) == ["pkg/b.py", "pkg/c.py", "pkg/a.py"]

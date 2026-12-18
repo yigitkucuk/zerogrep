@@ -35,13 +35,13 @@ ZEROGREP_WORKFLOW_BLOCK = """
     ## ZeroGrep Two-Model Repo Memory (SubQ Savant 1.4 + SubQ Snap 1.3)
     ZeroGrep is available in your environment (`zerogrep` CLI / MCP server).
     Before running blind `grep` or reading unrelated files one by one:
-    1. Run `zerogrep locate --root /testbed --precise "<issue summary>"` (or invoke `zerogrep_locate` via MCP)
+    1. Run `zerogrep locate --root /testbed --precise --hydrate "<issue summary>"` (or invoke `zerogrep_locate` via MCP)
        to pinpoint exact target files and hydrated function bodies in seconds.
     2. For multi-file architectural changes or cross-module contracts, run
        `zerogrep brief --root /testbed "<issue summary>"` (`zerogrep_surgical_brief`) for disk-verified
        line citations and related tests.
     3. Before final submission, run `zerogrep verify --root /testbed` (`zerogrep_verify_change`) or
-       `zerogrep check-invariants --root /testbed` to catch out-of-scope regressions.
+       `zerogrep invariants --root /testbed` to catch out-of-scope regressions.
     Keep your exploration focused: every file and line span you inspect is scored for both Recall and Precision.
 """
 
@@ -74,7 +74,7 @@ def run_preflight() -> int:
     cfg = build_zerogrep_config()
     cfg_text = cfg.read_text(encoding="utf-8")
     assert "ZeroGrep Two-Model Repo Memory" in cfg_text
-    assert "zerogrep locate --root /testbed --precise" in cfg_text
+    assert "zerogrep locate --root /testbed --precise --hydrate" in cfg_text
 
     # Verify a sample mini-swe-agent .traj.json round-trips cleanly
     sample_traj = {

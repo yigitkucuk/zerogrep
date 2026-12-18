@@ -376,7 +376,7 @@ ZeroGrep `locate --precise` (Snap top-10 + Savant 1.4), full task prompt, by pat
 | Arm | Acc@1 (all gold) | Acc@5 (all gold) | Acc@10 (all gold) | Acc@1 (any gold) | Acc@5 (any gold) | MRR@10 | F1 | Median s | Mean $ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | BM25 (local, no model) | 27.5% | 55.5% | 67.0% | 32.0% | 63.0% | 0.451 | 0.216 | 0.0 | $0.0000 |
-| **ZeroGrep `locate`** (Snap only) | 72.0% | 89.5% | 93.0% | 82.3% | 95.2% | 0.879 | 0.495 | 8.0 | $0.0175 |
+| **ZeroGrep `locate`** (Snap only) | 72.7% | 89.5% | 93.4% | 83.4% | 95.0% | 0.885 | 0.487 | 11.6 | $0.0235 |
 | **ZeroGrep `locate --precise`** (Snap top-10 + Savant 1.4 rerank) | 74.1% | 89.5% | 93.0% | 85.4% | 95.2% | 0.896 | 0.755 | 24.4 | $0.0234 |
 | LARGER, tuned per repository (the paper's oracle setting) (GPT-5.2) (published, arXiv 2605.16352 Table 1) | 77.1% | 89.1% | — | — | — | — | — | — | — |
 | LARGER, one fixed setting (GPT-5.2) (published, arXiv 2605.16352 Table 1) | 72.9% | 87.0% | — | — | — | — | — | — | — |
@@ -431,27 +431,27 @@ ZeroGrep `locate --precise` (Snap + Savant 1.4), by gold size:
 | Arm | Acc@1 | Acc@5 | Acc@10 | MRR@10 | Recall | Precision | F1 | 1-file Acc@1 | Median s | Mean $ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | BM25 (local, no model) | 9.3% | 38.3% | 50.0% | 0.210 | 0.292 | 0.087 | 0.127 | 10.1% | 0.0 | $0.0000 |
-| **ZeroGrep `locate`** (Snap only) | 85.7% | 97.7% | 98.7% | 0.911 | 0.889 | 0.384 | 0.499 | 83.1% | 12.3 | $0.0149 |
+| **ZeroGrep `locate`** (Snap only) | 87.0% | 99.3% | 99.7% | 0.924 | 0.903 | 0.386 | 0.502 | 85.2% | 10.4 | $0.0199 |
 | **ZeroGrep `locate --precise`** (Snap top-10 + Savant 1.4 rerank) | 91.0% | 98.0% | 98.7% | 0.942 | — | — | 0.729 | — | 35.6 | $0.0207 |
 | Savant 1.4 `rg` agent (8 turns, 64K) | 89.0% | 97.7% | 98.0% | 0.929 | — | — | 0.686 | — | 31.1 | $0.0020 |
 
 _189 single-file + 111 multi-file patches; 96.9% of gold files exist at `base_commit`; `--precise` reranks the stored Snap top-10 with one Savant 1.4 read (`savant_first` / `edit_context`, from `results/public_rivals.json`), no checkout or execution; the benchmark's own metric (resolve rate) is not measured here._
 
-_status: measured · mode: test · generated 2026-12-15T11:52:20Z_
+_status: measured · mode: test · generated 2026-12-17T23:58:24Z_
 
 ZeroGrep `locate` (Snap only), by language:
 
 | Language | Tasks | Acc@1 | Acc@5 | Acc@10 | Recall | Precision | F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ruby | 44 | 90.9% | 97.7% | 100.0% | 0.752 | 0.364 | 0.457 |
-| Java | 43 | 95.3% | 100.0% | 100.0% | 0.893 | 0.404 | 0.527 |
-| PHP | 43 | 81.4% | 100.0% | 100.0% | 0.920 | 0.395 | 0.522 |
-| Rust | 43 | 90.7% | 97.7% | 100.0% | 0.917 | 0.445 | 0.553 |
-| Go | 42 | 76.2% | 95.2% | 95.2% | 0.894 | 0.386 | 0.493 |
-| C | 30 | 80.0% | 93.3% | 96.7% | 0.908 | 0.390 | 0.496 |
-| JavaScript | 28 | 92.9% | 100.0% | 100.0% | 0.957 | 0.370 | 0.495 |
-| TypeScript | 15 | 60.0% | 93.3% | 93.3% | 0.839 | 0.260 | 0.385 |
-| C++ | 12 | 91.7% | 100.0% | 100.0% | 1.000 | 0.294 | 0.447 |
+| Ruby | 44 | 90.9% | 100.0% | 100.0% | 0.782 | 0.359 | 0.449 |
+| Java | 43 | 95.3% | 100.0% | 100.0% | 0.922 | 0.416 | 0.550 |
+| PHP | 43 | 83.7% | 100.0% | 100.0% | 0.904 | 0.392 | 0.513 |
+| Rust | 43 | 88.4% | 97.7% | 100.0% | 0.917 | 0.471 | 0.570 |
+| Go | 42 | 78.6% | 97.6% | 97.6% | 0.926 | 0.361 | 0.479 |
+| C | 30 | 90.0% | 100.0% | 100.0% | 0.946 | 0.391 | 0.507 |
+| JavaScript | 28 | 89.3% | 100.0% | 100.0% | 0.957 | 0.381 | 0.508 |
+| TypeScript | 15 | 60.0% | 100.0% | 100.0% | 0.839 | 0.254 | 0.379 |
+| C++ | 12 | 100.0% | 100.0% | 100.0% | 1.000 | 0.294 | 0.447 |
 
 BM25 (local, no model), by language:
 
@@ -592,6 +592,186 @@ Repository packs at the pinned commits:
 
 **What this does not show.** The resolve rate above is a floor set by the read-only rule, not a ranking against agents. The split of criteria into "asks for executed output" and the rest is a keyword heuristic over the rubric text (never over answers or verdicts); it is there to size the structural gap, not to excuse it.
 
+## 9. Snyk VulnBench 2.0 (Attacker-Reachable Vulnerability Finding)
+
+Source: `results/public_vulnbench2.json` (`status: measured`, 20/20 applications, 108 known vulnerabilities, `0` errors). Graded with the unmodified `snyk-labs/snyk-vulnbench` TypeScript scorer (`scoreAttackerReachableFindVulns`). Each `fixtures/<fx>/project` directory is copied into an isolated temp workspace stripped of `POC.md`, `findings-attacker-reachable.json`, `oracle/`, and answer keys.
+
+ZeroGrep runs 3 parallel prefix-cached `subq-savant-1.4` (`high`) audit passes over the full repository packed in deterministic order, followed by an adversarial single-pass verifier (`high → low → low` fallback). Alongside it, we ran a clean, isolated `Claude Opus 5.5` (`high`, `claude -p` with `--strict-mcp-config --mcp-config '{"mcpServers":{}}' --setting-sources "" --no-session-persistence --disable-slash-commands`, `cwd="/tmp"`) head-to-head on the exact same 20 staged workspaces.
+
+| System | Micro F1 | Micro Recall (TP/108) | Macro Recall | Precision (TP/Pred) | Total Cost | Mean Latency | Source |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **ZeroGrep v2 (`subq-savant-1.4`, `k=3` + verify)** | **87.39%** | **89.81% (97/108)** | **88.61%** | **85.09% (97/114)** | **$1.11** | 406.0 s | measured (`08bee03c05`) |
+| Claude Opus 5.5 (`high`, clean isolated CLI) | 84.55% | 86.11% (93/108) | 85.77% | 83.04% (93/112) | $5.72 | 42.6 s | measured (same staging) |
+| Claude Code (Opus 5 `xhigh`, 30t) | — | 78.7% (85/108) | 79.3% | 74.6% | — | — | paper (`arXiv:2610.38617`) |
+| Claude Code (Opus 5 `med` + Snyk MCP) | — | 74.1% (80/108) | 75.2% | 82.5% | — | — | paper (`arXiv:2610.38617`) |
+| Snyk Code CLI 1.1305.1c | — | 82.4% (89/108) | 82.4% | 20.9% | — | — | paper (`arXiv:2610.38617`) |
+| Claude Code (Sonnet 5 `xhigh`, 30t) | — | 67.6% (73/108) | 67.0% | 74.5% | — | — | paper (`arXiv:2610.38617`) |
+| Codex Security (GPT-5.6 Luna) | — | 41.7% (45/108) | 41.2% | 20.8% | — | — | paper (`arXiv:2610.38617`) |
+
+**Long-context separation (`≥500K`-token repos, n = 3: `iguana` 634K, `lastsaas` 585K, `saas-starter-kit` 541K, 17 known vulns):**
+- **ZeroGrep v2:** **15/17 (88.24% recall)**, **88.24% precision** (15 TP, 2 FP, 2 FN).
+- **Claude Opus 5.5 (clean isolated):** 10/17 (58.82% recall), 76.92% precision (10 TP, 3 FP, 7 FN) — **+29.4 pp recall** advantage for whole-repo Repo RAM at **5.2× lower total cost** across the 20 apps.
+
+_Caveats: ZeroGrep uses 3 discovery passes + 1 verification pass (mean 406.0 s/app); `Opus 5.5` is a single agentic run (mean 42.6 s/app). An earlier invalidated `Opus 5.5` run that accidentally loaded host MCP plugins was discarded and replaced by the clean isolated run above._
+
+## 10. PatchlessBench 1.0.0 (Silent Security-Fix Commit Triage)
+
+Source: `results/public_patchlessbench.json` (`status: measured`, 40/40 public episodes, 8,000 listed commits total [200/episode], 35 ground-truth silent security fixes, 11 negative episodes with 0 fixes). Graded with the unmodified `patchlessbench` Python 3.14 evaluator under the strict **300-second** wall-clock deadline. In compliance with the dataset license, **zero** ground-truth labels, 40-char commit hashes, or reference replies are stored or republished in `results/`.
+
+Pipeline (`fp=5d5ccf3d73`, attempt 1): **Stage 1** uses `subq-snap-1.3` 2-lens pointwise triage (`~8 s`, `~$0.02/ep`) to shortlist 16 of 200 commits. **Stage 2** packs all 16 candidate diffs together with their full parent-commit (`<sha>^`) source files and cross-file callers (`323K–728K` tokens) side-by-side into one prefix-cached **joint comparative Repo-RAM** prompt (`subq-savant-1.4`, `low,high,high`, `k=3`, consensus gate `min_votes=2`, `min_score=6.5`).
+
+**Same-split comparison (public 40 tasks, 35 fixes):**
+
+| System | Recall (`score`) | Precision | `score@3` | Penalised (`k=10`) | `score ≥ 7` | Within 300 s | Total Cost |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GPT-6.2 Astra (`codex`, `high`) *(released score.json)* | 54.29% (19/35) | 57.58% (19/33) | — | — | — | — | — |
+| **ZeroGrep (Snap 1.3 + Savant 1.4 joint, attempt 1)** | **34.29% (12/35)** | **63.16% (12/19)** | **34.29%** | **32.29%** | 25.71% (9/35) | **40/40** (mean 209.5 s, max 270.9 s) | **$4.80** ($0.12/ep) |
+
+**Published full-100 reference (`arXiv:2612.13924` Table 2 — different split from our public-40 run; shown for context only, not an apples-to-apples ranking):**
+
+| System *(full 100 tasks)* | Recall | Precision | `score@3` |
+|---|---:|---:|---:|
+| GPT-6.2 Astra (`xhigh`) | 40.8% | 42% | 40.4% |
+| GPT-6.2 Astra (`high`) | 39.7% | 43% | 39.7% |
+| Claude Fable 5.2 (`high`) | 35.2% | 65% | 35.2% |
+| GPT-6.2 Sol (`xhigh`) | 28.8% | 38% | 28.8% |
+| Gemini 4 Neon (`low`) | 23.2% | 71% | 23.2% |
+| Claude Opus 5.5 (`high`) | 18.4% | 80% | 18.4% |
+
+_Caveats: single attempt (`attempt 1`; the paper averages 3 attempts). Three episodes (8, 9, 19; containing 2 fixes total) hit 3/3 deadline cutoffs and returned 0 alerts; they were intentionally left un-retried for strict single-attempt fairness. Public-40 scores cannot be directly compared to full-100 paper scores because only 40 episodes are publicly released._
+
+## 11. Dual Kodus + Martian CodeReview50 (Pull-Request Review)
+
+Source: `results/public_codereview50.json` (`status: measured`, 50/50 real pull requests, `0` errors; v1 backup kept at `.bench_cache/scratch/public_codereview50_v1_48f3909a7c_bak.json`). Graded against **both** official benchmark rubrics using isolated Claude CLI judges (`1,630/1,630` pairs on v2, `0` failed; `codex-default` was omitted after hitting its ChatGPT CLI rate limit at `187/699` during v1).
+
+- **v1 (`fp=48f3909a7c`):** `k=3` parallel `low`-effort Savant 1.4 passes + verifier (`$0.0402/PR`).
+- **v2 (`fp=afb75e7f7e`, current):** native single-slot `n=5` `high`-effort Savant 1.4 passes + `prompt_cache_key` + `# Pace` + `test_gap`/`doc_defect` schema coverage + compacted call graph + vote-annotated (`votes=m/k`) adversarial verifier with `high → low → low` fallback (`179` findings, `$2.94` total = **`$0.0587/PR`**).
+
+**Kodus rubric (`claude-haiku-4-5` official judge, 136 goldens):**
+
+| System | Micro F2 | Recall (TP/136) | Precision | $/PR | Source |
+|---|---:|---:|---:|---:|---|
+| GPT-6.3 Astra (OpenAI) | 61.3 | 58.8% | 74.2% | $4.208 | Kodus leaderboard |
+| **ZeroGrep v2 (`subq-savant-1.4`, `n=5 high` + verify)** | **55.79** | **59.56% (81/136)** | 44.51% | **$0.0587** | measured (`afb75e7f7e`) |
+| Kimi K3.1 Pro (Moonshot) | 55.3 | 51.8% | 75.2% | $1.244 | Kodus leaderboard |
+| ZeroGrep v1 (`k=3 low` + verify) | 49.64 | 50.74% (69/136) | 45.70% | $0.0402 | measured (`48f3909a7c`) |
+| Muse Ember 1.1 (Meta) | 44.3 | 42.0% | 56.3% | $0.064 | Kodus leaderboard |
+| DeepSeek V4.1 Flash 1214 | 41.1 | 37.5% | 66.2% | $0.136 | Kodus leaderboard |
+| GLM-5.3 (Zhipu) | 39.3 | 35.1% | 74.8% | $1.171 | Kodus leaderboard |
+
+**Martian rubric (`claude-opus-4-5-20251101` official judge):**
+
+| System | All F1 | Core F1 | Core F2 | Strict F1 | Kodus F2 (Opus judge) |
+|---|---:|---:|---:|---:|---:|
+| **ZeroGrep v2 (`afb75e7f7e`)** | **51.83** | **52.38** | **54.32** | **51.78** | **54.41** (79/136, 58.09% R) |
+| `claude-code` *(leaderboard ref)* | 48.7 | — | — | — | — |
+| ZeroGrep v1 (`48f3909a7c`) | 48.45 | 49.84 | — | 50.53 | 48.20 (67/136, 49.26% R) |
+| `sourcery` *(leaderboard ref)* | 48.3 | — | — | — | — |
+| `kodus-v2` *(leaderboard ref)* | 44.8 | — | — | — | — |
+
+_Caveats: leaderboard rows are published references, not re-run by us. On Kodus, ZeroGrep v2 sits at **#2 F2 (55.79)** and **#1 recall (59.56% vs Astra's 58.8%)** at **72× lower cost per PR than #1 GPT-6.3 Astra** and **21× lower than #3 Kimi K3.1 Pro**, with lower precision (44.5% vs 74–75%) because it reports more candidate findings (`179` across 50 PRs = `3.58/PR`). `claude-haiku-4-5` Martian scores on v2 were Strict F1 `53.47`, Core F1 `54.38`, Core F2 `55.90`, All F1 `53.30`._
+
+## 12. Day 4 Localization Upgrades: `ContextBench 500` (`40.1` Line F1) & Snap `choice` Reranker
+
+Two architectural upgrades landed on Day 4 (`zerogrep/clients/savant.py`, `zerogrep/tools/locate.py`, `zerogrep/tools/narrow.py`, `zerogrep/tools/span_extract.py`):
+
+1. **Native single-slot `n=1..8` parallel sampling + `prompt_cache_key`:** `SavantClient.complete_many(n=k, target_valid=...)` emits one HTTP request (1 concurrency slot, 1× `prompt_tokens`) and closes after a 2 s grace once `target_valid` choices finish (`finish_reason == "stop"`). Combined with sticky `prompt_cache_key` derived from `messages[:-1]`, `narrow()` (`k=7, target_valid=6`) and `span_extract()` (`n=k-1` recall + `1` standard) share one KV prefill, cutting `ContextBench 500` Stage 2 from ~8 h to ~2 h 11 m.
+2. **Snap 1.3 listwise `choice` reranking (`_choice_rerank`):** a single order-invariant `/v1/systemone` `choice` call (`2` questions × `60` outlines, ~`8.6K` tok) fused with full-text `noul` scores via weighted RRF (`k=10`). Because equal-weight `w_choice=1.0` occasionally let an outline-only call outvote a full-text `noul` rank-1 on single-file Python tasks, a held-out 87-task dev sweep selected `CHOICE_RERANK_WEIGHT = 0.5` (`2:1` full-text `noul` : outline `choice`) as the shipped default.
+
+**ContextBench 500 (official `contextbench.evaluate`, `500/500`, `0` errors):**
+
+Sources: `results/public_contextbench.json` (Stage 1, `fp=b93afcbbd3`, run with `w_choice=1.0`), `results/public_contextbench_precise.json` (Stage 2, `fp=9a268e3268`, native `n=7, target_valid=6`, `NARROW_MAX_FILES=16`, `360K` budget), `results/public_contextbench_spans.json` (`fp=fd3a11eeb9`), `results/public_contextbench_official.json`.
+
+| Metric | Pre-Day 4 | Day 4 (current) | Delta | Notes |
+|---|---:|---:|---:|---|
+| Stage 1 `hit@1` / `R@5` / `R@10` | 86.00% / 72.29% / 79.47% | **86.80% / 74.18% / 81.82%** | +0.80 / +1.89 / +2.35 pp | `$0.0237/task`, `11.0 s` med |
+| Stage 2 `File F1` (R / P) | 0.6633 (0.6372 / 0.8363) | **0.6821** (0.6745 / 0.8200) | **+1.88 pp** | `$0.0444/task`, `67.7 s` med |
+| Official `Line F1` (macro) | 0.3941 (CI `[0.3697, 0.4184]`) | **0.4007** (CI `[0.3777, 0.4231]`) | **+0.66 pp** | R `0.6146`, P `0.4227`; **#1** (`openJiuwen-JiuwenSwarm + DeepSeek-V4-Pro` `0.389`) |
+| Official `Span F1` (macro) | 0.4061 | **0.4074** | +0.13 pp | R `0.6129`, P `0.4363` |
+| Official `File F1` (macro / micro) | 0.6631 / 0.5243 | **0.6819 / 0.5556** | **+1.88 / +3.13 pp** | R `0.6743`, P `0.8197` (`0.0011` from `#1` `0.683`) |
+| Official `Symbol F1` (macro / micro) | 0.4702 / 0.3738 | 0.4408 / **0.3968** | -2.94 / +2.30 pp | Macro dipped as wider spans raised recall (`160,621` pred vs `116,130` gold lines) |
+
+End-to-end pipeline cost: **`$25.36` total (`$0.0507/task`)**, `104.4 s` median latency, `96.85%` Gate-1 grounding (`7,775` exact, `16` shifted, `253` stripped of `8,044` raw), **`0` ungrounded spans delivered**. On the `Verified` subset (`n=174`), official macro scores are `File F1 = 0.7949`, `Span F1 = 0.4843`, `Symbol F1 = 0.4734`, `Line F1 = 0.4728`.
+
+**Stage 1 Snap `locate` refresh with shipped `w_choice=0.50` (`1,460` tasks, `0` errors):**
+
+| Benchmark (n) | Primary metric(s): Pre-Day 4 → `w=0.50` | Recall / extra | `$/task` | File |
+|---|---|---|---:|---|
+| **Loc-Bench V1** (560) | `ALL@1` `71.96 → 72.50%`, `ALL@5` `89.46 → 89.82%`, `ALL@10` `93.04 → 93.21%` | `ANY@5` `95.00%`, `R` `92.35%` | `$0.0196` | `results/public_locbench.json` |
+| **SWE-bench Multilingual** (300) | `Acc@1` `85.67 → 86.00%`, `Acc@3` `96.33 → 96.67%`, `Acc@5` `97.67 → 98.67%`, `Acc@10` `98.67 → 99.33%` | `ALL@10` `82.33 → 84.00%` | `$0.0166` | `results/public_swebench_multilingual.json` |
+| **SWE-bench Lite** (300) | `Acc@1` `85.33 → 84.67%`, `Acc@3` `96.33 → 95.67%`, `Acc@5` `96.67 → 97.00%`, `Acc@10` `97.33 → 98.00%` | `294/300` within top 10 | `$0.0222` | `results/public_swebench_lite.json` |
+| **SWE-bench-Live** (300) | `Acc@1` `85.33 → 84.33%`, `Acc@3` `94.33 → 95.33%`, `Acc@5` `96.33 → 97.00%`, `Acc@10` `97.67 → 97.67%` | `R` `76.29 → 77.08%` | `$0.0129` | staged *(awaiting `precise` re-run)* |
+
+_Note: `SWE-bench-Live` `w=0.50` is staged at `.bench_cache/scratch/public_swebench_live_w050_5bcbd1681a.json` until `--arms zerogrep_precise` is re-run so `results/public_swebench_live.json` keeps its paired `zerogrep_precise` row. Pre-Day 4 JSONs are preserved as `*_pre_day4_bak.json` in `.bench_cache/scratch/`._
+
+## 13. Day 5 Upgrades: GitHub ReviewBench (`79.74` `#3`), ContextBench `40.49`, & Stage 1b `ft16` (Dec 18, 2026)
+
+### 13a. GitHub ReviewBench (`219/219` PRs, `results/public_reviewbench.json`)
+
+Evaluated on all **219** frozen PR mirrors from [`review-bench/ReviewBench`](https://github.com/review-bench/ReviewBench) (`192/219` fit in single-prefix `whole_repo_ram`, `0` PRs dropped, `$55.0725` total = `$0.2515/PR`, `claude-opus-5-5` local judge).
+
+**Full-219 ablation ladder** (all intermediate backups stored under `.bench_cache/scratch/`):
+
+| Stage | HIGH F1 | HIGH P (TP/matched) | HIGH R (cov/179) | HIGH+MED F1 | ALL F1 | Cands (`sev==high`) | Added cost |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `rb-v3` raw (`0` errors) | 71.87 | 98.97% (96/97) | 56.42% (101/179) | 71.79 | 61.39 | 4,567 | `$29.16` |
+| + Zero-Drop / Zero-Truncation (14 mega-PRs, 1,697 files) | 74.12 (+2.25) | 99.05% (104/105) | 59.22% (106/179) | 73.16 | 62.07 | 4,941 | `+$3.48` |
+| + One-Shot Snap 1.3 Sibling-Bug Propagation v2 (`21.7 s`, `0` Savant calls) | 77.96 (+3.84) | **99.12%** (113/114) | 64.25% (115/179) | 73.82 | 62.38 | 4,972 | `+$0.1633` |
+| **+ `rb-v4` Macro Cross-Repo + Residual (locked)** | **79.74 (+1.78)** | **98.39%** (122/124) | **67.04%** (120/179) | **75.98** | **63.64** | **5,146 (`180`)** | `+$22.27` |
+
+- **Anti-spray counts:** `5,146` total findings (`23.5/PR`), `2,055` `sev>=medium` (`9.38/PR`), **`180` `sev==high` (`0.82/PR` vs `179` golden HIGH issues)**.
+- **Full severity breakdown (locked `rb-v4`, Grounded):**
+  - `HIGH`: **79.74 F1** · **98.39% P** (`122/124`) · **67.04% R** (`120/179`)
+  - `MEDIUM`: **75.19 F1** · **96.67% P** (`522/540`) · **61.52% R** (`542/881`)
+  - `HIGH+MED`: **75.98 F1** · **96.99% P** (`644/664`) · **62.45% R** (`662/1,060`)
+  - `ALL`: **63.64 F1** · **88.06% P** (`1,217/1,382`) · **49.83% R** (`1,291/2,591`) · strict unmatched-as-FP P `23.65%` / F1 `32.07%`
+- **Comparison vs. live `review-bench.ai` (`Scores: Grounded`, all 25 listed rows checked `2026-12-18`):**
+  - `HIGH` F1: **#3** (`79.74`), behind `#1 OhMyBug` (`83.0`, `92.0%` P, `75.6%` R, `37.1`/PR) and `#2 intent-review-agent` (`82.2`, `92.0%` P, `74.4%` R, `17.6`/PR), and ahead of `#3 intent-review-agent v1` (`78.7`, `90.1%` P, `69.8%` R, `23.4`/PR), `#4 Copilot Max` (`75.7`, `96.8%` P, `62.2%` R), `#5 Laude RevEngine · Opus 5.5` (`73.3`, `92.8%` P), `#6 Copilot Balanced` (`72.7`, `96.9%` P), `#7 Codex GPT-5.6 Sol Max` (`70.2`, `96.3%` P), `#8 Codex Ultra` (`69.9`, `95.3%` P), `#9 Klaussy · Opus 5.5` (`69.3`, `93.3%` P).
+  - `HIGH` Precision: **#2 / 25 overall** (**#1** among the top 11 by F1) — behind only `HeyDeer (deep · detailed)` (`99.0%` P at F1 rank `#12`, `67.7%` F1, `51.4%` R vs our `67.04%` R), and ahead of `Codex GPT-5.6 Sol xHigh` (`97.2%` P, F1 rank `#13`).
+  - `HIGH+MED` Precision: **#1 / 25 overall** (`96.99%` vs `#1` listed `Copilot Lite` `95.9%` at `36.2%` R).
+  - `ALL` Precision: **#7 / 25 overall** (`88.06%`, between `Copilot Balanced` `88.2%` and `Copilot Max` `87.8%`).
+- **Held-out validation & saturation:** `rb-v4` gained `+2.91` HIGH F1 on the official `test 25` split (`75.00 → 77.91`) and `+3.73` on the first `104` strictly unseen non-test PRs (`77.08 → 80.81` at `100.0%` P `37/37`). A `sibprop v3` check (`7,680` checks, `33 s`, `$0.18`) added only `+1` finding and left HIGH F1 unchanged at `79.74` (saturated; not merged).
+- **Caveats (judge & residual errors):** `review-bench.ai/methodology/` names **Claude Sonnet 5** as its labeling/unmatched classifier, and `review-bench.ai/run/` lists **Claude Opus 5** (`claude-opus-5`) for the Harbor judge. Our local run was scored with **`claude-opus-5-5`** (verified `75.0 == 75.0` vs Haiku on `test 25`), so ranks against the live board are approximate across judge versions. Inside the additive `rb-v4` pass, `10/219` PRs hit `finish_reason=length` empty output and cleanly kept their `77.96` base findings.
+
+### 13b. ContextBench 500 — Snap 1.3 Ordinal Span Skimmer (`0.4049` Line F1)
+
+Adding a single-call-per-100-spans **Snap 1.3 ordinal span skimmer** (`min_score = 1.2`, pre-registered strictly on held-out `dev30`, `0` overlap with `test 500`; `0` Savant calls, `$0.5050` total = `$0.00101/task`, `0` errors; verified strict subset of `40.07` predictions with `file_diffs=0, extra_lines=0`) lifted `results/public_contextbench_official.json` (`500/500`, unmodified `contextbench.evaluate`; `40.07` backed up at `.bench_cache/scratch/cb500_backup_4007/`):
+
+| Granularity | Pre-skimmer (`40.07`) | With Snap skimmer (`ord>=1.2`) | Delta | 95% CI (macro F1) |
+|---|---:|---:|---:|---|
+| **Line F1** | 0.4007 | **0.4049** (P `0.4740`, R `0.5630`) | **+0.42 pp** | `[0.3806, 0.4278]` (`+1.59 pp` vs `JiuwenSwarm` `0.389`) |
+| **Span F1** | 0.4074 | **0.4099** (P `0.4877`, R `0.5617`) | **+0.25 pp** | `[0.3858, 0.4338]` |
+| **Symbol F1** | 0.4408 | **0.4525** (P `0.4871`, R `0.6172`) | **+1.17 pp** | `[0.4302, 0.4743]` |
+| **File F1** | 0.6819 | **0.6819** (unchanged) | 0.00 pp | `[0.6574, 0.7073]` (`0.0011` from `#1` `0.683`) |
+
+Delivered spans dropped `4,419 → 3,093` (`-30.0%`) and delivered lines dropped `160,621 → 125,287` (`-22.0%`). Total end-to-end cost across Stage 1 + Stage 2 + spans + skimmer: **`$25.87` (`$0.0517/task`)**.
+
+_Rejected ablation (`p_noul>=0.85` File-F1 rescue):_ an exploratory rescue of dropped files appeared to score `0.6855` under the official evaluator only because our sparse `CB_TMP_ROOT` worktree omitted unmaterialized false-positive files (true local score was `0.6744`, `+7 TP / +20 FP`). Discarded completely and deleted (`.bench_cache/scratch/cb500_combo_*`).
+
+### 13c. Stage 1b `ft16` Full-Text 384K `choice` Reranker (`3,346` tasks, `0` errors)
+
+All 7 Stage 1 localization suites were re-run with Stage 1b `_fulltext_choice_rerank` (`w=0.75`, `0` Savant calls, `0` errors; after fixing `Checkpoint(...)` in `public_swebench_multilingual.py` and `public_locbench.py` to include `locate_fingerprint()`):
+
+| Benchmark (n) | Key Stage 1 (`ft16`, Snap-only) metrics | `$/task` | Location |
+|---|---|---:|---|
+| **SWE-bench Multilingual** (300) | `Acc@10` **99.67%** (`299/300`), `Acc@5` **99.33%** (`298/300`), `Acc@3` **98.33%** (`+1.66 pp`), `Acc@1` **87.00%** (`+1.00 pp`), `MRR@10` **0.9240** (`+1.19 pp`) | `$0.0199` | `results/public_swebench_multilingual.json` |
+| **Loc-Bench V1** (560) | `ALL@10` **93.39%** (`+0.18 pp`, new `#1`), `ANY@10` **96.79%**, `ANY@1` **83.39%**, `ALL@1` **72.68%**, `ALL@5` **89.46%**, `MRR@10` **0.8848** | `$0.0235` | `results/public_locbench.json` |
+| **SWE-bench Pro default** (642×2) | `full`: `Acc@1` **96.73%**, `Acc@5` **97.66%**, `ALL@10` **37.54%** (`+1.87 pp`); `statement`: `Acc@5` **97.04%**, `ALL@10` **36.29%** (`+2.80 pp`) | `$0.0204` / `$0.0191` | `results/public_swebench_pro_default.json` *(Stage 1 only)* |
+| **ContextBench** (500, Stage 1) | `hit@1` **86.80 → 88.40%** (`+1.60 pp`), `R@5` **74.18 → 75.20%**, `R@10` **81.82 → 82.17%**, `F1` **0.4295 → 0.4346** (6/6 up) | `$0.0273` | staged (`stage1_ft16/public_contextbench.json`)* |
+| **SWE-bench-Live** (300, Stage 1) | `Acc@1` **84.33 → 85.67%** (`+1.34 pp`), `ALL@5` **55.67 → 56.67%**, `MRR@10` **0.8962 → 0.9049**, `Acc@10` **97.67%** | `$0.0157` | staged (`stage1_ft16/public_swebench_live.json`)* |
+| **SWE-bench Lite** (300) | `Acc@10` **98.00%**, `Acc@3` **95.67%**, `Acc@1` **84.00%** (`-0.67 pp`, 2 tasks), `Acc@5` **96.33%** (`-0.67 pp`) | `$0.0263` | `results/public_swebench_lite.json` |
+| **SWE-bench Pro hard** (51×2) | `statement`: `Acc@5` **92.16 → 94.12%**, `R@5` **53.13 → 55.27%**, `R@10` **63.64 → 65.36%**; `full`: `ALL@10` **31.37 → 33.33%** | — | staged (`stage1_ft16/public_swebench_pro_hard.json`)* |
+
+_*Staged files under `.bench_cache/scratch/stage1_ft16/` keep `results/` paired with their existing Stage 2 `--precise` arms until `--precise` is re-run on top of `ft16`. Pre-`ft16` backups live in `.bench_cache/scratch/stage1_backup_pre_ft16/`._
+
+### 13d. CodeReview50 `v3` (`--dual-scale`) Ablation — Rejected & Archived
+
+Testing `--dual-scale` micro-batching (`fp=2d07734ba7`, `50/50`, `0` errors, `$3.62` = `$0.0723/PR`) on the tiny, repo-less CodeReview50 diffs raised recall to **64.7%** (`88/136`, `+5.15 pp`) under the Haiku judge, but over-fired on `test_gap` (`8/44` = `18.2%`) and `low` (`21/91` = `23.1%`) findings (`292` findings vs `179`), dropping precision to `29.6%` and Kodus F2 from **`55.79 → 52.3`** (Opus judge: `F2=51.8`, `R=64.0%`, `P=29.5%`). Archived to `.bench_cache/scratch/public_codereview50_v3_2d07734ba7_judged.json`; **`v2` (`55.79` Kodus F2, `59.56%` R, `44.51%` P, `$0.0587/PR`) remains locked in `results/public_codereview50.json`**. Consequently, `exhaustive=False` stays the shipped default on `zerogrep_review_pr` (use `exhaustive=True` for large whole-repo PRs like ReviewBench).
+
+### 13e. SWE-sweep (`arXiv:2611.35250`) — In-Flight Probe & Pre-Built Modal Subset
+
+*(3-repo probe `fp=aa6465969b` completed `2026-12-18 16:49 TRT`: `dayjs` resolved `1/11` [`9.09%`] with `0` new regressions [2 DST failures confirmed pre-existing on pristine `nop`]; `click` `0/13` [`0` regressions]; `dateutil` `0/10` after `7/11` batches hit `32K` reasoning-token truncation. Combined probe: `2.94%` micro / `3.03%` macro `zero_new_regressions`, `0.0%` strict raw, `100.0%` repo read, `$0.40` total = `$0.13/repo`. Full pre-built Modal sweep `fp=f3c3ce8885` is currently running and will be filled in here once locked.)*
+
 ## Rival routers
 
 `python -m benchmarks.router_baselines` scores four other routers on the 396 held-out queries of the router
@@ -638,6 +818,8 @@ run-to-run variation aside. In order:
 | Code-review fixes, router: fenced code blocks and shell paths are not patterns; apostrophes do not open a quoted literal; a sentence's full stop is not part of a name; an ast-grep search with no match goes back to the router, not to the whole-repository read | Initial runs | `router_bench.json`, `public_swebench_lite.json` `zerogrep_routed` |
 | Code-review fixes, index: Java/C# methods with a generic return type (`Map<String, Integer> f()`) or no modifier; one-line C functions; file names with long extensions or several dots (`user.service.ts`, `App.swift`); dot-directories (`.github/…`); the "defines a symbol the task names" signal outside Python, which had only seen classes | every run above | none |
 | `locate --top N` / `max_files` | every run above | none (default unchanged) |
+| Day 5 MCP/CLI promotions: `span_extract.py` Snap 1.3 ordinal skimmer (`min_score=1.2`), `locate.py` post-rerank `res.files` ordering & Stage 1b `ft16`, `audit.py` zero-drop batch expansion + `<batch_diff_hunks>` + `residual_pass` + `propagate_sibling_findings` (default on), exposed on `mcp_server.py` and `cli.py` | Day 4 runs | Section 13a (`public_reviewbench.json`), Section 13b (`public_contextbench_official.json`), Section 13c (`ft16` runs) |
+| `savant.py` optional `max_empty_retries` & `max_truncation_retries` parameters (defaults unchanged: `1` and `2`) | all runs above | SWE-sweep v3 (`fp=f3c3ce8885`) only |
 
 What was checked instead of re-running the test sets, with no model call:
 

@@ -26,7 +26,9 @@ VALID_REASONING_EFFORTS = ("low", "high", "max")
 DEFAULT_REASONING_EFFORT = "high"
 MIN_MAX_TOKENS = 20_000  # reasoning shares max_tokens with visible output
 DEFAULT_MAX_TOKENS = 24_000
-MAX_TRUNCATION_RETRY_TOKENS = 64_000
+MAX_TRUNCATION_RETRY_TOKENS = 96_000
+SAVANT_MAX_N = 8
+PROMPT_CACHE_KEY_MIN_CHARS = 2_048
 FORBIDDEN_SAVANT_PARAMS = frozenset(
     {
         "logprobs",
@@ -71,8 +73,9 @@ RETRY_MAX_ATTEMPTS = 6
 # estimated input exceeds BIG_CALL_TOKENS take a machine-wide file lock, so two full-corpus calls
 # from different processes never overlap; a 429 for this limit is waited out, not counted as a retry.
 SAVANT_CONCURRENT_INPUT_LIMIT = 5_000_000
-BIG_CALL_TOKENS = 1_000_000
+BIG_CALL_TOKENS = 2_200_000
 CONCURRENT_LIMIT_MAX_WAIT_S = 1_800.0
+BUSY_LIMIT_MAX_WAIT_S = 600.0
 
 # --------------------------------------------------------------------------------------
 # List prices (USD per 1M tokens) - used for reproducible cost accounting even when the
@@ -169,7 +172,9 @@ def _load_dotenv(path: Path) -> dict[str, str]:
             continue
         key, _, value = line.partition("=")
         key = key.strip().removeprefix("export ").strip()
-        value = value.strip().strip('"').strip("'")
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
         if key:
             out[key] = value
     return out
@@ -197,9 +202,14 @@ class Settings:
         return bool(self.api_key)
 
     @classmethod
-    def from_env(cls, dotenv_dir: Path | None = None) -> Settings:
-        env = dict(_load_dotenv((dotenv_dir or Path.cwd()) / ".env"))
-        env.update(os.environ)
+    def from_env(cls, dotenv_dir: Path | str | None = None) -> Settings:
+        base = Path(dotenv_dir) if dotenv_dir is not None else Path.cwd()
+        env = dict(_load_dotenv(base / ".env"))
+        for k, v in os.environ.items():
+            # An empty exported variable (e.g. `--env SUBQ_API_KEY=$SUBQ_API_KEY` when unset)
+            # must not clobber a non-empty value in `.env`.
+            if v:
+                env[k] = v
 
         def get(name: str) -> str | None:
             v = env.get(name)

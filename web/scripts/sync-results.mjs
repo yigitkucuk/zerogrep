@@ -664,6 +664,89 @@ function bonus() {
   return out;
 }
 
+// ---------- Frontier: security, code review & commit triage ----------
+function frontier() {
+  const out = {};
+  const vb = load('public_vulnbench2.json');
+  if (vb?.summary?.zerogrep) {
+    const z = vb.summary.zerogrep;
+    const o = vb.summary.opus55 ?? null;
+    const estById = Object.fromEntries((vb.runs?.zerogrep ?? []).map((r) => [r.task_id, r.est_tokens ?? 0]));
+    const bigIds = Object.entries(estById).filter(([, tok]) => tok >= 500_000).map(([k]) => k);
+    const aggBig = (arm) => {
+      if (!vb.per_app?.[arm] || !bigIds.length) return null;
+      let tp = 0; let fp = 0; let fn = 0;
+      for (const id of bigIds) {
+        const d = vb.per_app[arm][id];
+        if (!d) continue;
+        tp += d.tp ?? 0; fp += d.fp ?? 0; fn += d.fn ?? 0;
+      }
+      return { n: bigIds.length, tp, fp, fn, recall: tp + fn ? r4(tp / (tp + fn)) : null, precision: tp + fp ? r4(tp / (tp + fp)) : null };
+    };
+    out.vulnbench2 = {
+      generatedAt: vb.generated_at,
+      nApps: z.n_apps,
+      nKnown: z.n_known,
+      zerogrep: { f1: r4(z.micro_f1), recall: r4(z.micro_recall), macroRecall: r4(z.macro_recall), precision: r4(z.micro_precision), tp: z.tp, fp: z.fp, cost: r4(z.total_cost_usd), latency: r4(z.mean_latency_s) },
+      opus55: o ? { f1: r4(o.micro_f1), recall: r4(o.micro_recall), macroRecall: r4(o.macro_recall), precision: r4(o.micro_precision), tp: o.tp, fp: o.fp, cost: r4(o.total_cost_usd), latency: r4(o.mean_latency_s) } : null,
+      largeRepos: { zerogrep: aggBig('zerogrep'), opus55: o ? aggBig('opus55') : null },
+      published: (vb.published_references ?? []).slice(0, 6),
+    };
+  }
+  const pb = load('public_patchlessbench.json');
+  if (pb?.summary?.official) {
+    const off = pb.summary.official;
+    out.patchlessbench = {
+      generatedAt: pb.generated_at,
+      tasks: off.tasks,
+      fixes: off.fixes,
+      recall: r4(off.score),
+      precision: r4(off.precision),
+      scoreAt3: r4(pb.summary.score_at_3?.score),
+      fixesRaised: off.fixes_raised,
+      raised: off.raised,
+      within300s: pb.summary.within_300s_count,
+      meanElapsedS: r4(pb.summary.mean_elapsed_s),
+      maxElapsedS: r4(pb.summary.max_elapsed_s),
+      cost: r4(pb.summary.total_cost_usd),
+      publishedPublic40: pb.published_public_40 ?? {},
+      publishedFull100: pb.published_full_100 ?? [],
+    };
+  }
+  const cr = load('public_codereview50.json');
+  if (cr?.summary?.judges && Object.keys(cr.summary.judges).length) {
+    const haiku = cr.summary.judges['claude-haiku-4-5'];
+    const opus = cr.summary.judges['claude-opus-4-5-20251101'];
+    out.codereview50 = {
+      generatedAt: cr.generated_at,
+      nCases: cr.summary.n_cases,
+      usdPerPr: r4(cr.summary.usd_per_pr),
+      totalCost: r4(cr.summary.total_cost_usd),
+      totalFindings: cr.summary.total_findings,
+      kodusHaiku: haiku?.kodus ? { f2: r4(haiku.kodus.f2_micro), recall: r4(haiku.kodus.recall_micro), precision: r4(haiku.kodus.precision_micro), matched: haiku.kodus.goldens_matched, total: haiku.kodus.goldens_total } : null,
+      martianOpus: opus?.martian?.strict ? { strictF1: r4(opus.martian.strict.f1), coreF1: r4(opus.martian.core?.f1), allF1: r4(opus.martian.all?.f1), recall: r4(opus.martian.strict.recall), precision: r4(opus.martian.strict.precision) } : null,
+      kodusRef: cr.kodus_leaderboard_ref ?? [],
+    };
+  }
+  const rb = load('public_reviewbench.json');
+  if (rb?.summary?.metrics?.by_severity?.high) {
+    const bs = rb.summary.metrics.by_severity;
+    out.reviewbench = {
+      generatedAt: rb.generated_at,
+      nPrs: rb.summary.n_prs,
+      wholeRepoRam: rb.summary.whole_repo_ram_count ?? 0,
+      totalCost: r4(rb.summary.total_cost_usd),
+      usdPerPr: r4(rb.summary.mean_cost_usd),
+      meanFindingsPerPr: r4(rb.summary.mean_findings_per_pr),
+      judgeModel: rb.summary.judge_model ?? 'claude-opus-5-5',
+      high: { f1: r4(bs.high.grounded_f1), precision: r4(bs.high.grounded_precision), recall: r4(bs.high.grounded_recall), matchedTp: bs.high.matched_tp, matched: bs.high.matched, goldenCovered: bs.high.golden_tp_covered, golden: bs.high.golden_tp },
+      highMed: bs.high_medium ? { f1: r4(bs.high_medium.grounded_f1), precision: r4(bs.high_medium.grounded_precision), recall: r4(bs.high_medium.grounded_recall) } : null,
+      all: { f1: r4(rb.summary.metrics.grounded_f1), precision: r4(rb.summary.metrics.grounded_precision), recall: r4(rb.summary.metrics.grounded_recall) },
+    };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 // ---------- assemble ----------
 const p3 = pillar3();
 const data = {
@@ -681,6 +764,7 @@ const data = {
   router: router(),
   bonus: bonus(),
   rivals: rivals(),
+  frontier: frontier(),
   sources: [],
 };
 data.sources = sources.sort((a, b) => a.file.localeCompare(b.file));
@@ -725,6 +809,12 @@ const llmsTxt = [
   multiLead ? `- SWE-bench Multilingual, right file in the top 5, 300 issues in 9 languages: ${multiLead}.` : null,
   p5Arm('zerogrep_sweep') ? `- Whole-repo audit, average recall over 19 rules and 1,073 functions: ${fPct(p5Arm('zerogrep_sweep').recall)} in ${p5Arm('zerogrep_sweep').latency.toFixed(1)} s per rule (search agent with 4x budget: ${fPct(p5Arm('rg_agent_long').recall)} in ${p5Arm('rg_agent_long').latency.toFixed(0)} s).` : null,
   '',
+  '## Security, code review & commit triage (2026 frontier benchmarks)',
+  data.frontier?.vulnbench2 ? `- Snyk VulnBench 2.0 (20 apps, 108 vulns): ${fPct(data.frontier.vulnbench2.zerogrep.f1, 2)} micro F1 ($${data.frontier.vulnbench2.zerogrep.cost.toFixed(2)}) vs clean isolated Claude Opus 5.5 ${fPct(data.frontier.vulnbench2.opus55?.f1, 2)} ($${data.frontier.vulnbench2.opus55?.cost.toFixed(2)}); on >=500K-token repos (n=3), ${fPct(data.frontier.vulnbench2.largeRepos.zerogrep?.recall)} vs ${fPct(data.frontier.vulnbench2.largeRepos.opus55?.recall)} recall.` : null,
+  data.frontier?.patchlessbench ? `- PatchlessBench 1.0.0 (40 public tasks, 35 fixes, strict 300s): ${fPct(data.frontier.patchlessbench.recall, 2)} recall, ${fPct(data.frontier.patchlessbench.precision, 2)} precision ($${data.frontier.patchlessbench.cost.toFixed(2)} total, ${data.frontier.patchlessbench.within300s}/40 within 300s).` : null,
+  data.frontier?.codereview50?.kodusHaiku ? `- Dual Kodus + Martian CodeReview50 (50 PRs, $${data.frontier.codereview50.usdPerPr.toFixed(4)}/PR): Kodus F2 ${(data.frontier.codereview50.kodusHaiku.f2 * 100).toFixed(2)} (Haiku judge), Martian Strict F1 ${(data.frontier.codereview50.martianOpus?.strictF1 * 100).toFixed(2)} (Opus judge).` : null,
+  data.frontier?.reviewbench ? `- GitHub ReviewBench (${data.frontier.reviewbench.nPrs} PRs, ${data.frontier.reviewbench.wholeRepoRam} whole-repo RAM, $${data.frontier.reviewbench.usdPerPr.toFixed(4)}/PR, ${data.frontier.reviewbench.judgeModel} local judge): HIGH F1 ${(data.frontier.reviewbench.high.f1 * 100).toFixed(2)} (#3 vs 25 listed), HIGH grounded precision ${(data.frontier.reviewbench.high.precision * 100).toFixed(2)}% (#2/25), HIGH+MED precision ${data.frontier.reviewbench.highMed ? (data.frontier.reviewbench.highMed.precision * 100).toFixed(2) + '% (#1/25)' : 'n/a'}.` : null,
+  '',
   '## Install (MCP)',
   `- Claude Code: \`claude mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- ${UVX} "$PWD"\``,
   `- ChatGPT Codex: \`codex mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- ${UVX} .\``,
@@ -741,16 +831,24 @@ fs.writeFileSync(path.join(PUB_DIR, 'llms.txt'), llmsTxt);
 fs.writeFileSync(
   path.join(PUB_DIR, 'llms-full.txt'),
   llmsTxt +
-    '\n## Nine MCP Tools\n' +
-    '- smart_query: Routes any repository question to ast-grep, rg, locate, sweep, or Repo RAM.\n' +
-    '- surgical_brief: Returns disk-verified files, line ranges, callers, tests, and git history for a task.\n' +
-    '- locate: Scores every file in the tree with Snap 1.3; --precise reranks top candidates with Savant 1.4.\n' +
-    '- sweep: Audits every function against a natural-language rule in parallel.\n' +
-    '- blast_radius: Traces callers, contracts, schemas, docs, and tests impacted by a diff or plan.\n' +
-    '- check_invariants: Surfaces unwritten conventions a diff would violate.\n' +
-    '- git_archaeology: Explains why code exists from commits, fixes, and regressions.\n' +
-    '- verify_change: Checks the working-tree git diff against the task specification.\n' +
-    '- cache_status: Reports Repo RAM prefix SHA-256, delta revision, cache hit rate, and spend.\n',
+    '\n## Sixteen MCP Tools (+ 2 Resources)\n' +
+    '- zerogrep_smart_query: Routes any repository question to ast-grep, rg, locate, sweep, or the matching Repo-RAM primitive.\n' +
+    '- zerogrep_surgical_brief: Returns disk-verified files, line ranges, callers, tests, and git history for a task.\n' +
+    '- zerogrep_locate: Scores every file in the tree with Snap 1.3 (plus listwise choice reranking); --precise reranks top candidates with Savant 1.4.\n' +
+    '- zerogrep_spans: Extracts exact Gate-1-verified line ranges and symbols across candidate files.\n' +
+    '- zerogrep_sweep: Audits every function against a natural-language rule in parallel.\n' +
+    '- zerogrep_blast_radius: Traces callers, contracts, schemas, docs, and tests impacted by a diff or plan (defaults to working diff).\n' +
+    '- zerogrep_check_invariants: Surfaces unwritten conventions a diff would violate.\n' +
+    '- zerogrep_git_archaeology: Explains why code exists from commits, fixes, and regressions.\n' +
+    '- zerogrep_verify_change: Checks the working-tree git diff against the task specification.\n' +
+    '- zerogrep_review_pr: Multi-roll whole-repo PR review with adversarial verifier, vote counts, and optional diff shuffling.\n' +
+    '- zerogrep_audit_security: Whole-repo vulnerability audit (with two-regime Snap focus above 2.6M tok) and CVSS scoring.\n' +
+    '- zerogrep_triage_commits: Screens a commit window for silent security fixes via joint comparative Repo RAM.\n' +
+    '- zerogrep_hunt_bugs: Sharded whole-repo bug hunt returning verified, read-only unified diffs.\n' +
+    '- zerogrep_warm: Pre-warms Savant server-side prefix cache for the base snapshot.\n' +
+    '- zerogrep_compact: Bakes accumulated diff tails into a fresh base snapshot.\n' +
+    '- zerogrep_cache_status: Reports Repo RAM prefix SHA-256, delta revision, cache hit rate, and spend.\n' +
+    '- Resources: zerogrep://status, zerogrep://manifest.\n',
 );
 
 const kb = (p) => (fs.statSync(p).size / 1024).toFixed(1);

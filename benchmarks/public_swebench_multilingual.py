@@ -353,7 +353,7 @@ def main(argv: list[str] | None = None) -> None:
     corpora = {r: MultilingualGitCorpus(r) for r in repos}
 
     ledger_path = CACHE_DIR / "ledgers" / "public_swebench_multilingual.jsonl"
-    ck = Checkpoint("swebench_multilingual", resume=args.resume)
+    ck = Checkpoint(f"swebench_multilingual_{locate_fingerprint()}", resume=args.resume)
 
     need_snap = "zerogrep_locate" in want_arms
     if need_snap:

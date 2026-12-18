@@ -48,17 +48,17 @@ Before running held-out v0.2 benchmarks, we wrote 9 internal engineering targets
 <!-- ZG:V2:START -->
 | Benchmark | Held-out measure | v0.1.0 (or baseline) | v0.2.0 | Change | Target | Met |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Pillar 5 | Audit F1, function level | 0.59 | 0.70 | +19% | at least 2x v0.1 | **no** |
+| Pillar 5 | Audit F1, function level | 0.59 | 0.70 | +18% | at least 2x v0.1 | **no** |
 | Pillar 5 | Audit F1 vs the best baseline | 0.53 (rg agent with 4× budget) | 0.70 | +31% | at least 2x the best baseline | **no** |
 | Pillar 5 | Audit recall | 63.4% | 94.5% | +49% | at least 90% | yes |
-| Pillar 5 | Median seconds per rule | 224.5 | 5.1 | −98% | at most 10 s per rule | yes |
+| Pillar 5 | Median seconds per rule | 224.5 | 13.8 | −94% | at most 10 s per rule | **no** |
 | Pillar 4 | File recall (v0.2) | 78.4% | 81.7% | +4% | at least +15% | **no** |
 | Pillar 4 | Changes with every file found (v0.2) | 50.0% | 55.6% | +11% | at least 50% of changes | yes |
 | Pillar 4 | Median seconds per answer (v0.2 fast) | 32.5 | 3.1 | −91% | at least 50% faster | yes |
 | Pillar 4 | File recall (v0.2 fast) | 78.4% | 79.6% | +1% | not below v0.1 | yes |
 | Pillar 4 | Precision (v0.2 fast) | 69.9% | 61.7% | −12% | not below v0.1 | **no** |
 
-_5 of 9 targets met. Targets were written to `benchmarks/targets.py` after the dev runs and before any held-out v0.2 run; both versions were measured by the same harness on the same held-out items, each item once._
+_4 of 9 targets met. Targets were written to `benchmarks/targets.py` after the dev runs and before any held-out v0.2 run; both versions were measured by the same harness on the same held-out items, each item once._
 <!-- ZG:V2:END -->
 
 Notes:

@@ -31,7 +31,7 @@ def test_narrow_keeps_only_candidates_it_was_shown_in_ranking_order():
                          {"file": "pkg/a.py", "role": "edit", "why": "the bug is here"},
                          {"file": "pkg/invented.py", "role": "edit", "why": "not a candidate"},
                          {"file": "pkg/a.py", "role": "context", "why": "second mention is ignored"}])
-    res = nw.narrow(savant, "fix a", TEXTS, CANDS)
+    res = nw.narrow(savant, "fix a", TEXTS, CANDS, samples=1)
     assert res.ok and res.edit == ["pkg/a.py"] and res.context == ["pkg/c.py"]
     assert res.why["pkg/a.py"] == "the bug is here" and "pkg/invented.py" not in res.why
     assert res.shown == ["pkg/a.py", "pkg/b.py", "pkg/c.py"] and res.cost_usd == 0.002
@@ -45,13 +45,13 @@ def test_narrow_keeps_only_candidates_it_was_shown_in_ranking_order():
 def test_narrow_reports_a_failed_or_empty_read_instead_of_raising():
     from zerogrep.clients.savant import SavantDeadlineError
 
-    cut = nw.narrow(FakeSavant(SavantDeadlineError("slow")), "t", TEXTS, CANDS)
+    cut = nw.narrow(FakeSavant(SavantDeadlineError("slow")), "t", TEXTS, CANDS, samples=1)
     assert not cut.ok and cut.cut_off == nw.NARROW_ATTEMPTS and "cut off" in cut.error
-    broke = nw.narrow(FakeSavant(RuntimeError("503")), "t", TEXTS, CANDS)
+    broke = nw.narrow(FakeSavant(RuntimeError("503")), "t", TEXTS, CANDS, samples=1)
     assert not broke.ok and "RuntimeError" in broke.error
-    empty = nw.narrow(FakeSavant([]), "t", TEXTS, CANDS)
+    empty = nw.narrow(FakeSavant([]), "t", TEXTS, CANDS, samples=1)
     assert not empty.ok and empty.error == "the narrow read kept no candidate"
-    assert not nw.narrow(FakeSavant([]), "t", {}, CANDS).ok  # nothing to read: no call needed
+    assert not nw.narrow(FakeSavant([]), "t", {}, CANDS, samples=1).ok  # nothing to read: no call needed
 
 
 def test_build_pack_lists_what_does_not_fit_and_cuts_a_long_file(monkeypatch):
@@ -76,16 +76,22 @@ def test_bench_policies_fall_back_to_the_stored_answer():
     assert apply("edit_context_top1", {"edit": [], "context": [], "error": "cut off"}, stored) == stored["returned"]
 
 
-def test_engine_precise_mode_keeps_the_first_file_and_what_the_read_marks(repo: Path, settings) -> None:
+def test_engine_precise_mode_uses_savant_first_and_edit_context(repo: Path, settings) -> None:
     engine, _ = _routing_engine(repo, settings, "locate")
     full = engine.locate("validate the input before clamping", deep=False)
     assert len(full.candidates) >= 3
-    first, _second, third = (p for p, _ in full.candidates[:3])
-    engine._savant = FakeSavant([{"file": third, "role": "edit", "why": "clamps here"}])
+    first, second, third = (p for p, _ in full.candidates[:3])
+    # Savant selects third (edit) and second (context), omitting Snap's #1: order and set follow Savant.
+    engine._savant = FakeSavant([
+        {"file": third, "role": "edit", "why": "clamps here"},
+        {"file": second, "role": "context", "why": "defines the bound"},
+    ])
     res = engine.locate("validate the input before clamping", precise=True)
-    assert res.mode == "precise" and res.paths == [first, third]
-    assert res.files[1].source == "snap+savant" and res.files[1].why == "[edit] clamps here"
-    assert len(engine._savant.calls) == 1 and res.savant["edit"] == [third]
+    assert res.mode == "precise" and res.paths == [third, second]
+    assert [p for p, _ in res.candidates[:3]] == [third, second, first]
+    assert res.files[0].source == "snap+savant" and res.files[0].why == "[edit] clamps here"
+    assert res.files[1].why == "[context] defines the bound"
+    assert nw.NARROW_TARGET_VALID <= len(engine._savant.calls) <= nw.NARROW_SAMPLES and res.savant["edit"] == [third]
     assert "ZeroGrep locate (precise)" in res.to_markdown()
 
     engine._savant = FakeSavant(RuntimeError("503"))  # a failed read never costs the answer

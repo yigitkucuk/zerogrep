@@ -2,7 +2,7 @@
   "pillar": "public_contextbench_official",
   "status": "measured",
   "mode": "test",
-  "generated_at": "2026-12-15T09:05:50Z",
+  "generated_at": "2026-12-17T14:54:48Z",
   "zerogrep_version": "0.2.0",
   "corpus": {
     "repos": [
@@ -73,73 +73,84 @@
     "gold_parquet": "contextbench_verified.parquet",
     "pred_jsonl": "submissions/contextbench/zerogrep_savant14_snap13.pred.jsonl",
     "eval_jsonl": "results/contextbench_official_eval.jsonl",
-    "span_fingerprint": "6e4a62987b"
+    "span_fingerprint": "fd3a11eeb9",
+    "span_skimmer": {
+      "model": "subq-snap-1.3",
+      "mode": "ordinal_score",
+      "min_score": 1.2,
+      "threshold_selection": "pre-registered on strictly held-out ContextBench dev30 (0 overlap with test 500)",
+      "spans_before": 4419,
+      "spans_after": 3093,
+      "total_cost_usd": 0.505,
+      "mean_cost_usd": 0.00101,
+      "errors": 0
+    }
   },
   "summary": {
     "n": 500,
     "file": {
-      "macro_coverage": 0.6371,
-      "macro_precision": 0.836,
-      "macro_f1": 0.6631,
+      "macro_coverage": 0.6743,
+      "macro_precision": 0.8197,
+      "macro_f1": 0.6819,
       "macro_f1_ci95": [
-        0.6379,
-        0.6887
+        0.6574,
+        0.7073
       ],
-      "micro_coverage": 0.4021,
-      "micro_precision": 0.7532,
-      "micro_f1": 0.5243,
-      "auc_coverage": 0.6371,
-      "total_intersection": 702,
+      "micro_coverage": 0.4439,
+      "micro_precision": 0.7423,
+      "micro_f1": 0.5556,
+      "auc_coverage": 0.6743,
+      "total_intersection": 775,
       "total_gold_size": 1746,
-      "total_pred_size": 932
+      "total_pred_size": 1044
     },
     "symbol": {
-      "macro_coverage": 0.4632,
-      "macro_precision": 0.7062,
-      "macro_f1": 0.4702,
+      "macro_coverage": 0.6172,
+      "macro_precision": 0.4871,
+      "macro_f1": 0.4525,
       "macro_f1_ci95": [
-        0.4446,
-        0.4972
+        0.4302,
+        0.4743
       ],
-      "micro_coverage": 0.2772,
-      "micro_precision": 0.5734,
-      "micro_f1": 0.3738,
-      "auc_coverage": 0.4632,
-      "total_intersection": 1773,
+      "micro_coverage": 0.4131,
+      "micro_precision": 0.3953,
+      "micro_f1": 0.404,
+      "auc_coverage": 0.6172,
+      "total_intersection": 2642,
       "total_gold_size": 6395,
-      "total_pred_size": 3092
+      "total_pred_size": 6684
     },
     "span": {
-      "macro_coverage": 0.4706,
-      "macro_precision": 0.556,
-      "macro_f1": 0.4061,
+      "macro_coverage": 0.5617,
+      "macro_precision": 0.4877,
+      "macro_f1": 0.4099,
       "macro_f1_ci95": [
-        0.3815,
-        0.4315
+        0.3858,
+        0.4338
       ],
-      "micro_coverage": 0.3104,
-      "micro_precision": 0.4519,
-      "micro_f1": 0.368,
-      "auc_coverage": 0.4706,
-      "total_intersection": 1248113,
+      "micro_coverage": 0.3845,
+      "micro_precision": 0.3401,
+      "micro_f1": 0.3609,
+      "auc_coverage": 0.5617,
+      "total_intersection": 1545933,
       "total_gold_size": 4021126,
-      "total_pred_size": 2761738
+      "total_pred_size": 4545531
     },
     "line": {
-      "macro_coverage": 0.4548,
-      "macro_precision": 0.551,
-      "macro_f1": 0.3941,
+      "macro_coverage": 0.563,
+      "macro_precision": 0.474,
+      "macro_f1": 0.4049,
       "macro_f1_ci95": [
-        0.3697,
-        0.4184
+        0.3806,
+        0.4278
       ],
-      "micro_coverage": 0.2872,
-      "micro_precision": 0.4431,
-      "micro_f1": 0.3485,
-      "auc_coverage": 0.4548,
-      "total_intersection": 33357,
+      "micro_coverage": 0.365,
+      "micro_precision": 0.3383,
+      "micro_f1": 0.3511,
+      "auc_coverage": 0.563,
+      "total_intersection": 42383,
       "total_gold_size": 116130,
-      "total_pred_size": 75284
+      "total_pred_size": 125287
     },
     "num_valid": 500,
     "num_total": 500,
@@ -148,537 +159,537 @@
       "c": {
         "n": 23,
         "file": {
-          "macro_coverage": 0.5983,
-          "macro_precision": 0.7516,
-          "macro_f1": 0.611,
+          "macro_coverage": 0.6402,
+          "macro_precision": 0.6592,
+          "macro_f1": 0.5873,
           "macro_f1_ci95": [
-            0.4774,
-            0.7377
+            0.4627,
+            0.7057
           ],
           "micro_coverage": 0.4051,
-          "micro_precision": 0.6275,
-          "micro_f1": 0.4923,
-          "auc_coverage": 0.5983,
+          "micro_precision": 0.5079,
+          "micro_f1": 0.4507,
+          "auc_coverage": 0.6402,
           "total_intersection": 32,
           "total_gold_size": 79,
-          "total_pred_size": 51
+          "total_pred_size": 63
         },
         "symbol": {
-          "macro_coverage": 0.3974,
-          "macro_precision": 0.5218,
-          "macro_f1": 0.3709,
+          "macro_coverage": 0.5508,
+          "macro_precision": 0.3849,
+          "macro_f1": 0.3476,
           "macro_f1_ci95": [
-            0.2447,
-            0.5014
+            0.2417,
+            0.4627
           ],
-          "micro_coverage": 0.1727,
-          "micro_precision": 0.4725,
-          "micro_f1": 0.2529,
-          "auc_coverage": 0.3974,
-          "total_intersection": 43,
+          "micro_coverage": 0.2691,
+          "micro_precision": 0.2863,
+          "micro_f1": 0.2774,
+          "auc_coverage": 0.5508,
+          "total_intersection": 67,
           "total_gold_size": 249,
-          "total_pred_size": 91
+          "total_pred_size": 234
         },
         "span": {
-          "macro_coverage": 0.4515,
-          "macro_precision": 0.3655,
-          "macro_f1": 0.3061,
+          "macro_coverage": 0.4446,
+          "macro_precision": 0.2946,
+          "macro_f1": 0.2652,
           "macro_f1_ci95": [
-            0.1917,
-            0.435
+            0.1807,
+            0.3615
           ],
-          "micro_coverage": 0.2037,
-          "micro_precision": 0.2164,
-          "micro_f1": 0.2099,
-          "auc_coverage": 0.4515,
-          "total_intersection": 52995,
+          "micro_coverage": 0.206,
+          "micro_precision": 0.2062,
+          "micro_f1": 0.2061,
+          "auc_coverage": 0.4446,
+          "total_intersection": 53581,
           "total_gold_size": 260140,
-          "total_pred_size": 244935
+          "total_pred_size": 259857
         },
         "line": {
-          "macro_coverage": 0.4354,
-          "macro_precision": 0.3639,
-          "macro_f1": 0.2992,
+          "macro_coverage": 0.4543,
+          "macro_precision": 0.2963,
+          "macro_f1": 0.2691,
           "macro_f1_ci95": [
-            0.1871,
-            0.4246
+            0.1802,
+            0.3686
           ],
-          "micro_coverage": 0.1958,
-          "micro_precision": 0.2707,
-          "micro_f1": 0.2272,
-          "auc_coverage": 0.4354,
-          "total_intersection": 1772,
+          "micro_coverage": 0.2062,
+          "micro_precision": 0.2418,
+          "micro_f1": 0.2226,
+          "auc_coverage": 0.4543,
+          "total_intersection": 1866,
           "total_gold_size": 9049,
-          "total_pred_size": 6547
+          "total_pred_size": 7718
         }
       },
       "cpp": {
         "n": 10,
         "file": {
-          "macro_coverage": 0.456,
-          "macro_precision": 0.8667,
-          "macro_f1": 0.5688,
+          "macro_coverage": 0.4893,
+          "macro_precision": 0.7567,
+          "macro_f1": 0.5588,
           "macro_f1_ci95": [
-            0.4076,
-            0.7121
+            0.4021,
+            0.7027
           ],
-          "micro_coverage": 0.4103,
-          "micro_precision": 0.7619,
-          "micro_f1": 0.5333,
-          "auc_coverage": 0.456,
-          "total_intersection": 16,
+          "micro_coverage": 0.4359,
+          "micro_precision": 0.6538,
+          "micro_f1": 0.5231,
+          "auc_coverage": 0.4893,
+          "total_intersection": 17,
           "total_gold_size": 39,
-          "total_pred_size": 21
+          "total_pred_size": 26
         },
         "symbol": {
-          "macro_coverage": 0.3135,
-          "macro_precision": 0.7078,
-          "macro_f1": 0.3676,
+          "macro_coverage": 0.3735,
+          "macro_precision": 0.4385,
+          "macro_f1": 0.2987,
           "macro_f1_ci95": [
-            0.2001,
-            0.5512
+            0.1651,
+            0.4387
           ],
-          "micro_coverage": 0.2108,
-          "micro_precision": 0.6351,
-          "micro_f1": 0.3165,
-          "auc_coverage": 0.3135,
-          "total_intersection": 47,
+          "micro_coverage": 0.2825,
+          "micro_precision": 0.249,
+          "micro_f1": 0.2647,
+          "auc_coverage": 0.3735,
+          "total_intersection": 63,
           "total_gold_size": 223,
-          "total_pred_size": 74
+          "total_pred_size": 253
         },
         "span": {
-          "macro_coverage": 0.1063,
-          "macro_precision": 0.3769,
-          "macro_f1": 0.1242,
+          "macro_coverage": 0.2162,
+          "macro_precision": 0.4445,
+          "macro_f1": 0.2196,
           "macro_f1_ci95": [
-            0.0601,
-            0.1938
+            0.0959,
+            0.3528
           ],
-          "micro_coverage": 0.0808,
-          "micro_precision": 0.271,
-          "micro_f1": 0.1245,
-          "auc_coverage": 0.1063,
-          "total_intersection": 12935,
+          "micro_coverage": 0.1414,
+          "micro_precision": 0.2354,
+          "micro_f1": 0.1766,
+          "auc_coverage": 0.2162,
+          "total_intersection": 22623,
           "total_gold_size": 160037,
-          "total_pred_size": 47739
+          "total_pred_size": 96122
         },
         "line": {
-          "macro_coverage": 0.126,
-          "macro_precision": 0.3771,
-          "macro_f1": 0.1326,
+          "macro_coverage": 0.2167,
+          "macro_precision": 0.4308,
+          "macro_f1": 0.2082,
           "macro_f1_ci95": [
-            0.0686,
-            0.1994
+            0.1036,
+            0.325
           ],
-          "micro_coverage": 0.0895,
-          "micro_precision": 0.2896,
-          "micro_f1": 0.1367,
-          "auc_coverage": 0.126,
-          "total_intersection": 391,
+          "micro_coverage": 0.1449,
+          "micro_precision": 0.2338,
+          "micro_f1": 0.1789,
+          "auc_coverage": 0.2167,
+          "total_intersection": 633,
           "total_gold_size": 4369,
-          "total_pred_size": 1350
+          "total_pred_size": 2708
         }
       },
       "go": {
         "n": 40,
         "file": {
-          "macro_coverage": 0.6965,
-          "macro_precision": 0.8833,
-          "macro_f1": 0.7294,
+          "macro_coverage": 0.7278,
+          "macro_precision": 0.8146,
+          "macro_f1": 0.7175,
           "macro_f1_ci95": [
-            0.6192,
-            0.8318
+            0.6166,
+            0.809
           ],
-          "micro_coverage": 0.3889,
-          "micro_precision": 0.875,
-          "micro_f1": 0.5385,
-          "auc_coverage": 0.6965,
-          "total_intersection": 70,
+          "micro_coverage": 0.4333,
+          "micro_precision": 0.8125,
+          "micro_f1": 0.5652,
+          "auc_coverage": 0.7278,
+          "total_intersection": 78,
           "total_gold_size": 180,
-          "total_pred_size": 80
+          "total_pred_size": 96
         },
         "symbol": {
-          "macro_coverage": 0.5696,
-          "macro_precision": 0.681,
-          "macro_f1": 0.5244,
+          "macro_coverage": 0.7174,
+          "macro_precision": 0.497,
+          "macro_f1": 0.4849,
           "macro_f1_ci95": [
-            0.4302,
-            0.6172
+            0.4086,
+            0.5569
           ],
-          "micro_coverage": 0.279,
-          "micro_precision": 0.6532,
-          "micro_f1": 0.391,
-          "auc_coverage": 0.5696,
-          "total_intersection": 113,
+          "micro_coverage": 0.4568,
+          "micro_precision": 0.4868,
+          "micro_f1": 0.4713,
+          "auc_coverage": 0.7174,
+          "total_intersection": 185,
           "total_gold_size": 405,
-          "total_pred_size": 173
+          "total_pred_size": 380
         },
         "span": {
-          "macro_coverage": 0.59,
-          "macro_precision": 0.4446,
+          "macro_coverage": 0.66,
+          "macro_precision": 0.4264,
           "macro_f1": 0.3758,
           "macro_f1_ci95": [
-            0.2884,
-            0.46
+            0.2899,
+            0.462
           ],
-          "micro_coverage": 0.314,
-          "micro_precision": 0.4109,
-          "micro_f1": 0.356,
-          "auc_coverage": 0.59,
-          "total_intersection": 76392,
+          "micro_coverage": 0.3887,
+          "micro_precision": 0.3633,
+          "micro_f1": 0.3756,
+          "auc_coverage": 0.66,
+          "total_intersection": 94579,
           "total_gold_size": 243296,
-          "total_pred_size": 185914
+          "total_pred_size": 260305
         },
         "line": {
-          "macro_coverage": 0.586,
-          "macro_precision": 0.4243,
-          "macro_f1": 0.3569,
+          "macro_coverage": 0.654,
+          "macro_precision": 0.4113,
+          "macro_f1": 0.3611,
           "macro_f1_ci95": [
-            0.2714,
-            0.4403
+            0.2755,
+            0.443
           ],
-          "micro_coverage": 0.3038,
-          "micro_precision": 0.4024,
-          "micro_f1": 0.3462,
-          "auc_coverage": 0.586,
-          "total_intersection": 2767,
+          "micro_coverage": 0.3769,
+          "micro_precision": 0.3533,
+          "micro_f1": 0.3647,
+          "auc_coverage": 0.654,
+          "total_intersection": 3433,
           "total_gold_size": 9108,
-          "total_pred_size": 6877
+          "total_pred_size": 9717
         }
       },
       "java": {
         "n": 15,
         "file": {
-          "macro_coverage": 0.4194,
-          "macro_precision": 0.6492,
-          "macro_f1": 0.4791,
+          "macro_coverage": 0.4003,
+          "macro_precision": 0.6222,
+          "macro_f1": 0.428,
           "macro_f1_ci95": [
-            0.3079,
-            0.654
+            0.2821,
+            0.578
           ],
-          "micro_coverage": 0.322,
-          "micro_precision": 0.5588,
-          "micro_f1": 0.4086,
-          "auc_coverage": 0.4194,
-          "total_intersection": 19,
+          "micro_coverage": 0.2881,
+          "micro_precision": 0.4722,
+          "micro_f1": 0.3579,
+          "auc_coverage": 0.4003,
+          "total_intersection": 17,
           "total_gold_size": 59,
-          "total_pred_size": 34
+          "total_pred_size": 36
         },
         "symbol": {
-          "macro_coverage": 0.3047,
-          "macro_precision": 0.6641,
-          "macro_f1": 0.3701,
+          "macro_coverage": 0.3566,
+          "macro_precision": 0.4372,
+          "macro_f1": 0.2967,
           "macro_f1_ci95": [
-            0.2153,
-            0.5339
+            0.1885,
+            0.401
           ],
           "micro_coverage": 0.1873,
-          "micro_precision": 0.6733,
-          "micro_f1": 0.2931,
-          "auc_coverage": 0.3047,
+          "micro_precision": 0.2615,
+          "micro_f1": 0.2183,
+          "auc_coverage": 0.3566,
           "total_intersection": 68,
           "total_gold_size": 363,
-          "total_pred_size": 101
+          "total_pred_size": 260
         },
         "span": {
-          "macro_coverage": 0.2477,
-          "macro_precision": 0.4668,
-          "macro_f1": 0.2097,
+          "macro_coverage": 0.2931,
+          "macro_precision": 0.4002,
+          "macro_f1": 0.2246,
           "macro_f1_ci95": [
-            0.1111,
-            0.3148
+            0.1247,
+            0.3321
           ],
-          "micro_coverage": 0.1138,
-          "micro_precision": 0.5395,
-          "micro_f1": 0.188,
-          "auc_coverage": 0.2477,
-          "total_intersection": 27606,
+          "micro_coverage": 0.1316,
+          "micro_precision": 0.2357,
+          "micro_f1": 0.1689,
+          "auc_coverage": 0.2931,
+          "total_intersection": 31921,
           "total_gold_size": 242536,
-          "total_pred_size": 51171
+          "total_pred_size": 135411
         },
         "line": {
-          "macro_coverage": 0.2297,
-          "macro_precision": 0.4607,
-          "macro_f1": 0.1985,
+          "macro_coverage": 0.2883,
+          "macro_precision": 0.3926,
+          "macro_f1": 0.2137,
           "macro_f1_ci95": [
-            0.1059,
-            0.294
+            0.1217,
+            0.3103
           ],
-          "micro_coverage": 0.108,
-          "micro_precision": 0.5304,
-          "micro_f1": 0.1794,
-          "auc_coverage": 0.2297,
-          "total_intersection": 690,
+          "micro_coverage": 0.1195,
+          "micro_precision": 0.2238,
+          "micro_f1": 0.1559,
+          "auc_coverage": 0.2883,
+          "total_intersection": 764,
           "total_gold_size": 6391,
-          "total_pred_size": 1301
+          "total_pred_size": 3413
         }
       },
       "javascript": {
         "n": 60,
         "file": {
-          "macro_coverage": 0.4661,
-          "macro_precision": 0.8272,
-          "macro_f1": 0.5318,
+          "macro_coverage": 0.4948,
+          "macro_precision": 0.8005,
+          "macro_f1": 0.5192,
           "macro_f1_ci95": [
-            0.4646,
-            0.6021
+            0.4569,
+            0.5805
           ],
-          "micro_coverage": 0.3082,
-          "micro_precision": 0.7965,
-          "micro_f1": 0.4444,
-          "auc_coverage": 0.4661,
-          "total_intersection": 90,
+          "micro_coverage": 0.3288,
+          "micro_precision": 0.7111,
+          "micro_f1": 0.4496,
+          "auc_coverage": 0.4948,
+          "total_intersection": 96,
           "total_gold_size": 292,
-          "total_pred_size": 113
+          "total_pred_size": 135
         },
         "symbol": {
-          "macro_coverage": 0.3747,
-          "macro_precision": 0.7693,
-          "macro_f1": 0.427,
+          "macro_coverage": 0.4401,
+          "macro_precision": 0.643,
+          "macro_f1": 0.4264,
           "macro_f1_ci95": [
-            0.3543,
-            0.4962
+            0.3563,
+            0.4965
           ],
-          "micro_coverage": 0.2023,
-          "micro_precision": 0.6954,
-          "micro_f1": 0.3135,
-          "auc_coverage": 0.3747,
-          "total_intersection": 242,
+          "micro_coverage": 0.2241,
+          "micro_precision": 0.5164,
+          "micro_f1": 0.3125,
+          "auc_coverage": 0.4401,
+          "total_intersection": 268,
           "total_gold_size": 1196,
-          "total_pred_size": 348
+          "total_pred_size": 519
         },
         "span": {
-          "macro_coverage": 0.3925,
-          "macro_precision": 0.6866,
-          "macro_f1": 0.4135,
+          "macro_coverage": 0.4367,
+          "macro_precision": 0.6464,
+          "macro_f1": 0.4245,
           "macro_f1_ci95": [
-            0.3459,
-            0.4758
+            0.3588,
+            0.488
           ],
-          "micro_coverage": 0.2671,
-          "micro_precision": 0.6714,
-          "micro_f1": 0.3822,
-          "auc_coverage": 0.3925,
-          "total_intersection": 160468,
+          "micro_coverage": 0.2889,
+          "micro_precision": 0.5695,
+          "micro_f1": 0.3833,
+          "auc_coverage": 0.4367,
+          "total_intersection": 173561,
           "total_gold_size": 600769,
-          "total_pred_size": 238989
+          "total_pred_size": 304774
         },
         "line": {
-          "macro_coverage": 0.3735,
-          "macro_precision": 0.6745,
-          "macro_f1": 0.3986,
+          "macro_coverage": 0.4338,
+          "macro_precision": 0.6284,
+          "macro_f1": 0.4159,
           "macro_f1_ci95": [
-            0.333,
-            0.4599
+            0.35,
+            0.4823
           ],
-          "micro_coverage": 0.2559,
-          "micro_precision": 0.6478,
-          "micro_f1": 0.3669,
-          "auc_coverage": 0.3735,
-          "total_intersection": 5081,
+          "micro_coverage": 0.2802,
+          "micro_precision": 0.5525,
+          "micro_f1": 0.3718,
+          "auc_coverage": 0.4338,
+          "total_intersection": 5563,
           "total_gold_size": 19856,
-          "total_pred_size": 7844
+          "total_pred_size": 10069
         }
       },
       "python": {
         "n": 266,
         "file": {
-          "macro_coverage": 0.6801,
-          "macro_precision": 0.8895,
-          "macro_f1": 0.7143,
+          "macro_coverage": 0.7228,
+          "macro_precision": 0.8824,
+          "macro_f1": 0.7452,
           "macro_f1_ci95": [
-            0.6824,
-            0.746
+            0.7144,
+            0.7748
           ],
-          "micro_coverage": 0.4966,
-          "micro_precision": 0.7935,
-          "micro_f1": 0.6109,
-          "auc_coverage": 0.6801,
-          "total_intersection": 365,
+          "micro_coverage": 0.5524,
+          "micro_precision": 0.8202,
+          "micro_f1": 0.6602,
+          "auc_coverage": 0.7228,
+          "total_intersection": 406,
           "total_gold_size": 735,
-          "total_pred_size": 460
+          "total_pred_size": 495
         },
         "symbol": {
-          "macro_coverage": 0.4775,
-          "macro_precision": 0.7687,
-          "macro_f1": 0.5142,
+          "macro_coverage": 0.659,
+          "macro_precision": 0.4923,
+          "macro_f1": 0.4938,
           "macro_f1_ci95": [
-            0.4796,
-            0.5462
+            0.4644,
+            0.5207
           ],
-          "micro_coverage": 0.347,
-          "micro_precision": 0.5764,
-          "micro_f1": 0.4332,
-          "auc_coverage": 0.4775,
-          "total_intersection": 1067,
+          "micro_coverage": 0.5376,
+          "micro_precision": 0.4088,
+          "micro_f1": 0.4644,
+          "auc_coverage": 0.659,
+          "total_intersection": 1653,
           "total_gold_size": 3075,
-          "total_pred_size": 1851
+          "total_pred_size": 4044
         },
         "span": {
-          "macro_coverage": 0.4956,
-          "macro_precision": 0.6367,
-          "macro_f1": 0.4712,
+          "macro_coverage": 0.6004,
+          "macro_precision": 0.5332,
+          "macro_f1": 0.4696,
           "macro_f1_ci95": [
-            0.439,
-            0.5023
+            0.44,
+            0.5003
           ],
-          "micro_coverage": 0.4073,
-          "micro_precision": 0.5122,
-          "micro_f1": 0.4538,
-          "auc_coverage": 0.4956,
-          "total_intersection": 782598,
+          "micro_coverage": 0.5096,
+          "micro_precision": 0.3541,
+          "micro_f1": 0.4179,
+          "auc_coverage": 0.6004,
+          "total_intersection": 979129,
           "total_gold_size": 1921233,
-          "total_pred_size": 1527803
+          "total_pred_size": 2764827
         },
         "line": {
-          "macro_coverage": 0.4725,
-          "macro_precision": 0.6363,
-          "macro_f1": 0.4574,
+          "macro_coverage": 0.5987,
+          "macro_precision": 0.5165,
+          "macro_f1": 0.465,
           "macro_f1_ci95": [
-            0.426,
-            0.4879
+            0.4352,
+            0.4952
           ],
-          "micro_coverage": 0.3842,
-          "micro_precision": 0.5056,
-          "micro_f1": 0.4366,
-          "auc_coverage": 0.4725,
-          "total_intersection": 18643,
+          "micro_coverage": 0.5025,
+          "micro_precision": 0.3538,
+          "micro_f1": 0.4152,
+          "auc_coverage": 0.5987,
+          "total_intersection": 24386,
           "total_gold_size": 48528,
-          "total_pred_size": 36871
+          "total_pred_size": 68930
         }
       },
       "rust": {
         "n": 20,
         "file": {
-          "macro_coverage": 0.7301,
-          "macro_precision": 0.8,
-          "macro_f1": 0.6886,
+          "macro_coverage": 0.8272,
+          "macro_precision": 0.8629,
+          "macro_f1": 0.8163,
           "macro_f1_ci95": [
-            0.5772,
-            0.8
+            0.7215,
+            0.9042
           ],
-          "micro_coverage": 0.4321,
-          "micro_precision": 0.7292,
-          "micro_f1": 0.5426,
-          "auc_coverage": 0.7301,
-          "total_intersection": 35,
+          "micro_coverage": 0.6049,
+          "micro_precision": 0.8033,
+          "micro_f1": 0.6901,
+          "auc_coverage": 0.8272,
+          "total_intersection": 49,
           "total_gold_size": 81,
-          "total_pred_size": 48
+          "total_pred_size": 61
         },
         "symbol": {
-          "macro_coverage": 0.4658,
-          "macro_precision": 0.6093,
-          "macro_f1": 0.4589,
+          "macro_coverage": 0.7202,
+          "macro_precision": 0.436,
+          "macro_f1": 0.4687,
           "macro_f1_ci95": [
-            0.3437,
-            0.5906
+            0.3765,
+            0.5719
           ],
-          "micro_coverage": 0.2222,
-          "micro_precision": 0.4557,
-          "micro_f1": 0.2988,
-          "auc_coverage": 0.4658,
-          "total_intersection": 72,
+          "micro_coverage": 0.4444,
+          "micro_precision": 0.3538,
+          "micro_f1": 0.394,
+          "auc_coverage": 0.7202,
+          "total_intersection": 144,
           "total_gold_size": 324,
-          "total_pred_size": 158
+          "total_pred_size": 407
         },
         "span": {
-          "macro_coverage": 0.5061,
-          "macro_precision": 0.3965,
-          "macro_f1": 0.3589,
+          "macro_coverage": 0.6579,
+          "macro_precision": 0.3537,
+          "macro_f1": 0.35,
           "macro_f1_ci95": [
-            0.2432,
-            0.4929
+            0.2577,
+            0.4683
           ],
-          "micro_coverage": 0.3303,
-          "micro_precision": 0.3905,
-          "micro_f1": 0.3579,
-          "auc_coverage": 0.5061,
-          "total_intersection": 67441,
+          "micro_coverage": 0.4469,
+          "micro_precision": 0.3136,
+          "micro_f1": 0.3686,
+          "auc_coverage": 0.6579,
+          "total_intersection": 91260,
           "total_gold_size": 204200,
-          "total_pred_size": 172704
+          "total_pred_size": 291023
         },
         "line": {
-          "macro_coverage": 0.5093,
-          "macro_precision": 0.3865,
-          "macro_f1": 0.3523,
+          "macro_coverage": 0.6563,
+          "macro_precision": 0.3452,
+          "macro_f1": 0.3405,
           "macro_f1_ci95": [
-            0.2394,
-            0.478
+            0.2506,
+            0.4574
           ],
-          "micro_coverage": 0.3112,
-          "micro_precision": 0.3654,
-          "micro_f1": 0.3361,
-          "auc_coverage": 0.5093,
-          "total_intersection": 1816,
+          "micro_coverage": 0.4247,
+          "micro_precision": 0.2978,
+          "micro_f1": 0.3501,
+          "auc_coverage": 0.6563,
+          "total_intersection": 2478,
           "total_gold_size": 5835,
-          "total_pred_size": 4970
+          "total_pred_size": 8320
         }
       },
       "typescript": {
         "n": 66,
         "file": {
-          "macro_coverage": 0.6452,
-          "macro_precision": 0.678,
-          "macro_f1": 0.6022,
+          "macro_coverage": 0.6655,
+          "macro_precision": 0.6848,
+          "macro_f1": 0.6219,
           "macro_f1_ci95": [
-            0.521,
-            0.6791
+            0.5436,
+            0.6981
           ],
-          "micro_coverage": 0.2669,
-          "micro_precision": 0.6,
-          "micro_f1": 0.3695,
-          "auc_coverage": 0.6452,
-          "total_intersection": 75,
+          "micro_coverage": 0.2847,
+          "micro_precision": 0.6061,
+          "micro_f1": 0.3874,
+          "auc_coverage": 0.6655,
+          "total_intersection": 80,
           "total_gold_size": 281,
-          "total_pred_size": 125
+          "total_pred_size": 132
         },
         "symbol": {
-          "macro_coverage": 0.5019,
-          "macro_precision": 0.5151,
-          "macro_f1": 0.3756,
+          "macro_coverage": 0.6371,
+          "macro_precision": 0.3882,
+          "macro_f1": 0.3801,
           "macro_f1_ci95": [
-            0.3053,
-            0.4464
+            0.3125,
+            0.4486
           ],
-          "micro_coverage": 0.2161,
-          "micro_precision": 0.4088,
-          "micro_f1": 0.2827,
-          "auc_coverage": 0.5019,
-          "total_intersection": 121,
+          "micro_coverage": 0.3464,
+          "micro_precision": 0.3305,
+          "micro_f1": 0.3383,
+          "auc_coverage": 0.6371,
+          "total_intersection": 194,
           "total_gold_size": 560,
-          "total_pred_size": 296
+          "total_pred_size": 587
         },
         "span": {
-          "macro_coverage": 0.4705,
-          "macro_precision": 0.3422,
-          "macro_f1": 0.292,
+          "macro_coverage": 0.5845,
+          "macro_precision": 0.3317,
+          "macro_f1": 0.3166,
           "macro_f1_ci95": [
-            0.2324,
-            0.3546
+            0.2573,
+            0.3777
           ],
-          "micro_coverage": 0.174,
-          "micro_precision": 0.2314,
-          "micro_f1": 0.1986,
-          "auc_coverage": 0.4705,
-          "total_intersection": 67678,
+          "micro_coverage": 0.2553,
+          "micro_precision": 0.2292,
+          "micro_f1": 0.2415,
+          "auc_coverage": 0.5845,
+          "total_intersection": 99279,
           "total_gold_size": 388915,
-          "total_pred_size": 292483
+          "total_pred_size": 433212
         },
         "line": {
-          "macro_coverage": 0.4694,
-          "macro_precision": 0.3336,
-          "macro_f1": 0.2874,
+          "macro_coverage": 0.6061,
+          "macro_precision": 0.3261,
+          "macro_f1": 0.3191,
           "macro_f1_ci95": [
-            0.2277,
-            0.3511
+            0.2598,
+            0.3796
           ],
-          "micro_coverage": 0.1691,
-          "micro_precision": 0.2307,
-          "micro_f1": 0.1951,
-          "auc_coverage": 0.4694,
-          "total_intersection": 2197,
+          "micro_coverage": 0.2509,
+          "micro_precision": 0.2262,
+          "micro_f1": 0.2379,
+          "auc_coverage": 0.6061,
+          "total_intersection": 3260,
           "total_gold_size": 12994,
-          "total_pred_size": 9524
+          "total_pred_size": 14412
         }
       }
     },
@@ -686,291 +697,291 @@
       "Multi": {
         "n": 156,
         "file": {
-          "macro_coverage": 0.6227,
-          "macro_precision": 0.7467,
-          "macro_f1": 0.6225,
+          "macro_coverage": 0.6521,
+          "macro_precision": 0.7134,
+          "macro_f1": 0.6264,
           "macro_f1_ci95": [
-            0.5675,
-            0.6751
+            0.5729,
+            0.6772
           ],
-          "micro_coverage": 0.3221,
-          "micro_precision": 0.6601,
-          "micro_f1": 0.4329,
-          "auc_coverage": 0.6227,
-          "total_intersection": 200,
+          "micro_coverage": 0.3559,
+          "micro_precision": 0.6296,
+          "micro_f1": 0.4547,
+          "auc_coverage": 0.6521,
+          "total_intersection": 221,
           "total_gold_size": 621,
-          "total_pred_size": 303
+          "total_pred_size": 351
         },
         "symbol": {
-          "macro_coverage": 0.4563,
-          "macro_precision": 0.5733,
-          "macro_f1": 0.398,
+          "macro_coverage": 0.5735,
+          "macro_precision": 0.4218,
+          "macro_f1": 0.3633,
           "macro_f1_ci95": [
-            0.3466,
-            0.4478
+            0.3197,
+            0.4078
           ],
-          "micro_coverage": 0.1717,
-          "micro_precision": 0.5141,
-          "micro_f1": 0.2574,
-          "auc_coverage": 0.4563,
-          "total_intersection": 401,
+          "micro_coverage": 0.2479,
+          "micro_precision": 0.3171,
+          "micro_f1": 0.2782,
+          "auc_coverage": 0.5735,
+          "total_intersection": 579,
           "total_gold_size": 2336,
-          "total_pred_size": 780
+          "total_pred_size": 1826
         },
         "span": {
-          "macro_coverage": 0.4452,
-          "macro_precision": 0.3902,
-          "macro_f1": 0.2852,
+          "macro_coverage": 0.5102,
+          "macro_precision": 0.3651,
+          "macro_f1": 0.2865,
           "macro_f1_ci95": [
-            0.2445,
-            0.3258
+            0.2464,
+            0.3291
           ],
-          "micro_coverage": 0.1718,
-          "micro_precision": 0.3062,
-          "micro_f1": 0.2201,
-          "auc_coverage": 0.4452,
-          "total_intersection": 263386,
+          "micro_coverage": 0.2132,
+          "micro_precision": 0.2595,
+          "micro_f1": 0.2341,
+          "auc_coverage": 0.5102,
+          "total_intersection": 326859,
           "total_gold_size": 1533391,
-          "total_pred_size": 860171
+          "total_pred_size": 1259648
         },
         "line": {
-          "macro_coverage": 0.4326,
-          "macro_precision": 0.3815,
-          "macro_f1": 0.2731,
+          "macro_coverage": 0.5082,
+          "macro_precision": 0.3568,
+          "macro_f1": 0.2777,
           "macro_f1_ci95": [
-            0.2338,
-            0.3126
+            0.2393,
+            0.3208
           ],
-          "micro_coverage": 0.1675,
-          "micro_precision": 0.3173,
-          "micro_f1": 0.2193,
-          "auc_coverage": 0.4326,
-          "total_intersection": 8345,
+          "micro_coverage": 0.2062,
+          "micro_precision": 0.2628,
+          "micro_f1": 0.2311,
+          "auc_coverage": 0.5082,
+          "total_intersection": 10274,
           "total_gold_size": 49824,
-          "total_pred_size": 26299
+          "total_pred_size": 39092
         }
       },
       "Poly": {
         "n": 116,
         "file": {
-          "macro_coverage": 0.6065,
-          "macro_precision": 0.8487,
-          "macro_f1": 0.6363,
+          "macro_coverage": 0.6398,
+          "macro_precision": 0.8297,
+          "macro_f1": 0.6419,
           "macro_f1_ci95": [
-            0.5913,
-            0.6838
+            0.5977,
+            0.6873
           ],
-          "micro_coverage": 0.4415,
-          "micro_precision": 0.7824,
-          "micro_f1": 0.5645,
-          "auc_coverage": 0.6065,
-          "total_intersection": 151,
+          "micro_coverage": 0.4649,
+          "micro_precision": 0.743,
+          "micro_f1": 0.5719,
+          "auc_coverage": 0.6398,
+          "total_intersection": 159,
           "total_gold_size": 342,
-          "total_pred_size": 193
+          "total_pred_size": 214
         },
         "symbol": {
-          "macro_coverage": 0.4799,
-          "macro_precision": 0.7537,
-          "macro_f1": 0.4975,
+          "macro_coverage": 0.6193,
+          "macro_precision": 0.5582,
+          "macro_f1": 0.4882,
           "macro_f1_ci95": [
-            0.4525,
-            0.5433
+            0.4456,
+            0.5347
           ],
-          "micro_coverage": 0.3679,
-          "micro_precision": 0.6819,
-          "micro_f1": 0.4779,
-          "auc_coverage": 0.4799,
-          "total_intersection": 433,
+          "micro_coverage": 0.4885,
+          "micro_precision": 0.4713,
+          "micro_f1": 0.4798,
+          "auc_coverage": 0.6193,
+          "total_intersection": 575,
           "total_gold_size": 1177,
-          "total_pred_size": 635
+          "total_pred_size": 1220
         },
         "span": {
-          "macro_coverage": 0.4924,
-          "macro_precision": 0.5974,
-          "macro_f1": 0.4352,
+          "macro_coverage": 0.584,
+          "macro_precision": 0.5398,
+          "macro_f1": 0.4353,
           "macro_f1_ci95": [
-            0.3928,
-            0.4788
+            0.3933,
+            0.4805
           ],
-          "micro_coverage": 0.4211,
-          "micro_precision": 0.5098,
-          "micro_f1": 0.4612,
-          "auc_coverage": 0.4924,
-          "total_intersection": 354780,
+          "micro_coverage": 0.4778,
+          "micro_precision": 0.3894,
+          "micro_f1": 0.4291,
+          "auc_coverage": 0.584,
+          "total_intersection": 402561,
           "total_gold_size": 842569,
-          "total_pred_size": 695921
+          "total_pred_size": 1033720
         },
         "line": {
-          "macro_coverage": 0.482,
-          "macro_precision": 0.5904,
-          "macro_f1": 0.4283,
+          "macro_coverage": 0.5928,
+          "macro_precision": 0.5292,
+          "macro_f1": 0.4384,
           "macro_f1_ci95": [
-            0.3853,
-            0.4726
+            0.395,
+            0.4848
           ],
-          "micro_coverage": 0.4081,
-          "micro_precision": 0.5112,
-          "micro_f1": 0.4538,
-          "auc_coverage": 0.482,
-          "total_intersection": 9238,
+          "micro_coverage": 0.4783,
+          "micro_precision": 0.401,
+          "micro_f1": 0.4363,
+          "auc_coverage": 0.5928,
+          "total_intersection": 10829,
           "total_gold_size": 22639,
-          "total_pred_size": 18072
+          "total_pred_size": 27004
         }
       },
       "Pro": {
         "n": 54,
         "file": {
-          "macro_coverage": 0.391,
-          "macro_precision": 0.9015,
-          "macro_f1": 0.5102,
+          "macro_coverage": 0.4672,
+          "macro_precision": 0.8474,
+          "macro_f1": 0.5641,
           "macro_f1_ci95": [
-            0.4464,
-            0.5742
+            0.5013,
+            0.6248
           ],
-          "micro_coverage": 0.3279,
-          "micro_precision": 0.8987,
-          "micro_f1": 0.4805,
-          "auc_coverage": 0.391,
-          "total_intersection": 142,
+          "micro_coverage": 0.3995,
+          "micro_precision": 0.8084,
+          "micro_f1": 0.5348,
+          "auc_coverage": 0.4672,
+          "total_intersection": 173,
           "total_gold_size": 433,
-          "total_pred_size": 158
+          "total_pred_size": 214
         },
         "symbol": {
-          "macro_coverage": 0.3404,
-          "macro_precision": 0.8198,
-          "macro_f1": 0.4218,
+          "macro_coverage": 0.5314,
+          "macro_precision": 0.5651,
+          "macro_f1": 0.5006,
           "macro_f1_ci95": [
-            0.3573,
-            0.4838
+            0.4398,
+            0.5601
           ],
-          "micro_coverage": 0.2836,
-          "micro_precision": 0.6693,
-          "micro_f1": 0.3984,
-          "auc_coverage": 0.3404,
-          "total_intersection": 340,
+          "micro_coverage": 0.4929,
+          "micro_precision": 0.5095,
+          "micro_f1": 0.5011,
+          "auc_coverage": 0.5314,
+          "total_intersection": 591,
           "total_gold_size": 1199,
-          "total_pred_size": 508
+          "total_pred_size": 1160
         },
         "span": {
-          "macro_coverage": 0.3735,
-          "macro_precision": 0.6363,
-          "macro_f1": 0.4175,
+          "macro_coverage": 0.4767,
+          "macro_precision": 0.5182,
+          "macro_f1": 0.4456,
           "macro_f1_ci95": [
-            0.3597,
-            0.4767
+            0.3894,
+            0.5009
           ],
-          "micro_coverage": 0.3567,
-          "micro_precision": 0.5732,
-          "micro_f1": 0.4397,
-          "auc_coverage": 0.3735,
-          "total_intersection": 278175,
+          "micro_coverage": 0.4932,
+          "micro_precision": 0.4136,
+          "micro_f1": 0.4499,
+          "auc_coverage": 0.4767,
+          "total_intersection": 384631,
           "total_gold_size": 779878,
-          "total_pred_size": 485287
+          "total_pred_size": 929866
         },
         "line": {
-          "macro_coverage": 0.3566,
-          "macro_precision": 0.6334,
-          "macro_f1": 0.4052,
+          "macro_coverage": 0.4794,
+          "macro_precision": 0.5103,
+          "macro_f1": 0.4451,
           "macro_f1_ci95": [
-            0.3496,
-            0.4617
+            0.3891,
+            0.4987
           ],
-          "micro_coverage": 0.3289,
-          "micro_precision": 0.5695,
-          "micro_f1": 0.417,
-          "auc_coverage": 0.3566,
-          "total_intersection": 6806,
+          "micro_coverage": 0.4756,
+          "micro_precision": 0.4127,
+          "micro_f1": 0.4419,
+          "auc_coverage": 0.4794,
+          "total_intersection": 9843,
           "total_gold_size": 20694,
-          "total_pred_size": 11950
+          "total_pred_size": 23850
         }
       },
       "Verified": {
         "n": 174,
         "file": {
-          "macro_coverage": 0.7467,
-          "macro_precision": 0.8873,
-          "macro_f1": 0.7648,
+          "macro_coverage": 0.7815,
+          "macro_precision": 0.8998,
+          "macro_f1": 0.7949,
           "macro_f1_ci95": [
-            0.7246,
-            0.803
+            0.7593,
+            0.8297
           ],
-          "micro_coverage": 0.5971,
-          "micro_precision": 0.7518,
-          "micro_f1": 0.6656,
-          "auc_coverage": 0.7467,
-          "total_intersection": 209,
+          "micro_coverage": 0.6343,
+          "micro_precision": 0.8377,
+          "micro_f1": 0.722,
+          "auc_coverage": 0.7815,
+          "total_intersection": 222,
           "total_gold_size": 350,
-          "total_pred_size": 278
+          "total_pred_size": 265
         },
         "symbol": {
-          "macro_coverage": 0.4962,
-          "macro_precision": 0.7584,
-          "macro_f1": 0.5318,
+          "macro_coverage": 0.6817,
+          "macro_precision": 0.474,
+          "macro_f1": 0.4936,
           "macro_f1_ci95": [
-            0.4908,
-            0.5742
+            0.4594,
+            0.5302
           ],
-          "micro_coverage": 0.3559,
-          "micro_precision": 0.5124,
-          "micro_f1": 0.4201,
-          "auc_coverage": 0.4962,
-          "total_intersection": 599,
+          "micro_coverage": 0.533,
+          "micro_precision": 0.362,
+          "micro_f1": 0.4311,
+          "auc_coverage": 0.6817,
+          "total_intersection": 897,
           "total_gold_size": 1683,
-          "total_pred_size": 1169
+          "total_pred_size": 2478
         },
         "span": {
-          "macro_coverage": 0.5091,
-          "macro_precision": 0.6523,
-          "macro_f1": 0.4916,
+          "macro_coverage": 0.6193,
+          "macro_precision": 0.5535,
+          "macro_f1": 0.4925,
           "macro_f1_ci95": [
-            0.4516,
-            0.5313
+            0.4544,
+            0.5324
           ],
-          "micro_coverage": 0.4065,
-          "micro_precision": 0.4883,
-          "micro_f1": 0.4437,
-          "auc_coverage": 0.5091,
-          "total_intersection": 351772,
+          "micro_coverage": 0.4991,
+          "micro_precision": 0.3266,
+          "micro_f1": 0.3948,
+          "auc_coverage": 0.6193,
+          "total_intersection": 431882,
           "total_gold_size": 865288,
-          "total_pred_size": 720359
+          "total_pred_size": 1322297
         },
         "line": {
-          "macro_coverage": 0.4871,
-          "macro_precision": 0.6512,
-          "macro_f1": 0.4764,
+          "macro_coverage": 0.6182,
+          "macro_precision": 0.5309,
+          "macro_f1": 0.4841,
           "macro_f1_ci95": [
-            0.4382,
-            0.5145
+            0.4469,
+            0.5227
           ],
-          "micro_coverage": 0.3904,
-          "micro_precision": 0.4729,
-          "micro_f1": 0.4277,
-          "auc_coverage": 0.4871,
-          "total_intersection": 8968,
+          "micro_coverage": 0.4978,
+          "micro_precision": 0.3236,
+          "micro_f1": 0.3923,
+          "auc_coverage": 0.6182,
+          "total_intersection": 11437,
           "total_gold_size": 22973,
-          "total_pred_size": 18963
+          "total_pred_size": 35341
         }
       }
     }
   },
   "span_extraction": {
     "n": 500,
-    "total_spans_emitted": 1954,
-    "mean_spans_per_task": 3.91,
+    "total_spans_emitted": 4419,
+    "mean_spans_per_task": 8.84,
     "grounding": {
-      "total_raw": 1984,
-      "exact": 1923,
-      "shifted": 6,
-      "stripped": 55,
-      "grounding_rate": 0.9723,
+      "total_raw": 8044,
+      "exact": 7775,
+      "shifted": 16,
+      "stripped": 253,
+      "grounding_rate": 0.9685,
       "ungrounded_delivered": 0
     },
-    "fell_back": 13,
-    "median_span_latency_s": 17.803,
-    "mean_span_cost_usd": 0.002284,
-    "total_span_cost_usd": 1.1419,
-    "total_pipeline_cost_usd": 14.6869,
-    "mean_pipeline_cost_usd": 0.029374,
-    "median_pipeline_latency_s": 55.972
+    "fell_back": 1,
+    "median_span_latency_s": 36.091,
+    "mean_span_cost_usd": 0.006328,
+    "total_span_cost_usd": 3.1638,
+    "total_pipeline_cost_usd": 25.3608,
+    "mean_pipeline_cost_usd": 0.050722,
+    "median_pipeline_latency_s": 104.371
   }
 }

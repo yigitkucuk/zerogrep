@@ -1,0 +1,139 @@
+<template id="scene-04-template">
+  <div id="v4" data-composition-id="scene-04" data-width="1920" data-height="1080" data-duration="6.90">
+    <style>
+      #v4 {
+        position: relative; width: 1920px; height: 1080px; overflow: hidden;
+        background: #f7f6f4; color: #111318; font-family: 'Geist', sans-serif;
+      }
+      #v4 * { box-sizing: border-box; margin: 0; padding: 0; }
+      #v4 canvas.art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+
+      #v4 .wrap {
+        position: relative; z-index: 4; width: 100%; height: 100%;
+        padding: 96px 148px 104px;
+        display: flex; flex-direction: column; justify-content: space-between;
+      }
+      #v4 h2 {
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 56px; font-weight: 400;
+        font-style: normal; letter-spacing: -0.028em; line-height: 1.06; color: #111318;
+      }
+
+      /* 4 airy unboxed gallery bands floating straight on the paper */
+      #v4 .list {
+        display: flex; flex-direction: column;
+        border-top: 1.5px solid rgba(17,19,24,0.18);
+      }
+      #v4 .band {
+        position: relative; display: grid;
+        grid-template-columns: 440px 120px 280px 1fr;
+        align-items: center; padding: 42px 20px;
+        border-bottom: 1.5px solid rgba(17,19,24,0.14);
+        opacity: 0; transform: translateY(20px); overflow: visible;
+      }
+      /* Subtle translucent cerulean progress wash + crisp bottom hairline rule (never crosses text!) */
+      #v4 .wash {
+        position: absolute; top: 0; bottom: 0; left: 0;
+        background: rgba(19,115,216,0.065); transform-origin: left; transform: scaleX(0);
+        border-bottom: 3px solid #0d5bb2;
+        pointer-events: none; z-index: 0;
+      }
+      #v4 .tick {
+        position: absolute; bottom: -5px; height: 11px; width: 3px;
+        background: #111318; pointer-events: none; z-index: 3; opacity: 0;
+      }
+      #v4 .band > *:not(.wash):not(.tick) { position: relative; z-index: 2; }
+      #v4 .bn { font-size: 42px; font-weight: 500; letter-spacing: -0.028em; color: #111318; }
+      #v4 .rk {
+        font-family: 'Geist Mono', monospace; font-size: 26px; font-weight: 600;
+        color: #ffffff; background: #0d5bb2; padding: 6px 16px; justify-self: start;
+      }
+      #v4 .val {
+        font-family: 'Geist Mono', monospace; font-size: 62px; font-weight: 600;
+        letter-spacing: -0.038em; color: #0d5bb2; font-variant-numeric: tabular-nums;
+      }
+      #v4 .vs {
+        display: inline-flex; align-items: center; gap: 14px; justify-self: end;
+        font-size: 30px; color: #424549;
+      }
+      #v4 .vs .word { font-family: 'Newsreader Display', Georgia, serif; font-size: 32px; color: #606368; }
+      #v4 .vs .rname { font-weight: 500; color: #111318; letter-spacing: -0.015em; }
+      #v4 .vs .rval { font-family: 'Geist Mono', monospace; font-size: 28px; color: #606368; font-variant-numeric: tabular-nums; margin-left: 6px; }
+      #v4 .v-ico { display: inline-flex; align-items: center; }
+    </style>
+
+    <canvas class="art" id="v4-cv" width="1920" height="1080"></canvas>
+
+    <div class="wrap">
+      <h2 id="v4-hd">Without training a scanner, a reviewer, or a retriever.</h2>
+
+      <div class="list">
+        <div class="band" id="v4-b1">
+          <div class="wash" style="width:63.2%"></div>
+          <span class="tick" style="left:57.6%"></span>
+          <span class="bn">PatchlessBench</span>
+          <span class="rk">#1</span>
+          <span class="val">63.2%</span>
+          <span class="vs"><span class="word">ahead of</span><span class="v-ico" data-v="openai"></span><span class="rname">GPT-6.2 Astra</span><span class="rval">57.6%</span></span>
+        </div>
+
+        <div class="band" id="v4-b2">
+          <div class="wash" style="width:89.1%"></div>
+          <span class="tick" style="left:86.1%"></span>
+          <span class="bn">SWE-bench Lite</span>
+          <span class="rk">#1</span>
+          <span class="val">89.1%</span>
+          <span class="vs"><span class="word">ahead of</span><span class="v-ico" data-v="hku"></span><span class="rname">FastCode</span><span class="rval">86.1%</span></span>
+        </div>
+
+        <div class="band" id="v4-b3">
+          <div class="wash" style="width:93.4%"></div>
+          <span class="tick" style="left:89.8%"></span>
+          <span class="bn">Loc-Bench V1</span>
+          <span class="rk">#1</span>
+          <span class="val">93.4%</span>
+          <span class="vs"><span class="word">ahead of</span><span class="v-ico" data-v="salesforce"></span><span class="rname">SweRankLLM</span><span class="rval">89.8%</span></span>
+        </div>
+
+        <div class="band" id="v4-b4">
+          <div class="wash" style="width:40.5%"></div>
+          <span class="tick" style="left:38.9%"></span>
+          <span class="bn">ContextBench</span>
+          <span class="rk">#1</span>
+          <span class="val">40.5</span>
+          <span class="vs"><span class="word">ahead of</span><span class="v-ico" data-v="huawei"></span><span class="rname">JiuwenSwarm</span><span class="rval">38.9</span></span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const root = document.querySelector('[data-composition-id="scene-04"]');
+        const q = (s) => root.querySelector(s);
+        const V = window.__zgVendors;
+        root.querySelectorAll('[data-v]').forEach((el) => {
+          if (V) el.innerHTML = V.svg(el.dataset.v, 28);
+        });
+
+        const cv = q('#v4-cv');
+        const st = { t: 0 };
+        const render = () => { if (window.__zgArt) window.__zgArt.draw(cv, st.t, 'diagonal-ribbon', { cell: 16 }); };
+        render();
+
+        const tl = gsap.timeline({ paused: true });
+        tl.to(st, { t: 6.90, duration: 6.90, ease: 'none', onUpdate: render }, 0);
+        tl.fromTo(q('#v4-hd'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.72, ease: 'expo.out' }, 0.08);
+
+        ['#v4-b1', '#v4-b2', '#v4-b3', '#v4-b4'].forEach((sel, i) => {
+          const b = q(sel);
+          const t0 = 0.45 + i * 0.48;
+          tl.to(b, { opacity: 1, y: 0, duration: 0.62, ease: 'expo.out' }, t0);
+          tl.to(b.querySelector('.wash'), { scaleX: 1, duration: 0.95, ease: 'expo.out' }, t0 + 0.14);
+          tl.to(b.querySelector('.tick'), { opacity: 1, duration: 0.35 }, t0 + 0.55);
+        });
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['scene-04'] = tl;
+      })();
+    </script>
+  </div>
+</template>

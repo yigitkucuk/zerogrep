@@ -18,7 +18,9 @@ from zerogrep.tools.primitives import ZeroGrepEngine
 
 EXPECTED_TOOLS = {"zerogrep_locate", "zerogrep_sweep", "zerogrep_smart_query", "zerogrep_surgical_brief",
                   "zerogrep_verify_change", "zerogrep_blast_radius", "zerogrep_check_invariants",
-                  "zerogrep_git_archaeology", "zerogrep_cache_status"}
+                  "zerogrep_git_archaeology", "zerogrep_cache_status",
+                  "zerogrep_review_pr", "zerogrep_audit_security", "zerogrep_spans",
+                  "zerogrep_triage_commits", "zerogrep_hunt_bugs", "zerogrep_warm", "zerogrep_compact"}
 
 BRIEF = {
     "abstain": False, "abstain_reason": "",
@@ -112,9 +114,10 @@ def test_smart_query_routes_to_local_rg(repo: Path, settings) -> None:
     rec = Recorder([])  # Savant must NOT be called
     engine = _engine(repo, settings, rec)
     engine._snap = SnapClient(settings, ledger=engine.ledger, sleep=lambda s: None, transport=httpx.MockTransport(
-        lambda req: httpx.Response(200, json={"answers": {"route": {
-            "type": "choice", "choice": "local_rg", "probabilities": {"local_rg": 0.95, "savant_ram": 0.05},
-            "confidence": 0.95}}})))
+        lambda req: httpx.Response(200, json={"answers": {
+            "route": {"type": "choice", "choice": "local_rg", "probabilities": {"local_rg": 0.95, "savant_ram": 0.05}, "confidence": 0.95},
+            "primitive": {"type": "choice", "choice": "surgical_brief", "probabilities": {"surgical_brief": 0.9}, "confidence": 0.9},
+        }})))
     brief = engine.smart_query("where is `slugify` defined?")
     assert brief.route and brief.route.route == "local_rg"
     assert any(m["path"] == "pkg/util.py" and m["line"] == 1 for m in brief.local_matches)
@@ -226,7 +229,7 @@ def test_smart_query_asks_the_router_when_ast_grep_finds_nothing(repo: Path, set
     assert res.route.route == "locate" and res.route.used_snap
     assert "ast-grep found no matches -> asked the router" in res.route.reason
     first = json.loads(snap_rec.requests[0].content)["questions"]
-    assert list(first) == ["route"]
+    assert list(first) == ["route", "primitive"]
 
 
 def test_locate_max_files_keeps_the_best_ranked_and_shows_the_rest_as_next_ranked(repo: Path, settings) -> None:

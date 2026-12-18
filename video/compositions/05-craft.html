@@ -1,0 +1,197 @@
+<template id="scene-05-template">
+  <div id="v5" data-composition-id="scene-05" data-width="1920" data-height="1080" data-duration="8.70">
+    <style>
+      #v5 {
+        position: relative; width: 1920px; height: 1080px; overflow: hidden;
+        background: #f7f6f4; color: #111318; font-family: 'Geist', sans-serif;
+      }
+      #v5 * { box-sizing: border-box; margin: 0; padding: 0; }
+      #v5 canvas.art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+      #v5 .part { position: absolute; inset: 0; z-index: 4; }
+      #v5-b { opacity: 0; visibility: hidden; }
+
+      /* Part A: Minimal labels above the living Bayer shatter-vs-lock strata */
+      #v5 .band-head {
+        position: absolute; left: 154px; right: 154px;
+        display: flex; justify-content: space-between; align-items: baseline;
+      }
+      #v5 .bh-top { top: 112px; }
+      #v5 .bh-bot { top: 496px; }
+      #v5 .bh-lbl { font-size: 40px; font-weight: 500; letter-spacing: -0.025em; color: #606368; }
+      #v5 .bh-bot .bh-lbl { color: #0d5bb2; font-weight: 600; }
+      #v5 .bh-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+      #v5 .bh-stat {
+        font-family: 'Geist Mono', monospace; font-size: 62px; font-weight: 600;
+        letter-spacing: -0.04em; color: #606368; font-variant-numeric: tabular-nums; line-height: 1;
+      }
+      #v5 .bh-bot .bh-stat { color: #0d5bb2; font-size: 68px; }
+      #v5 .bh-stat span {
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 36px; font-weight: 400;
+        color: #424549; letter-spacing: -0.015em; margin-right: 24px;
+      }
+      #v5 .bh-cap {
+        font-family: 'Geist Mono', monospace; font-size: 19px; color: #898c90;
+        letter-spacing: 0.02em;
+      }
+      #v5 .bh-bot .bh-cap { color: #424549; }
+
+      /* Solid glowing cerulean delta slivers clicking onto the locked strata (nx 0.78 = 1498px) */
+      #v5 .delta {
+        position: absolute; top: 605px; width: 64px; height: 238px;
+        background: linear-gradient(180deg, #1373d8 0%, #0d5bb2 100%);
+        color: #ffffff; display: flex; align-items: center; justify-content: center;
+        font-family: 'Geist Mono', monospace; font-size: 28px; font-weight: 600;
+        opacity: 0; transform: translateY(34px);
+      }
+      #v5 .d1 { left: 1516px; }
+      #v5 .d2 { left: 1592px; background: linear-gradient(180deg, #3c8ee6 0%, #1373d8 100%); }
+
+      /* Part B: Wordless 25-vs-3 ray cinema */
+      #v5 svg.rays { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+      #v5 .ray-lbl {
+        position: absolute; top: 852px; display: flex; justify-content: space-between;
+        align-items: baseline; width: 728px;
+      }
+      #v5 .ray-lbl.l { left: 154px; }
+      #v5 .ray-lbl.r { left: 1037px; }
+      #v5 .rl-name { font-size: 40px; font-weight: 500; letter-spacing: -0.025em; color: #606368; }
+      #v5 .ray-lbl.r .rl-name { color: #0d5bb2; font-weight: 600; }
+      #v5 .rl-stat {
+        font-family: 'Geist Mono', monospace; font-size: 30px; font-weight: 600;
+        color: #606368; font-variant-numeric: tabular-nums;
+      }
+      #v5 .rl-stat .fail { color: #bf1825; margin-left: 14px; }
+      #v5 .rl-stat .pass { color: #156a3e; margin-left: 14px; }
+      #v5 .ray-sub {
+        position: absolute; top: 158px; left: 50%; transform: translateX(-50%);
+        font-family: 'Newsreader Display', Georgia, serif; font-size: 50px;
+        color: #111318; letter-spacing: -0.025em; white-space: nowrap;
+      }
+    </style>
+
+    <canvas class="art" id="v5-cv" width="1920" height="1080"></canvas>
+
+    <!-- Part A (0.0 -> 4.4s): Shatter vs. Lock -->
+    <div class="part" id="v5-a">
+      <div class="band-head bh-top">
+        <span class="bh-lbl">Repacking</span>
+        <div class="bh-right">
+          <span class="bh-stat" id="v5-na">99.9%</span>
+          <span class="bh-cap">prefix cache hit</span>
+        </div>
+      </div>
+      <div class="band-head bh-bot">
+        <span class="bh-lbl">ZeroGrep</span>
+        <div class="bh-right">
+          <span class="bh-stat"><span>5.6× cheaper</span><strong id="v5-zg">99.99%</strong></span>
+          <span class="bh-cap">prefix cache hit · 10 live edits</span>
+        </div>
+      </div>
+      <div class="delta d1" id="v5-d1">Δ1</div>
+      <div class="delta d2" id="v5-d2">Δ2</div>
+    </div>
+
+    <!-- Part B (4.4 -> 8.7s): 25 chaotic gray hops vs. 3 direct cerulean rays -->
+    <div class="part" id="v5-b">
+      <div class="ray-sub" id="v5-rs">Every citation verified on disk.</div>
+      <svg class="rays" id="v5-svg" viewBox="0 0 1920 1080" fill="none">
+        <!-- Left: 25-hop wandering gray path inside [180..855, 285..795] -->
+        <polyline id="v5-rg-path" points="518,540 290,340 740,320 340,680 620,410 220,560 790,710 460,300 810,490 260,760 590,620 380,430 710,360 240,440 660,750 490,380 820,610 310,600 540,770 410,330 760,440 280,500 640,560 430,720 720,650 370,510"
+          stroke="#64748b" stroke-width="2.4" stroke-linejoin="round" opacity="0.72" stroke-dasharray="10500" stroke-dashoffset="10500"/>
+        <g id="v5-rg-x" opacity="0">
+          <circle cx="370" cy="510" r="24" fill="#fdecec" stroke="#bf1825" stroke-width="2.5"/>
+          <path d="M361 501L379 519M379 501L361 519" stroke="#bf1825" stroke-width="3" stroke-linecap="square"/>
+        </g>
+
+        <!-- Right: 3 calm direct cerulean rays from (1401, 540) -->
+        <line id="v5-r1" x1="1401" y1="540" x2="1175" y2="375" stroke="#0d5bb2" stroke-width="3.6" stroke-dasharray="320" stroke-dashoffset="320"/>
+        <line id="v5-r2" x1="1401" y1="540" x2="1625" y2="415" stroke="#0d5bb2" stroke-width="3.6" stroke-dasharray="320" stroke-dashoffset="320"/>
+        <line id="v5-r3" x1="1401" y1="540" x2="1520" y2="710" stroke="#0d5bb2" stroke-width="3.6" stroke-dasharray="320" stroke-dashoffset="320"/>
+
+        <!-- Center ZeroGrep origin diamond -->
+        <rect x="1387" y="526" width="28" height="28" fill="#0d5bb2"/>
+        <polygon points="1401,532 1408,540 1401,548 1394,540" fill="#ffffff"/>
+
+        <!-- 3 emerald verified target rings -->
+        <g id="v5-t1" opacity="0">
+          <circle cx="1175" cy="375" r="28" fill="#e8f5ee" stroke="#156a3e" stroke-width="2.8"/>
+          <path d="M1164 375L1172 383L1187 368" stroke="#156a3e" stroke-width="3.2" stroke-linecap="square"/>
+        </g>
+        <g id="v5-t2" opacity="0">
+          <circle cx="1625" cy="415" r="28" fill="#e8f5ee" stroke="#156a3e" stroke-width="2.8"/>
+          <path d="M1614 415L1622 423L1637 408" stroke="#156a3e" stroke-width="3.2" stroke-linecap="square"/>
+        </g>
+        <g id="v5-t3" opacity="0">
+          <circle cx="1520" cy="710" r="28" fill="#e8f5ee" stroke="#156a3e" stroke-width="2.8"/>
+          <path d="M1509 710L1517 718L1532 703" stroke="#156a3e" stroke-width="3.2" stroke-linecap="square"/>
+        </g>
+      </svg>
+
+      <div class="ray-lbl l">
+        <span class="rl-name">ripgrep</span>
+        <span class="rl-stat">25 reads<span class="fail">failed</span></span>
+      </div>
+      <div class="ray-lbl r">
+        <span class="rl-name">ZeroGrep</span>
+        <span class="rl-stat">3 reads<span class="pass">4,188 / 4,188</span></span>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const root = document.querySelector('[data-composition-id="scene-05"]');
+        const q = (s) => root.querySelector(s);
+        const cv = q('#v5-cv');
+        const naEl = q('#v5-na');
+        const st = { t: 0 };
+
+        const render = () => {
+          if (!window.__zgArt) return;
+          if (st.t < 4.45) {
+            window.__zgArt.draw(cv, st.t, 'shatter-vs-lock', { cell: 15 });
+          } else {
+            window.__zgArt.draw(cv, st.t - 4.45, 'constellation', { cell: 18 });
+          }
+          // Deterministic naive cache drop during Part A edit pulses
+          let nv = 99.9;
+          if (st.t >= 0.95 && st.t < 2.35) {
+            const u = Math.min(1, (st.t - 0.95) / 0.55);
+            nv = 99.9 - u * 27.4;
+          } else if (st.t >= 2.35) {
+            const u = Math.min(1, (st.t - 2.35) / 0.55);
+            nv = 72.5 - u * 23.8;
+          }
+          naEl.textContent = nv.toFixed(1) + '%';
+        };
+        render();
+
+        const tl = gsap.timeline({ paused: true });
+        tl.to(st, { t: 8.70, duration: 8.70, ease: 'none', onUpdate: render }, 0);
+
+        // Part A: Delta slivers snap smoothly onto locked ZeroGrep strata
+        tl.to(q('#v5-d1'), { opacity: 1, y: 0, duration: 0.48, ease: 'back.out(1.5)' }, 1.05);
+        tl.to(q('#v5-d2'), { opacity: 1, y: 0, duration: 0.48, ease: 'back.out(1.5)' }, 2.45);
+
+        // Flat crossfade Part A -> Part B at 4.30s
+        tl.to(q('#v5-a'), { opacity: 0, duration: 0.35, ease: 'power2.inOut' }, 4.20);
+        tl.set(q('#v5-a'), { visibility: 'hidden' }, 4.56);
+        tl.set(q('#v5-b'), { visibility: 'visible' }, 4.45);
+        tl.fromTo(q('#v5-b'), { opacity: 0 }, { opacity: 1, duration: 0.38 }, 4.45);
+
+        // Part B: 25 frantic gray hops vs. 3 calm direct cerulean rays
+        tl.to(q('#v5-rg-path'), { attr: { 'stroke-dashoffset': 0 }, duration: 2.30, ease: 'none' }, 4.65);
+        tl.to(q('#v5-rg-x'), { opacity: 1, duration: 0.25 }, 6.90);
+
+        tl.to(q('#v5-r1'), { attr: { 'stroke-dashoffset': 0 }, duration: 0.48, ease: 'expo.out' }, 4.90);
+        tl.to(q('#v5-t1'), { opacity: 1, duration: 0.28 }, 5.26);
+        tl.to(q('#v5-r2'), { attr: { 'stroke-dashoffset': 0 }, duration: 0.48, ease: 'expo.out' }, 5.20);
+        tl.to(q('#v5-t2'), { opacity: 1, duration: 0.28 }, 5.56);
+        tl.to(q('#v5-r3'), { attr: { 'stroke-dashoffset': 0 }, duration: 0.48, ease: 'expo.out' }, 5.50);
+        tl.to(q('#v5-t3'), { opacity: 1, duration: 0.28 }, 5.86);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines['scene-05'] = tl;
+      })();
+    </script>
+  </div>
+</template>

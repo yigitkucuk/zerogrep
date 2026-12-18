@@ -10,8 +10,8 @@
 - [x] Single rollout per instance (no best-of-N selection or hidden test retries).
 - [x] Strictly receives ONLY `problem_statement` and the `/testbed` container at `base_commit`.
 - [x] Zero access to `hints_text`, `all_hints_text`, `FAIL_TO_PASS`, `PASS_TO_PASS`, `test_patch`, `patch`, or future commits.
-- [x] Full turn-by-turn trajectories stored under `trajs/<instance_id>.traj.json`.
-- [x] Evaluated with official `swebench.harness.run_evaluation --dataset_name SWE-bench-Live/SWE-bench-Live --split lite --namespace starryzhang`.
+- [ ] Full turn-by-turn trajectories stored under `trajs/<instance_id>.traj.json` _(pending Docker rollout)_.
+- [ ] Evaluated with official `swebench.harness.run_evaluation --dataset_name SWE-bench-Live/SWE-bench-Live --split lite --namespace starryzhang` _(pending Docker rollout)_.
 
 ## Reproduction Commands
 

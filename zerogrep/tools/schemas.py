@@ -142,6 +142,7 @@ class RouteInfo(BaseModel):
     used_snap: bool = False
     latency_s: float = 0.0
     reason: str = ""
+    primitive: str | None = None  # optional specialized Savant primitive when route == "savant_ram"
 
 
 class Adjudication(BaseModel):

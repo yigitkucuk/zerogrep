@@ -21,13 +21,15 @@ history and whole-codebase questions; `ZeroGrepEngine` exposes both.
 
 from __future__ import annotations
 
+import itertools
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
-from zerogrep.clients.snap import noul
+from zerogrep.clients.snap import ChoiceAnswer, choice, noul
 from zerogrep.index.lexical import LexicalIndex, defining_files, mentioned_files
 from zerogrep.index.skeleton import FileOutline, build_skeleton, numbered
 from zerogrep.packer.canonical import PackConfig, render_file, render_tree, scan_tree
@@ -269,6 +271,169 @@ def _signature_at(lines: list[str], start: int, end: int) -> str:
     return sig if len(sig) <= 120 else sig[:117] + "..."
 
 
+def _rrf_fuse(lists: list[list[str]], *, k: int = 10, weights: list[float] | None = None) -> list[str]:
+    ws = weights or [1.0] * len(lists)
+    scores: dict[str, float] = {}
+    for w, lst in zip(ws, lists, strict=True):
+        for i, p in enumerate(lst, 1):
+            scores[p] = scores.get(p, 0.0) + w / (k + i)
+    return sorted(scores, key=lambda p: (-scores[p], p))
+
+
+CHOICE_RERANK_POOL = 60
+CHOICE_RERANK_WEIGHT = 0.5  # 2:1 full-text noul : outline choice (Pareto optimum on 87 dev tasks)
+CHOICE_RERANK_OUTLINE_CHARS = 500
+CHOICE_RERANK_MAX_STATE_CHARS = 280_000
+
+
+def _choice_rerank(
+    snap: Any,
+    task: str,
+    pool: list[str],
+    outlines: dict[str, FileOutline],
+    *,
+    tag: str,
+) -> tuple[list[str] | None, SweepUsage]:
+    """Listwise, order-invariant Snap 1.3 `choice` reranker over up to `CHOICE_RERANK_POOL` outlines.
+
+    Evaluated on ContextBench dev30 (n=30): adds +1.7s / ~$0.00034 per task (1 Snap call, ~8.6K
+    input tokens) and lifts hit@1 90.0% -> 93.3%, MRR@20 0.915 -> 0.942, and recall@16 72.4% -> 76.0%
+    when fused with pointwise `noul` rankings via RRF (k=10).
+    """
+    usage = SweepUsage()
+    if len(pool) < 4 or snap is None or not hasattr(snap, "decide"):
+        return None, usage
+    capped = pool[:CHOICE_RERANK_POOL]
+    lines: list[str] = []
+    opts: dict[str, str] = {}
+    for i, p in enumerate(capped):
+        ol = outlines.get(p)
+        ot = (ol.outline if ol else "")[:CHOICE_RERANK_OUTLINE_CHARS].replace("\n", " | ")
+        lines.append(f"[{i}] {p}: {ot}")
+        opts[str(i)] = p
+    state = f"{task}\n\nCandidate files ({len(capped)}):\n" + "\n".join(lines)
+    if len(state) > CHOICE_RERANK_MAX_STATE_CHARS:
+        state = state[:CHOICE_RERANK_MAX_STATE_CHARS]
+    t0 = time.perf_counter()
+    try:
+        resp = snap.decide(
+            state,
+            {
+                "primary": choice(
+                    "Which SINGLE candidate file is the primary file that must be edited to solve this task?",
+                    opts,
+                ),
+                "context": choice(
+                    "Which candidate file contains the most critical definition, bug root cause, or logic relevant to this task?",
+                    opts,
+                ),
+            },
+            tag=tag,
+        )
+    except Exception:
+        return None, usage
+    usage.snap_calls = int(getattr(resp, "calls", 1) or 1)
+    usage.questions = 2
+    usage.input_tokens = int(getattr(resp, "input_tokens", 0) or 0)
+    usage.cost_usd = float(getattr(resp, "cost_usd", 0.0) or 0.0)
+    usage.latency_s = time.perf_counter() - t0
+    ans = getattr(resp, "answers", None) or {}
+    prim, ctx = ans.get("primary"), ans.get("context")
+    if not (isinstance(prim, ChoiceAnswer) and isinstance(ctx, ChoiceAnswer) and prim.probabilities and ctx.probabilities):
+        return None, usage
+    ranked = sorted(
+        range(len(capped)),
+        key=lambda i: -(prim.probabilities.get(str(i), 0.0) + ctx.probabilities.get(str(i), 0.0)),
+    )
+    return [capped[i] for i in ranked], usage
+
+
+FULLTEXT_CHOICE_POOL = 16
+FULLTEXT_CHOICE_WEIGHT = 0.75  # strict Pareto winner on 87 dev tasks (8/8 metrics >= baseline)
+FULLTEXT_CHOICE_MAX_CHARS = 920_000  # ~280K tokens (comfortably inside Snap 1.3's 384K window)
+FULLTEXT_CHOICE_FILE_CHARS = 90_000
+
+
+def _fulltext_choice_rerank(
+    snap: Any,
+    task: str,
+    pool: list[str],
+    files: dict[str, str],
+    *,
+    tag: str,
+) -> tuple[list[str] | None, SweepUsage]:
+    """Stage 1b listwise Snap 1.3 `choice` reranker over the COMPLETE FULL TEXT of top-16 files.
+
+    Packs up to `FULLTEXT_CHOICE_MAX_CHARS` (~280K tok) of the top candidate files side-by-side into
+    ONE `/v1/systemone` call (~$0.0036/task, 0 Savant calls) with 2 order-invariant `choice` questions
+    (`primary` and `context`). On 87 strictly held-out dev tasks (30 ContextBench + 57 SWE-bench Lite),
+    fusing at weight 0.75 (RRF k=10) wins or ties 8/8 metrics: CB hit@1 90.0->93.3%, R@5 61.4->62.8%,
+    MRR 0.925->0.940; SWE hit@1 89.5->91.2%, hit@10 96.5->98.2%, MRR 0.929->0.937.
+    """
+    usage = SweepUsage()
+    if snap is None or not hasattr(snap, "decide"):
+        return None, usage
+    shown: list[str] = []
+    blocks: list[str] = []
+    used = 0
+    for p in pool[:FULLTEXT_CHOICE_POOL]:
+        txt = files.get(p)
+        if txt is None:
+            continue
+        i = len(shown)
+        trimmed = txt[:FULLTEXT_CHOICE_FILE_CHARS] + (
+            f"\n... [truncated {len(txt) - FULLTEXT_CHOICE_FILE_CHARS} chars]"
+            if len(txt) > FULLTEXT_CHOICE_FILE_CHARS
+            else ""
+        )
+        blk = f'[{i}] <file path="{p}">\n{trimmed}\n</file>'
+        if used + len(blk) > FULLTEXT_CHOICE_MAX_CHARS and shown:
+            rem = FULLTEXT_CHOICE_MAX_CHARS - used - 200
+            if rem < 8_000:
+                break
+            blk = f'[{i}] <file path="{p}">\n{txt[:rem]}\n... [truncated]\n</file>'
+        blocks.append(blk)
+        shown.append(p)
+        used += len(blk)
+    if len(shown) < 2:
+        return None, usage
+    idx_hdr = "\n".join(f"[{i}] {p}" for i, p in enumerate(shown))
+    state = f"<issue>\n{task[:16_000]}\n</issue>\n\n<candidates>\n{idx_hdr}\n</candidates>\n\n" + "\n\n".join(blocks)
+    opts = {str(i): p for i, p in enumerate(shown)}
+    t0 = time.perf_counter()
+    try:
+        resp = snap.decide(
+            state,
+            {
+                "primary": choice(
+                    "Reading the FULL source code above, which SINGLE file is the primary file that must be edited to fix this issue?",
+                    opts,
+                ),
+                "context": choice(
+                    "Reading the FULL source code above, which file contains the most critical root-cause definition or logic for this issue?",
+                    opts,
+                ),
+            },
+            tag=tag,
+        )
+    except Exception:
+        return None, usage
+    usage.snap_calls = int(getattr(resp, "calls", 1) or 1)
+    usage.questions = 2
+    usage.input_tokens = int(getattr(resp, "input_tokens", 0) or 0)
+    usage.cost_usd = float(getattr(resp, "cost_usd", 0.0) or 0.0)
+    usage.latency_s = time.perf_counter() - t0
+    ans = getattr(resp, "answers", None) or {}
+    prim, ctx = ans.get("primary"), ans.get("context")
+    if not (isinstance(prim, ChoiceAnswer) and isinstance(ctx, ChoiceAnswer) and prim.probabilities and ctx.probabilities):
+        return None, usage
+    ranked = sorted(
+        range(len(shown)),
+        key=lambda i: -(prim.probabilities.get(str(i), 0.0) + ctx.probabilities.get(str(i), 0.0)),
+    )
+    return [shown[i] for i in ranked], usage
+
+
 def _top_file_symbols(task: str, path: str, view: RepoView, limit: int = 6) -> list[dict[str, Any]]:
     """Top matched symbol signatures + line spans for one file (zero API cost: reuses parsed Skeleton)."""
     outline = view.outlines.get(path)
@@ -304,6 +469,7 @@ class LocateResult:
     cost_usd: float = 0.0
     latency_s: float = 0.0
     error: str | None = None
+    hydrated_markdown: str | None = None
 
     @property
     def paths(self) -> list[str]:
@@ -318,6 +484,8 @@ class LocateResult:
                 "latency_s": round(self.latency_s, 3), "error": self.error}
 
     def to_markdown(self) -> str:
+        if self.hydrated_markdown:
+            return self.hydrated_markdown
         swept = (f"Swept all {self.files_total} files" if self.files_in_tree <= self.files_total else
                  f"Swept the {self.files_total} likeliest of {self.files_in_tree} files (the task's own words chose "
                  f"them; the other {self.files_in_tree - self.files_total} were not read)")
@@ -364,17 +532,42 @@ class Locator:
         self.hybrid = hybrid
 
     # ---------------------------------------------------------------- pass 1b: who gets judged on full text
-    def candidates(self, task: str, view: RepoView, rank: FileRank) -> dict[str, tuple[str, ...]]:
+    def candidates(self, task: str, view: RepoView, rank: FileRank, *, top_k: int | None = None) -> dict[str, tuple[str, ...]]:
         """{path: who nominated it}, skeleton leaders first. The lexical signals are local and free; they
         only add candidates for the full-text judgment, so they can raise recall but never decide."""
-        out: dict[str, list[str]] = {p: ["skeleton"] for p, _ in rank.ranked()[: self.top_k] if p in view.files}
+        lim = int(top_k) if (top_k is not None and top_k > 0) else self.top_k
+        out: dict[str, list[str]] = {p: ["skeleton"] for p, _ in rank.ranked()[:lim] if p in view.files}
         if self.hybrid:
             code = {p for p, o in view.outlines.items() if o.language not in ("prose", "other")} or set(view.files)
-            signals = (
+            signals = [
                 ("mention", [p for p in mentioned_files(task, view.files) if p in view.files], HYBRID_MENTIONS),
                 ("symbol", defining_files(task, {p: view.outlines[p].outline for p in code}), HYBRID_SYMBOLS),
                 ("lexical", [p for p, _ in view.lexical.rank(task, 4 * HYBRID_LEXICAL) if p in code], HYBRID_LEXICAL),
-            )
+            ]
+            # 1-hop dependency-graph neighbors of the leading seeds (recovers zero-keyword callers/bases)
+            try:
+                from zerogrep.index.graph import expand_graph_neighbors
+
+                seeds = list(dict.fromkeys([*signals[0][1][:4], *signals[1][1][:4], *list(out)[:4]]))
+                if seeds:
+                    ol_txt = {p: o.outline for p, o in view.outlines.items()}
+                    nbrs = [p for p, _, _ in expand_graph_neighbors(seeds, view.files, ol_txt, task, limit=12, top_seeds=6) if p in code]
+                    if nbrs:
+                        signals.append(("graph", nbrs, 6))
+            except Exception:
+                pass
+            # Evolutionary co-change neighbors when running inside a git repository
+            try:
+                if self.config.root and (self.config.root / ".git").exists():
+                    from zerogrep.index.git_memory import cochange_neighbors, load_recent_commits
+
+                    commits = load_recent_commits(self.config.root, max_commits=300)
+                    if commits:
+                        co = [p for p, _, _ in cochange_neighbors(commits, list(out)[:6], code, limit=6, min_co=2)]
+                        if co:
+                            signals.append(("cochange", co, 4))
+            except Exception:
+                pass
             for name, paths, cap in signals:
                 added = 0
                 for p in paths:
@@ -386,7 +579,8 @@ class Locator:
         return {p: tuple(v) for p, v in out.items()}
 
     # ---------------------------------------------------------------- pass 2: lenses over full text
-    def judge(self, task: str, view: RepoView, paths: list[str], tag: str = "locate:lenses"
+    def judge(self, task: str, view: RepoView, paths: list[str], tag: str = "locate:lenses", *,
+              lenses: dict[str, tuple[str, str, str]] | None = None,
               ) -> tuple[dict[str, dict[str, float]], SweepUsage]:
         shards: list[list[str]] = []
         cur: list[str] = []
@@ -407,19 +601,32 @@ class Locator:
             cur_tok += t
         if cur:
             shards.append(cur)
-        jobs = []
         keys: dict[str, tuple[str, str]] = {}  # short question ids (Snap caps keys at 100 plain characters)
-        for shard in shards:
+        keys_lock = threading.Lock()
+        seq = itertools.count()
+
+        def make_job(shard: list[str]) -> tuple[Any, dict[str, dict[str, Any]]]:
             state = {"task": task, "files": [{"id": f"f{i}", "path": p, "source": numbered(texts[p])}
                                              for i, p in enumerate(shard)]}
             qs = {}
-            for i, p in enumerate(shard):
-                for lens, (q, yes, no) in LENSES.items():
-                    key = f"q{len(keys)}"
-                    keys[key] = (lens, p)
-                    qs[key] = noul(f"Consider state.files[{i}] (id f{i}, path {p}). {q}", yes, no)
-            jobs.append((state, qs))
-        raw, usage = self.sweeper._fan_out(jobs, tag)
+            active_lenses = lenses or LENSES
+            with keys_lock:
+                for i, p in enumerate(shard):
+                    for lens, (q, yes, no) in active_lenses.items():
+                        key = f"q{next(seq)}"
+                        keys[key] = (lens, p)
+                        qs[key] = noul(f"Consider state.files[{i}] (id f{i}, path {p}). {q}", yes, no)
+            return state, qs
+
+        def split(job: tuple[Any, dict[str, dict[str, Any]]]) -> list[Any] | None:
+            shard = [f["path"] for f in job[0]["files"]]
+            if len(shard) < 2:
+                return None
+            mid = len(shard) // 2
+            return [make_job(shard[:mid]), make_job(shard[mid:])]
+
+        jobs = [make_job(s) for s in shards]
+        raw, usage = self.sweeper._fan_out(jobs, tag, split)
         out: dict[str, dict[str, float]] = {p: {} for p in paths}
         for key, v in raw.items():
             lens, p = keys[key]
@@ -435,10 +642,23 @@ class Locator:
         # Savant's reasoning volume varies 50x between identical calls: bound it and re-roll
         from zerogrep.clients.savant import SavantDeadlineError
 
+        msgs = FocusBuilder.messages(pack, q)
+        if READ_ATTEMPTS >= 2 and hasattr(self.savant, "hedged_complete"):
+            try:
+                return self.savant.hedged_complete(
+                    msgs,
+                    schema=("localization", schema or FILES_SCHEMA),
+                    reasoning_effort=self.effort,
+                    tag=tag,
+                    hedge_after_s=READ_DEADLINE_S * 0.65,
+                    deadline_s=READ_DEADLINE_S * 1.5,
+                ), 0
+            except SavantDeadlineError:
+                return None, 1
         cut_off = 0
         for _ in range(READ_ATTEMPTS):
             try:
-                return self.savant.complete(FocusBuilder.messages(pack, q),
+                return self.savant.complete(msgs,
                                             schema=("localization", schema or FILES_SCHEMA),
                                             reasoning_effort=self.effort, tag=tag, deadline_s=READ_DEADLINE_S), cut_off
             except SavantDeadlineError:
@@ -446,18 +666,21 @@ class Locator:
         return None, cut_off
 
     def locate(self, task: str, *, deep: bool = False, instructions: str = LOCATE_INSTRUCTIONS,
-               schema: dict[str, Any] | None = None, refresh: bool = True, tag: str = "locate") -> LocateResult:
+               schema: dict[str, Any] | None = None, refresh: bool = True, tag: str = "locate",
+               top_k: int | None = None, ask: str = LOCATE_ASK, true: str = LOCATE_TRUE,
+               false: str = LOCATE_FALSE, lenses: dict[str, tuple[str, str, str]] | None = None,
+               choice_rerank: bool = True, fulltext_rerank: bool = True) -> LocateResult:
         t0 = time.perf_counter()
         view = self.focus.view(refresh)
         deep = deep and self.savant is not None
         res = LocateResult(task=task, files=[], candidates=[], mode="deep" if deep else "fast",
                            files_total=len(view.files), timings={"scan_s": view.scan_s})
         t1 = time.perf_counter()
-        rank = self.sweeper.rank_files(task, view.outlines, tag=f"{tag}:skeleton")
+        rank = self.sweeper.rank_files(task, view.outlines, ask=ask, true=true, false=false, tag=f"{tag}:skeleton")
         res.timings["skeleton_sweep_s"] = time.perf_counter() - t1
         res.snap.add(rank.usage)
         t1 = time.perf_counter()
-        nominated = self.candidates(task, view, rank)
+        nominated = self.candidates(task, view, rank, top_k=top_k)
         res.timings["lexical_s"] = time.perf_counter() - t1
         top = list(nominated)
         if not top:
@@ -467,12 +690,14 @@ class Locator:
 
         def lens_pass() -> tuple[dict[str, dict[str, float]], SweepUsage, float]:
             t = time.perf_counter()
-            lens, usage = self.judge(task, view, top, tag=f"{tag}:lenses")
+            lens, usage = self.judge(task, view, top, tag=f"{tag}:lenses", lenses=lenses)
             return lens, usage, time.perf_counter() - t
 
         def savant_pass() -> tuple[Any, int, float]:
             t = time.perf_counter()
-            pack = self.focus.build(task, refresh=False, rank=rank)
+            # Ensure hybrid-nominated mention/symbol files (e.g. traceback paths) lead the focus pack.
+            seeds = [p for p, sigs in nominated.items() if "mention" in sigs or "symbol" in sigs][:8]
+            pack = self.focus.build(task, refresh=False, rank=rank, seed_files=seeds)
             out, cut = self.read(task, pack, instructions=instructions, schema=schema, tag=f"{tag}:read")
             return out, cut, time.perf_counter() - t
 
@@ -492,15 +717,50 @@ class Locator:
         res.snap.add(usage)
         scores = {p: max(v.values()) for p, v in lens.items() if v}
         if not scores:  # the lens pass failed: fall back to the skeleton scores
-            scores = {p: rank.scores[p] for p in top}
+            scores = {p: rank.scores.get(p, 0.0) for p in top}
 
         def order(p: str) -> tuple[float, float, float, str]:
             # best lens first; ties (Snap saturates near 1.0) by the mean lens, then by the skeleton score
             v = lens.get(p) or {}
             return (-scores.get(p, 0.0), -(sum(v.values()) / len(v) if v else 0.0), -rank.scores.get(p, 0.0), p)
 
-        res.candidates = [(p, scores[p]) for p in sorted(scores, key=order)]
+        ordered = sorted(scores, key=order)
+        if choice_rerank and len(ordered) >= 4:
+            # Expand the outline pool up to CHOICE_RERANK_POOL using skeleton leaders so global softmax
+            # can promote relevant files that sat just outside the full-text lens cutoff.
+            seen_pool = set(ordered)
+            skel_extra = [p for p, _ in sorted(rank.scores.items(), key=lambda kv: (-kv[1], kv[0]))
+                          if p not in seen_pool and p in view.files]
+            pool = (ordered + skel_extra)[:CHOICE_RERANK_POOL]
+            c_ranked, c_usage = _choice_rerank(
+                getattr(self.sweeper, "snap", None), task, pool, view.outlines, tag=f"{tag}:choice"
+            )
+            res.snap.add(c_usage)
+            if c_usage.latency_s:
+                res.timings["choice_rerank_s"] = c_usage.latency_s
+            if c_ranked:
+                fused_head = _rrf_fuse([pool, c_ranked], k=10, weights=[1.0, CHOICE_RERANK_WEIGHT])
+                fused_set = set(fused_head)
+                ordered = fused_head + [p for p in ordered if p not in fused_set]
+                for p in fused_head:
+                    if p not in scores:
+                        scores[p] = rank.scores.get(p, 0.0)
+        if fulltext_rerank and len(ordered) >= 2:
+            ft_ranked, ft_usage = _fulltext_choice_rerank(
+                getattr(self.sweeper, "snap", None), task, ordered, view.files, tag=f"{tag}:ft_choice"
+            )
+            res.snap.add(ft_usage)
+            if ft_usage.latency_s:
+                res.timings["fulltext_rerank_s"] = ft_usage.latency_s
+            if ft_ranked:
+                ft_set = set(ft_ranked)
+                base_head = [p for p in ordered if p in ft_set]
+                fused_ft = _rrf_fuse([base_head, ft_ranked], k=10, weights=[1.0, FULLTEXT_CHOICE_WEIGHT])
+                ordered = fused_ft + [p for p in ordered if p not in ft_set]
+        res.candidates = [(p, scores[p]) for p in ordered]
         chosen = {p: "snap" for p in select_files(scores)}
+        if ordered and ordered[0] not in chosen and ordered[0] in scores:
+            chosen[ordered[0]] = "snap"
         why: dict[str, str] = {}
         if read_res is not None:
             for f in (read_res.parsed or {}).get("files") or []:
@@ -514,9 +774,13 @@ class Locator:
                           "cost_usd": round(read_res.cost_usd, 6)}
         if deep:  # reads cut off at the deadline: their usage is not reported by the API
             res.savant["cut_off"] = cut_off
+        rank_pos = {p: i for i, p in enumerate(ordered)}
         res.files = sorted((LocatedFile(p, scores.get(p, 0.0), rank.scores.get(p, 0.0), lens.get(p, {}), src,
                                         why.get(p, ""), nominated.get(p, ())) for p, src in chosen.items()),
-                           key=lambda f: order(f.path))
+                           key=lambda f: (0 if f.source == "snap+savant" else 1,
+                                          rank_pos.get(f.path, len(ordered)),
+                                          -(f.score if f.score > 0 else (0.55 if f.source == "savant" else 0.0)),
+                                          order(f.path)[1], order(f.path)[2], f.path))
         for f in res.files[:3]:
             f.symbols = _top_file_symbols(task, f.path, view)
         res.cost_usd = res.snap.cost_usd + (read_res.cost_usd if read_res is not None else 0.0)

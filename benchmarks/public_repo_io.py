@@ -162,6 +162,7 @@ class BareCorpus:
         self.repo = repo
         self._text: dict[str, str | None] = {}
         self._local: dict[Path, set[str]] = {}
+        self._fetched_commits: set[tuple[Path, str]] = set()
         self._outline: dict[tuple[str, str], Any] = {}
         self._counts: dict[tuple[str, str], Counter[str]] = {}
         self._lock = threading.Lock()
@@ -189,7 +190,7 @@ class BareCorpus:
                 out[path] = sha.decode()
         return out
 
-    def _load(self, git_dir: Path, shas: list[str]) -> None:
+    def _load(self, git_dir: Path, shas: list[str], commit: str | None = None) -> None:
         from zerogrep.packer.secrets import decode_text
 
         if git_dir not in self._local:
@@ -197,9 +198,22 @@ class BareCorpus:
                                "--batch-check=%(objectname) %(objecttype)", "--unordered")
             self._local[git_dir] = {ln[:40].decode() for ln in listed.split(b"\n") if ln.endswith(b" blob")}
         local = self._local[git_dir]
+        # Partial clone may hold a commit's tree without its <=1 MiB blobs (e.g. if fetched earlier with blob:none).
+        if commit and (git_dir, commit) not in self._fetched_commits and any(s not in local for s in shas):
+            self._fetched_commits.add((git_dir, commit))
+            proc = subprocess.run(
+                ["git", "--git-dir", str(git_dir), "fetch", "--no-tags", "--quiet",
+                 "--depth=1", "--filter=blob:limit=1048576", "origin", commit],
+                capture_output=True, timeout=300, env=_GIT_ENV,
+            )
+            if proc.returncode == 0:
+                listed = self._git(git_dir, "cat-file", "--batch-all-objects",
+                                   "--batch-check=%(objectname) %(objecttype)", "--unordered")
+                local = {ln[:40].decode() for ln in listed.split(b"\n") if ln.endswith(b" blob")}
+                self._local[git_dir] = local
         for sha in shas:
             if sha not in local:
-                self._text[sha] = None  # left out of the partial clone (over 1 MiB): not indexable anyway
+                self._text[sha] = None  # truly >1 MiB (or unreachable) after filtered fetch
         todo = [s for s in shas if s in local]
         if not todo:
             return
@@ -218,7 +232,7 @@ class BareCorpus:
             want = listing if paths is None else {p: listing[p] for p in paths if p in listing}
             missing = sorted({sha for sha in want.values() if sha not in self._text})
             if missing:
-                self._load(ensure_commit(self.repo, commit), missing)
+                self._load(ensure_commit(self.repo, commit), missing, commit=commit)
             return {p: self._text[sha] for p, sha in want.items() if self._text[sha] is not None}
 
     def view(self, commit: str, keep_tests: bool = False) -> Any:

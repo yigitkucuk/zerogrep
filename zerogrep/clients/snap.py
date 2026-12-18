@@ -131,7 +131,7 @@ class SnapClient:
         *,
         api_key: str | None = None,
         base_url: str | None = None,
-        model: str = SNAP_MODEL,
+        model: str | None = None,
         transport: httpx.BaseTransport | None = None,
         ledger: Ledger | None = None,
         sleep: Callable[[float], None] = time.sleep,
@@ -142,9 +142,10 @@ class SnapClient:
         self.api_key = api_key or settings.api_key
         if not self.api_key:
             raise SubQConfigError("SUBQ_API_KEY is not set")
-        if model in FORBIDDEN_MODEL_ALIASES:
-            raise SubQConfigError(f"refusing floating alias {model!r}; pin {SNAP_MODEL!r}")
-        self.model = model
+        resolved_model = model or settings.snap_model or SNAP_MODEL
+        if resolved_model in FORBIDDEN_MODEL_ALIASES:
+            raise SubQConfigError(f"refusing floating alias {resolved_model!r}; pin {SNAP_MODEL!r}")
+        self.model = resolved_model
         self.ledger = ledger or Ledger()
         self._sleep = sleep
         self._rng = rng or random.Random()

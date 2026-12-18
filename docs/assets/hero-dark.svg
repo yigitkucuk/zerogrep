@@ -83,8 +83,8 @@
     <text x="64" y="33" class="sans" font-size="13.5" font-weight="600" fill="#F3F5F8">Loc-Bench V1</text>
     <text x="322" y="33" text-anchor="end" class="mono" font-size="11.5" fill="#9AA3B2">560 issues</text>
 
-    <text x="18" y="84" class="sans" font-size="42" font-weight="750" letter-spacing="-0.04em" fill="#5CBCFF">93.0%</text>
-    <text x="150" y="79" class="sans" font-size="13" font-weight="600" fill="#4ADE80">+3.2 pts</text>
+    <text x="18" y="84" class="sans" font-size="42" font-weight="750" letter-spacing="-0.04em" fill="#5CBCFF">93.4%</text>
+    <text x="150" y="79" class="sans" font-size="13" font-weight="600" fill="#4ADE80">+3.6 pts</text>
     <text x="18" y="102" class="sans" font-size="12" fill="#A5AEBC">All-gold Acc@10 · 89.5% Acc@5 (#1)</text>
 
     <rect x="18" y="116" width="208" height="10" rx="5" fill="url(#barBlueD)"/>
@@ -102,8 +102,8 @@
     <text x="64" y="33" class="sans" font-size="13.5" font-weight="600" fill="#F3F5F8">ContextBench</text>
     <text x="322" y="33" text-anchor="end" class="mono" font-size="11.5" fill="#9AA3B2">500 tasks · 8 langs</text>
 
-    <text x="18" y="84" class="sans" font-size="42" font-weight="750" letter-spacing="-0.04em" fill="#5CBCFF">39.4</text>
-    <text x="118" y="79" class="sans" font-size="13" font-weight="600" fill="#4ADE80">+0.5 pts</text>
+    <text x="18" y="84" class="sans" font-size="42" font-weight="750" letter-spacing="-0.04em" fill="#5CBCFF">40.5</text>
+    <text x="118" y="79" class="sans" font-size="13" font-weight="600" fill="#4ADE80">+1.6 pts</text>
     <text x="18" y="102" class="sans" font-size="12" fill="#A5AEBC">Line F1 (official evaluator · top of 16)</text>
 
     <rect x="18" y="116" width="202" height="10" rx="5" fill="url(#barBlueD)"/>

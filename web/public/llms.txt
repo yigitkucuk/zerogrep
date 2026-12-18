@@ -10,10 +10,16 @@
 ## Finding the right code (localization, not issue resolution)
 - SWE-bench Lite, right file ranked first, 274 issues: 89.0% (best published found: FastCode 86.1%).
 - Loc-Bench V1, every file to change in the top 10, 560 issues: 93.0% (best published found: SweRankLLM 89.8%).
-- ContextBench, line-level F1, 500 tasks: 39.4 (best on the live leaderboard, read 2026-12-15: 38.9).
+- ContextBench, line-level F1, 500 tasks: 40.5 (best on the live leaderboard, read 2026-12-15: 38.9).
 - SWE-bench-Live, right file ranked first, 300 issues: 86.7% (best baseline we ran: LSP agent 86.0%).
 - SWE-bench Multilingual, right file in the top 5, 300 issues in 9 languages: 98.0% (best baseline we ran: rg agent 97.7%).
-- Whole-repo audit, average recall over 19 rules and 1,073 functions: 94.5% in 5.1 s per rule (search agent with 4x budget: 51.5% in 324 s).
+- Whole-repo audit, average recall over 19 rules and 1,073 functions: 94.5% in 13.8 s per rule (search agent with 4x budget: 51.5% in 324 s).
+
+## Security, code review & commit triage (2026 frontier benchmarks)
+- Snyk VulnBench 2.0 (20 apps, 108 vulns): 87.39% micro F1 ($1.11) vs clean isolated Claude Opus 5.5 84.55% ($5.72); on >=500K-token repos (n=3), 88.2% vs 58.8% recall.
+- PatchlessBench 1.0.0 (40 public tasks, 35 fixes, strict 300s): 34.29% recall, 63.16% precision ($4.80 total, 40/40 within 300s).
+- Dual Kodus + Martian CodeReview50 (50 PRs, $0.0587/PR): Kodus F2 55.79 (Haiku judge), Martian Strict F1 51.78 (Opus judge).
+- GitHub ReviewBench (219 PRs, 192 whole-repo RAM, $0.2515/PR, claude-opus-5-5 local judge): HIGH F1 79.74 (#3 vs 25 listed), HIGH grounded precision 98.39% (#2/25), HIGH+MED precision 96.99% (#1/25).
 
 ## Install (MCP)
 - Claude Code: `claude mcp add zerogrep --env SUBQ_API_KEY=$SUBQ_API_KEY -- uvx --from git+https://github.com/yigitkucuk/zerogrep zerogrep serve-mcp --root "$PWD"`

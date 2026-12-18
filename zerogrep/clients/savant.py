@@ -8,7 +8,7 @@ every retry/pacing decision is explicit (SubQ returns no Retry-After headers).
 from __future__ import annotations
 
 import contextlib
-import fcntl
+import hashlib
 import json
 import os
 import random
@@ -16,6 +16,12 @@ import re
 import threading
 import time
 from collections import deque
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - Windows
+    fcntl = None  # type: ignore[assignment]
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -25,6 +31,7 @@ import httpx
 
 from zerogrep.config import (
     BIG_CALL_TOKENS,
+    BUSY_LIMIT_MAX_WAIT_S,
     CALIBRATION_LARGE_TOKENS,
     CALIBRATION_SMALL_TOKENS,
     CONCURRENT_LIMIT_MAX_WAIT_S,
@@ -34,11 +41,14 @@ from zerogrep.config import (
     FORBIDDEN_SAVANT_PARAMS,
     MAX_TRUNCATION_RETRY_TOKENS,
     MIN_MAX_TOKENS,
+    NON_RETRYABLE_STATUS,
+    PROMPT_CACHE_KEY_MIN_CHARS,
     RETRY_BASE_S,
     RETRY_MAX_ATTEMPTS,
     RETRY_MAX_S,
     RETRYABLE_STATUS,
     SAVANT_MAX_CONCURRENCY,
+    SAVANT_MAX_N,
     SAVANT_MODEL,
     TPM_WINDOW_S,
     VALID_REASONING_EFFORTS,
@@ -82,8 +92,49 @@ def is_concurrent_input_limit(e: SubQHTTPError) -> bool:
     return e.status == 429 and "concurrent input tokens" in e.body.lower()
 
 
+def is_model_busy_limit(e: SubQHTTPError) -> bool:
+    """SubQ transient busy/slot-concurrency 429 (distinct from generic rate_limit_exceeded)."""
+    if e.status != 429:
+        return False
+    low = e.body.lower()
+    return any(
+        needle in low
+        for needle in (
+            "model_rejected_request",
+            "too many concurrent",
+            "concurrency limit",
+            "concurrent request",
+            "model is busy",
+        )
+    )
+
+
+def derive_prompt_cache_key(messages: Iterable[dict[str, Any]], *, min_chars: int = PROMPT_CACHE_KEY_MIN_CHARS) -> str | None:
+    """Derive a stable sticky-replica `prompt_cache_key` from `messages[:-1]` (the shared prefix)."""
+    msgs = list(messages)
+    if len(msgs) < 2:
+        return None
+    h = hashlib.sha256()
+    total_chars = 0
+    for m in msgs[:-1]:
+        role = str(m.get("role") or "")
+        content = m.get("content")
+        cstr = content if isinstance(content, str) else json.dumps(content, sort_keys=True, ensure_ascii=False)
+        total_chars += len(cstr)
+        h.update(role.encode("utf-8"))
+        h.update(b"\x1f")
+        h.update(cstr.encode("utf-8"))
+        h.update(b"\x1e")
+    if total_chars < min_chars:
+        return None
+    return f"zg:{h.hexdigest()[:24]}"
+
+
 def _lock_dir() -> Path:
     return Path(os.environ.get("ZEROGREP_LOCK_DIR") or Path.home() / ".cache" / "zerogrep")
+
+
+_BIG_CALL_THREAD_LOCK = threading.Lock()
 
 
 @contextlib.contextmanager
@@ -91,6 +142,10 @@ def big_call_gate(est_tokens: int, threshold: int = BIG_CALL_TOKENS):
     """Hold a machine-wide exclusive file lock while a call above `threshold` tokens is in flight."""
     if est_tokens < threshold:
         yield
+        return
+    if fcntl is None:  # pragma: no cover - Windows fallback
+        with _BIG_CALL_THREAD_LOCK:
+            yield
         return
     path = _lock_dir() / "savant_big_call.lock"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -181,6 +236,24 @@ class SavantResult:
         return d
 
 
+@dataclass
+class SavantManyResult:
+    """Result of a single native `n=1..8` Savant completion (1 slot, 1x prompt_tokens)."""
+
+    results: list[SavantResult]
+    usage: SavantUsage
+    cost_usd: float
+    uncached_equivalent_usd: float
+    latency_s: float
+    ttft_s: float | None
+    attempts: int
+    model: str
+    streamed: bool = False
+    tag: str | None = None
+    errors: list[str] = field(default_factory=list)
+    early_closed: bool = False
+
+
 # --------------------------------------------------------------------------------------
 # Strict JSON Schema helpers
 # --------------------------------------------------------------------------------------
@@ -224,13 +297,17 @@ def parse_json_content(content: str) -> dict[str, Any]:
     m = _FENCE.search(content)
     if m:
         try:
-            return json.loads(m.group(1))
+            val = json.loads(m.group(1))
+            if isinstance(val, dict):
+                return val
         except json.JSONDecodeError:
             pass
     start, end = content.find("{"), content.rfind("}")
     if 0 <= start < end:
         try:
-            return json.loads(content[start : end + 1])
+            val = json.loads(content[start : end + 1])
+            if isinstance(val, dict):
+                return val
         except json.JSONDecodeError:
             pass
     raise SavantParseError(f"could not parse structured output: {content[:200]!r}")
@@ -303,7 +380,7 @@ class SavantClient:
         *,
         api_key: str | None = None,
         base_url: str | None = None,
-        model: str = SAVANT_MODEL,
+        model: str | None = None,
         transport: httpx.BaseTransport | None = None,
         ledger: Ledger | None = None,
         pacer: TPMPacer | None = None,
@@ -316,9 +393,10 @@ class SavantClient:
         self.api_key = api_key or settings.api_key
         if not self.api_key:
             raise SubQConfigError("SUBQ_API_KEY is not set")
-        if model in FORBIDDEN_MODEL_ALIASES:
-            raise SubQConfigError(f"refusing floating alias {model!r}; pin {SAVANT_MODEL!r}")
-        self.model = model
+        resolved_model = model or settings.savant_model or SAVANT_MODEL
+        if resolved_model in FORBIDDEN_MODEL_ALIASES:
+            raise SubQConfigError(f"refusing floating alias {resolved_model!r}; pin {SAVANT_MODEL!r}")
+        self.model = resolved_model
         self.base_url = (base_url or settings.base_url).rstrip("/")
         self.ledger = ledger or Ledger()
         self.pacer = pacer or TPMPacer(settings.max_input_tpm)
@@ -346,6 +424,8 @@ class SavantClient:
         max_tokens: int = DEFAULT_MAX_TOKENS,
         temperature: float | None = None,
         stream: bool = False,
+        n: int | None = None,
+        prompt_cache_key: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
         bad = FORBIDDEN_SAVANT_PARAMS.intersection(extra)
@@ -357,6 +437,8 @@ class SavantClient:
             raise SubQConfigError(
                 f"reasoning_effort must be one of {VALID_REASONING_EFFORTS} (reasoning cannot be disabled)"
             )
+        if n is not None and not (1 <= int(n) <= SAVANT_MAX_N):
+            raise SubQConfigError(f"n must be between 1 and {SAVANT_MAX_N}, got {n!r}")
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": messages,
@@ -365,6 +447,8 @@ class SavantClient:
         }
         if temperature is not None:
             payload["temperature"] = 1
+        if n is not None and int(n) > 1:
+            payload["n"] = int(n)
         if response_format is not None:
             if response_format.get("type") == "json_schema":
                 assert_strict_schema(response_format["json_schema"]["schema"])
@@ -372,6 +456,12 @@ class SavantClient:
         if stream:
             payload["stream"] = True
             payload["stream_options"] = {"include_usage": True}
+        if prompt_cache_key is None:
+            auto_key = derive_prompt_cache_key(messages)
+            if auto_key is not None:
+                payload["prompt_cache_key"] = auto_key
+        elif prompt_cache_key:
+            payload["prompt_cache_key"] = prompt_cache_key
         payload.update(extra)
         return payload
 
@@ -384,80 +474,154 @@ class SavantClient:
 
     # ---------------------------------------------------------------- transport
     def _post_once(self, payload: dict[str, Any],
-                   deadline_s: float | None = None) -> tuple[dict[str, Any], float | None, bool]:
+                   deadline_s: float | None = None,
+                   cancel_event: threading.Event | None = None,
+                   target_valid: int | None = None) -> tuple[dict[str, Any], float | None, bool]:
         """One HTTP attempt. Returns (completion_json, ttft_s, streamed)."""
+        if cancel_event is not None and cancel_event.is_set():
+            raise SavantDeadlineError("cancelled before request")
         if payload.get("stream"):
-            return self._post_stream(payload, deadline_s)
+            return self._post_stream(payload, deadline_s, cancel_event=cancel_event, target_valid=target_valid)
         resp = self._http.post("/chat/completions", json=payload)
         if resp.status_code != 200:
             raise SubQHTTPError(resp.status_code, resp.text)
         return resp.json(), None, False
 
     def _post_stream(self, payload: dict[str, Any],
-                     deadline_s: float | None = None) -> tuple[dict[str, Any], float | None, bool]:
-        """Streamed attempt. With `deadline_s`, a call whose answer has not started by then is cut off
-        (SavantDeadlineError): the connection is closed, so the slot is free for a re-roll at once."""
+                     deadline_s: float | None = None,
+                     cancel_event: threading.Event | None = None,
+                     target_valid: int | None = None) -> tuple[dict[str, Any], float | None, bool]:
+        """Streamed attempt supporting `n=1..8` indexed choices. With `deadline_s`, a call whose
+        answer has not started by then is cut off (SavantDeadlineError) so the slot is freed."""
         t0 = time.perf_counter()
-        ttft: float | None = None
-        content_parts: list[str] = []
-        reasoning_parts: list[str] = []
-        finish_reason = None
-        usage: dict[str, Any] | None = None
-        model = payload["model"]
+        content_map: dict[int, list[str]] = {}
+        reasoning_map: dict[int, list[str]] = {}
+        finish_map: dict[int, str | None] = {}
         kw: dict[str, Any] = {}
         if deadline_s:  # reasoning deltas are not always streamed: a silent socket must time out too
             kw["timeout"] = httpx.Timeout(deadline_s, connect=30.0)
         try:
-            return self._read_stream(payload, deadline_s, kw, t0, ttft, content_parts, reasoning_parts,
-                                     finish_reason, usage, model)
+            return self._read_stream(payload, deadline_s, kw, t0, content_map, reasoning_map,
+                                     finish_map, cancel_event=cancel_event, target_valid=target_valid)
         except httpx.ReadTimeout:
-            if deadline_s and not content_parts:
+            if deadline_s and not any(content_map.values()):
                 raise SavantDeadlineError(f"no answer within {deadline_s:.0f}s (silent stream)") from None
             raise
 
     def _read_stream(self, payload: dict[str, Any], deadline_s: float | None, kw: dict[str, Any], t0: float,
-                     ttft: float | None, content_parts: list[str], reasoning_parts: list[str],
-                     finish_reason: Any, usage: dict[str, Any] | None,
-                     model: str) -> tuple[dict[str, Any], float | None, bool]:
+                     content_map: dict[int, list[str]], reasoning_map: dict[int, list[str]],
+                     finish_map: dict[int, str | None],
+                     cancel_event: threading.Event | None = None,
+                     target_valid: int | None = None) -> tuple[dict[str, Any], float | None, bool]:
+        if cancel_event is not None and cancel_event.is_set():
+            raise SavantDeadlineError("cancelled before stream")
+        ttft: float | None = None
+        usage: dict[str, Any] | None = None
+        model = payload["model"]
+        n_req = int(payload.get("n") or 1)
+        want_early = (target_valid is not None and 1 <= int(target_valid) < n_req)
+        target_reached_t: float | None = None
+        early_closed = False
         with self._http.stream("POST", "/chat/completions", json=payload, **kw) as resp:
             if resp.status_code != 200:
                 resp.read()
                 raise SubQHTTPError(resp.status_code, resp.text)
-            for line in resp.iter_lines():
-                if deadline_s and not content_parts and time.perf_counter() - t0 > deadline_s:
-                    raise SavantDeadlineError(
-                        f"no answer within {deadline_s:.0f}s ({sum(map(len, reasoning_parts))} reasoning chars)")
-                if not line or not line.startswith("data:"):
-                    continue
-                data = line[5:].strip()
-                if data == "[DONE]":
-                    break
-                try:
-                    chunk = json.loads(data)
-                except json.JSONDecodeError:
-                    continue
-                if chunk.get("usage"):
-                    usage = chunk["usage"]
-                model = chunk.get("model", model)
-                for choice in chunk.get("choices") or []:
-                    delta = choice.get("delta") or {}
-                    piece = delta.get("content")
-                    rpiece = delta.get("reasoning") or delta.get("reasoning_content")
-                    if (piece or rpiece) and ttft is None:
-                        ttft = time.perf_counter() - t0
-                    if piece:
-                        content_parts.append(piece)
-                    if rpiece:
-                        reasoning_parts.append(rpiece)
-                    if choice.get("finish_reason"):
-                        finish_reason = choice["finish_reason"]
-        message = {"role": "assistant", "content": "".join(content_parts) or None,
-                   "reasoning": "".join(reasoning_parts) or None}
-        return ({"model": model, "choices": [{"message": message, "finish_reason": finish_reason}],
-                 "usage": usage or {}}, ttft, True)
+            stream_done = threading.Event()
+            if cancel_event is not None:
+                # Close the underlying socket promptly if cancelled during a silent reasoning pause.
+                def _watch_cancel() -> None:
+                    while not stream_done.is_set():
+                        if cancel_event.wait(0.2):
+                            if not stream_done.is_set():
+                                try:
+                                    resp.close()
+                                except Exception:
+                                    pass
+                            return
+
+                threading.Thread(target=_watch_cancel, daemon=True).start()
+            try:
+                for line in resp.iter_lines():
+                    now = time.perf_counter()
+                    if cancel_event is not None and cancel_event.is_set():
+                        raise SavantDeadlineError("cancelled by hedge winner")
+                    if deadline_s and now - t0 > deadline_s:
+                        stopped_ok = sum(
+                            1 for idx, fr in finish_map.items()
+                            if fr == "stop" and "".join(content_map.get(idx, ())).strip()
+                        )
+                        if n_req > 1 and stopped_ok >= 1:
+                            early_closed = True
+                            break
+                        if not any(content_map.values()):
+                            tot_r = sum(sum(map(len, ps)) for ps in reasoning_map.values())
+                            raise SavantDeadlineError(
+                                f"no answer within {deadline_s:.0f}s ({tot_r} reasoning chars)")
+                    if want_early and target_reached_t is not None and now - target_reached_t >= 2.0:
+                        early_closed = True
+                        break
+                    if not line or not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        chunk = json.loads(data)
+                    except json.JSONDecodeError:
+                        continue
+                    if chunk.get("usage"):
+                        usage = chunk["usage"]
+                    model = chunk.get("model", model)
+                    for ch in chunk.get("choices") or []:
+                        idx = int(ch.get("index", 0) or 0)
+                        delta = ch.get("delta") or {}
+                        piece = delta.get("content")
+                        rpiece = delta.get("reasoning") or delta.get("reasoning_content")
+                        if (piece or rpiece) and ttft is None:
+                            ttft = now - t0
+                        if piece:
+                            content_map.setdefault(idx, []).append(piece)
+                        if rpiece:
+                            reasoning_map.setdefault(idx, []).append(rpiece)
+                        if ch.get("finish_reason"):
+                            finish_map[idx] = ch["finish_reason"]
+                    if want_early and target_reached_t is None and target_valid is not None:
+                        stopped_ok = sum(
+                            1 for idx, fr in finish_map.items()
+                            if fr == "stop" and "".join(content_map.get(idx, ())).strip()
+                        )
+                        if stopped_ok >= int(target_valid):
+                            target_reached_t = now
+            except (httpx.ReadError, httpx.StreamClosed, httpx.RemoteProtocolError, ValueError, OSError):
+                if cancel_event is not None and cancel_event.is_set():
+                    raise SavantDeadlineError("cancelled by hedge winner") from None
+                raise
+            finally:
+                stream_done.set()
+        all_idx = sorted(set(content_map) | set(reasoning_map) | set(finish_map))
+        if not all_idx:
+            all_idx = [0]
+        choices = [
+            {
+                "index": idx,
+                "message": {
+                    "role": "assistant",
+                    "content": "".join(content_map.get(idx, ())) or None,
+                    "reasoning": "".join(reasoning_map.get(idx, ())) or None,
+                },
+                "finish_reason": finish_map.get(idx),
+            }
+            for idx in all_idx
+        ]
+        out: dict[str, Any] = {"model": model, "choices": choices, "usage": usage or {}}
+        if early_closed:
+            out["_early_closed"] = True
+        return (out, ttft, True)
 
     def _post_with_retry(self, payload: dict[str, Any], est_tokens: int = 0,
-                         deadline_s: float | None = None) -> tuple[dict[str, Any], float | None, bool, int, float]:
+                         deadline_s: float | None = None,
+                         cancel_event: threading.Event | None = None,
+                         target_valid: int | None = None) -> tuple[dict[str, Any], float | None, bool, int, float]:
         """Returns (completion, ttft, streamed, attempts, start time of the successful attempt).
 
         The start time is returned, never stored on the client: one client is shared by many worker
@@ -465,13 +629,21 @@ class SavantClient:
         which under-reported latency for every parallel call."""
         attempt = 0
         limit_waited = 0.0
+        busy_waited = 0.0
         while True:
+            if cancel_event is not None and cancel_event.is_set():
+                raise SavantDeadlineError("cancelled before attempt")
             attempt += 1
             try:
-                with self._concurrency, big_call_gate(est_tokens):
+                # Acquire cross-process big-call flock BEFORE a per-process concurrency slot so
+                # a blocked giant call never starves smaller calls waiting on `_concurrency`.
+                with big_call_gate(est_tokens), self._concurrency:
                     attempt_t0 = time.perf_counter()
-                    data, ttft, streamed = (self._post_once(payload, deadline_s) if deadline_s
-                                            else self._post_once(payload))
+                    if deadline_s or cancel_event is not None or target_valid is not None:
+                        data, ttft, streamed = self._post_once(
+                            payload, deadline_s, cancel_event=cancel_event, target_valid=target_valid)
+                    else:
+                        data, ttft, streamed = self._post_once(payload)
                 return data, ttft, streamed, attempt, attempt_t0
             except SubQHTTPError as e:
                 if payload.get("stream") and e.status in (400, 422) and "stream" in e.body.lower():
@@ -488,6 +660,15 @@ class SavantClient:
                     attempt -= 1
                     self.ledger.record("savant_retry", status=429, reason="concurrent_input_limit",
                                        waited_s=round(limit_waited, 1))
+                    self._sleep(delay)
+                    continue
+                if is_model_busy_limit(e) and busy_waited < BUSY_LIMIT_MAX_WAIT_S:
+                    # Transient model_rejected_request / slot-concurrency 429: wait out with jitter.
+                    delay = 5.0 + self._rng.uniform(0.0, 10.0)
+                    busy_waited += delay
+                    attempt -= 1
+                    self.ledger.record("savant_retry", status=429, reason="model_busy",
+                                       waited_s=round(busy_waited, 1))
                     self._sleep(delay)
                     continue
                 if e.status not in RETRYABLE_STATUS or attempt > RETRY_MAX_ATTEMPTS:
@@ -511,32 +692,46 @@ class SavantClient:
         est_input_tokens: int | None = None,
         tag: str | None = None,
         parse_retries: int = 1,
+        max_empty_retries: int = 1,
+        max_truncation_retries: int = 2,
         deadline_s: float | None = None,
+        cancel_event: threading.Event | None = None,
+        prompt_cache_key: str | None = None,
     ) -> SavantResult:
         """Run one completion with pacing, retries, truncation recovery and JSON parsing.
 
         `deadline_s` (streams the call): raise SavantDeadlineError if the answer has not started by then."""
         response_format = json_schema_format(*schema) if schema else None
         budget = max(int(max_tokens), MIN_MAX_TOKENS)
+        effort = reasoning_effort
         est = est_input_tokens if est_input_tokens is not None else self.estimate_input_tokens(messages)
-        use_stream = (stream or bool(deadline_s)) and self._stream_supported is not False
+        use_stream = (stream or bool(deadline_s) or cancel_event is not None) and self._stream_supported is not False
         total_attempts = 0
         truncation_retries = 0
+        empty_retries = 0
         parse_failures = 0
+        acc_usage = SavantUsage()
+        acc_cost = 0.0
         t_start = time.perf_counter()
         while True:
+            if cancel_event is not None and cancel_event.is_set():
+                raise SavantDeadlineError("cancelled before pacer")
             payload = self.build_payload(messages, response_format=response_format,
-                                         reasoning_effort=reasoning_effort, max_tokens=budget,
-                                         stream=use_stream)
+                                         reasoning_effort=effort, max_tokens=budget,
+                                         stream=use_stream, prompt_cache_key=prompt_cache_key)
             handle, waited = self.pacer.acquire(est)
             t0 = time.perf_counter()
             try:
-                data, ttft, streamed, attempts, attempt_t0 = self._post_with_retry(
-                    payload, est, deadline_s if use_stream else None)
+                if cancel_event is not None:
+                    data, ttft, streamed, attempts, attempt_t0 = self._post_with_retry(
+                        payload, est, deadline_s if use_stream else None, cancel_event=cancel_event)
+                else:
+                    data, ttft, streamed, attempts, attempt_t0 = self._post_with_retry(
+                        payload, est, deadline_s if use_stream else None)
             except SavantDeadlineError as e:
                 self.pacer.settle(handle, est)
                 self.ledger.record("savant_cut_off", tag=tag, deadline_s=deadline_s, est_prompt_tokens=est,
-                                   effort=reasoning_effort, detail=str(e)[:120])
+                                   effort=effort, detail=str(e)[:120])
                 raise
             except Exception:
                 self.pacer.settle(handle, est)
@@ -553,19 +748,36 @@ class SavantClient:
             finish = choice.get("finish_reason")
             reasoning = message.get("reasoning") or ""
             cost = savant_cost_usd(usage.prompt_tokens, usage.cached_tokens, usage.completion_tokens)
+            acc_usage.prompt_tokens += usage.prompt_tokens
+            acc_usage.cached_tokens += usage.cached_tokens
+            acc_usage.completion_tokens += usage.completion_tokens
+            acc_usage.reasoning_tokens += usage.reasoning_tokens
+            acc_cost += cost
             self.ledger.record(
                 "savant", model=data.get("model", self.model), tag=tag,
                 prompt_tokens=usage.prompt_tokens, cached_tokens=usage.cached_tokens,
                 completion_tokens=usage.completion_tokens, reasoning_tokens=usage.reasoning_tokens,
                 cache_hit_pct=round(usage.cache_hit_pct, 3), latency_s=round(latency, 3),
                 ttft_s=round(ttft, 3) if ttft is not None else None, cost_usd=round(cost, 8),
-                finish_reason=finish, attempts=attempts, max_tokens=budget, effort=reasoning_effort,
+                finish_reason=finish, attempts=attempts, max_tokens=budget, effort=effort,
                 pacer_wait_s=round(waited, 3) if waited else None,
                 queue_wait_s=round(queue_wait, 3) if queue_wait > 0.5 else None,
             )
-            truncated = content is None or finish == "length" or (not str(content).strip())
+            has_content = content is not None and bool(str(content).strip())
+            truncated = (not has_content) or finish == "length"
             if truncated:
-                if truncation_retries >= 2 or budget >= MAX_TRUNCATION_RETRY_TOKENS:
+                if not has_content:
+                    # Reasoning spiral produced zero visible output: re-roll once at the SAME budget
+                    # (downgrading high/max -> low) rather than blindly escalating to 96K tokens.
+                    if empty_retries >= max_empty_retries:
+                        raise SavantTruncatedError(
+                            f"empty output (finish_reason={finish}) at max_tokens={budget}")
+                    empty_retries += 1
+                    truncation_retries += 1
+                    if effort != "low":
+                        effort = "low"
+                    continue
+                if truncation_retries >= max_truncation_retries or budget >= MAX_TRUNCATION_RETRY_TOKENS:
                     raise SavantTruncatedError(
                         f"output truncated (finish_reason={finish}) at max_tokens={budget}")
                 truncation_retries += 1
@@ -581,15 +793,198 @@ class SavantClient:
                         raise
                     continue
             return SavantResult(
-                content=content, parsed=parsed, finish_reason=finish, usage=usage,
+                content=content, parsed=parsed, finish_reason=finish, usage=acc_usage,
                 latency_s=time.perf_counter() - t_start if (truncation_retries or parse_failures) else latency,
-                ttft_s=ttft, cost_usd=cost,
-                uncached_equivalent_usd=savant_uncached_equivalent_usd(usage.prompt_tokens,
-                                                                       usage.completion_tokens),
+                ttft_s=ttft, cost_usd=acc_cost,
+                uncached_equivalent_usd=savant_uncached_equivalent_usd(acc_usage.prompt_tokens,
+                                                                       acc_usage.completion_tokens),
                 reasoning_chars=len(reasoning), attempts=total_attempts, max_tokens_used=budget,
                 model=data.get("model", self.model), streamed=streamed, tag=tag,
-                extra={"truncation_retries": truncation_retries, "parse_failures": parse_failures},
+                extra={"truncation_retries": truncation_retries, "empty_retries": empty_retries,
+                       "parse_failures": parse_failures, "effort_used": effort},
             )
+
+    def complete_many(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        n: int = 3,
+        schema: tuple[str, dict[str, Any]] | None = None,
+        reasoning_effort: str = DEFAULT_REASONING_EFFORT,
+        max_tokens: int = DEFAULT_MAX_TOKENS,
+        stream: bool = True,
+        est_input_tokens: int | None = None,
+        tag: str | None = None,
+        deadline_s: float | None = None,
+        cancel_event: threading.Event | None = None,
+        prompt_cache_key: str | None = None,
+        target_valid: int | None = None,
+    ) -> SavantManyResult:
+        """Draw `n` (1..8) independent choices in ONE request (1 concurrency slot, 1x prompt_tokens).
+
+        Returns a `SavantManyResult` with total request usage/cost attached once at the top level
+        (individual `SavantResult` items carry zeroed usage/cost so callers never double-count)."""
+        n_int = int(n)
+        if not (1 <= n_int <= SAVANT_MAX_N):
+            raise SubQConfigError(f"n must be between 1 and {SAVANT_MAX_N}, got {n!r}")
+        response_format = json_schema_format(*schema) if schema else None
+        budget = max(int(max_tokens), MIN_MAX_TOKENS)
+        est = est_input_tokens if est_input_tokens is not None else self.estimate_input_tokens(messages)
+        use_stream = (stream or bool(deadline_s) or cancel_event is not None or target_valid is not None) and self._stream_supported is not False
+        if cancel_event is not None and cancel_event.is_set():
+            raise SavantDeadlineError("cancelled before pacer")
+        payload = self.build_payload(messages, response_format=response_format,
+                                     reasoning_effort=reasoning_effort, max_tokens=budget,
+                                     stream=use_stream, n=n_int, prompt_cache_key=prompt_cache_key)
+        handle, waited = self.pacer.acquire(est)
+        t0 = time.perf_counter()
+        try:
+            data, ttft, streamed, attempts, attempt_t0 = self._post_with_retry(
+                payload, est, deadline_s if use_stream else None,
+                cancel_event=cancel_event, target_valid=target_valid if use_stream else None)
+        except SavantDeadlineError as e:
+            self.pacer.settle(handle, est)
+            self.ledger.record("savant_cut_off", tag=tag, deadline_s=deadline_s, est_prompt_tokens=est,
+                               effort=reasoning_effort, n=n_int, detail=str(e)[:120])
+            raise
+        except Exception:
+            self.pacer.settle(handle, est)
+            raise
+        latency = time.perf_counter() - attempt_t0
+        queue_wait = attempt_t0 - t0
+        early_closed = bool(data.get("_early_closed"))
+        usage = SavantUsage.from_api(data.get("usage"))
+        if usage.prompt_tokens == 0 and (
+            early_closed or any((ch.get("message") or {}).get("content") for ch in (data.get("choices") or []))
+        ):
+            usage.prompt_tokens = est
+            tot_chars = sum(
+                len((ch.get("message") or {}).get("content") or "") + len((ch.get("message") or {}).get("reasoning") or "")
+                for ch in (data.get("choices") or [])
+            )
+            usage.completion_tokens = max(usage.completion_tokens, tot_chars // 4)
+        self.pacer.settle(handle, usage.prompt_tokens or est)
+        cost = savant_cost_usd(usage.prompt_tokens, usage.cached_tokens, usage.completion_tokens)
+        uncached_eq = savant_uncached_equivalent_usd(usage.prompt_tokens, usage.completion_tokens)
+        model_name = data.get("model", self.model)
+        results: list[SavantResult] = []
+        errors: list[str] = []
+        raw_choices = sorted((data.get("choices") or []), key=lambda c: int(c.get("index", 0) or 0))
+        for ch in raw_choices:
+            idx = int(ch.get("index", len(results)) or 0)
+            msg = ch.get("message") or {}
+            content = msg.get("content")
+            finish = ch.get("finish_reason")
+            reasoning = msg.get("reasoning") or ""
+            parsed = None
+            has_content = content is not None and bool(str(content).strip())
+            if has_content and finish != "length" and response_format is not None:
+                try:
+                    parsed = parse_json_content(content)
+                except SavantParseError as pe:
+                    errors.append(f"c{idx}: parse error: {str(pe)[:100]}")
+            elif not has_content:
+                errors.append(f"c{idx}: empty output (finish_reason={finish})")
+            elif finish == "length":
+                errors.append(f"c{idx}: truncated (finish_reason=length)")
+            results.append(SavantResult(
+                content=content, parsed=parsed, finish_reason=finish, usage=SavantUsage(),
+                latency_s=latency, ttft_s=ttft, cost_usd=0.0, uncached_equivalent_usd=0.0,
+                reasoning_chars=len(reasoning), attempts=attempts, max_tokens_used=budget,
+                model=model_name, streamed=streamed, tag=tag, extra={"choice_index": idx, "n": n_int},
+            ))
+        self.ledger.record(
+            "savant", model=model_name, tag=tag, n=n_int,
+            valid_choices=sum(1 for r in results if (r.parsed is not None if response_format else bool(r.content))),
+            prompt_tokens=usage.prompt_tokens, cached_tokens=usage.cached_tokens,
+            completion_tokens=usage.completion_tokens, reasoning_tokens=usage.reasoning_tokens,
+            cache_hit_pct=round(usage.cache_hit_pct, 3), latency_s=round(latency, 3),
+            ttft_s=round(ttft, 3) if ttft is not None else None, cost_usd=round(cost, 8),
+            attempts=attempts, max_tokens=budget, effort=reasoning_effort,
+            early_closed=early_closed or None,
+            pacer_wait_s=round(waited, 3) if waited else None,
+            queue_wait_s=round(queue_wait, 3) if queue_wait > 0.5 else None,
+        )
+        return SavantManyResult(
+            results=results, usage=usage, cost_usd=cost, uncached_equivalent_usd=uncached_eq,
+            latency_s=latency, ttft_s=ttft, attempts=attempts, model=model_name,
+            streamed=streamed, tag=tag, errors=errors, early_closed=early_closed,
+        )
+
+    def hedged_complete(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        hedge_after_s: float = 30.0,
+        deadline_s: float = 110.0,
+        **kwargs: Any,
+    ) -> SavantResult:
+        """Fire one streamed completion; if still running after `hedge_after_s`, launch a backup in parallel.
+
+        Returns the first successful result and cancels the losing stream via `cancel_event` so its
+        concurrency slot is released promptly. Raises the last error if both attempts fail.
+        """
+        ext_cancel: threading.Event | None = kwargs.pop("cancel_event", None)
+        kwargs.pop("deadline_s", None)
+        kwargs.pop("stream", None)
+        cancel = threading.Event()
+        hedge_done = threading.Event()
+        if ext_cancel is not None:
+            if ext_cancel.is_set():
+                raise SavantDeadlineError("cancelled before hedge")
+
+            def _forward_cancel() -> None:
+                while not hedge_done.is_set():
+                    if ext_cancel.wait(0.1):
+                        cancel.set()
+                        return
+
+            threading.Thread(target=_forward_cancel, daemon=True).start()
+
+        t0 = time.perf_counter()
+
+        def _one(dl: float) -> SavantResult:
+            return self.complete(messages, deadline_s=dl, stream=True, cancel_event=cancel, **kwargs)
+
+        def _is_non_retryable(err: BaseException) -> bool:
+            if isinstance(err, SubQConfigError):
+                return True
+            return isinstance(err, SubQHTTPError) and err.status in NON_RETRYABLE_STATUS
+
+        ex = ThreadPoolExecutor(max_workers=2)
+        last_err: BaseException | None = None
+        try:
+            f1 = ex.submit(_one, deadline_s)
+            done, _ = wait({f1}, timeout=max(0.05, hedge_after_s), return_when=FIRST_COMPLETED)
+            if done:
+                try:
+                    return f1.result()
+                except BaseException as e:
+                    if _is_non_retryable(e) or cancel.is_set():
+                        raise
+                    last_err = e
+            if cancel.is_set():
+                raise SavantDeadlineError("cancelled before hedge backup")
+            rem_dl = max(15.0, deadline_s - (time.perf_counter() - t0))
+            f2 = ex.submit(_one, rem_dl)
+            pending = {f1, f2} - done
+            while pending:
+                finished, pending = wait(pending, return_when=FIRST_COMPLETED)
+                for fut in finished:
+                    try:
+                        res = fut.result()
+                        cancel.set()
+                        return res
+                    except BaseException as e:
+                        last_err = e
+            cancel.set()
+            if last_err is not None:
+                raise last_err
+            raise SavantDeadlineError(f"hedged completion failed without result (deadline {deadline_s:.0f}s)")
+        finally:
+            cancel.set()
+            hedge_done.set()
+            ex.shutdown(wait=False, cancel_futures=True)
 
     # ---------------------------------------------------------------- calibration
     def calibrate(self, sample_text: str, persist: bool = True) -> Calibration:
