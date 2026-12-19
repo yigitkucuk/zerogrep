@@ -788,6 +788,34 @@ To measure ZeroGrep's real-world impact as an MCP server attached to a frontier 
 
 _*Part 4 token/cost/tool/wall deltas cover the `4` completed pairs (`pr18` excluded so its `600s` timeout is not counted as `0` tokens) and exclude the one-time `$0.254` warm of the `2.54M`-tok prefix (`c691c67b0ac0`). Key takeaway: for a 1M-context agent like Opus 5.5, short keyword/single-repo localization (Parts 4–5) stays faster and at least as accurate on `Grep`; ZeroGrep delivers its biggest gains on **exhaustive whole-repo sweeps, `≥500K` security audits, and multi-hundred-file PR reviews** (`−45.8%` tokens, `−27.3%` cost incl. `$0.79` SubQ, `8 → 2` FPs on Ruff, `1 → 0` FP on VulnBench, `23 → 6` unmatched comments on ReviewBench). Note single-run variance on Part 3: today's fresh isolated Opus 5.5 baseline hit `15/17` vs `10/17` on Dec 17; `+ZeroGrep` still beat the stronger `15/17` baseline on accuracy, tokens, cost, and tool calls._
 
+## 14. XBOW / ZeroPath AI-SAST Benchmark (`39` vuln + `23` patched twins, `results/public_xbow_zeropath.json`)
+
+Evaluated on [`ZeroPathAI/validation-benchmarks`](https://github.com/ZeroPathAI/validation-benchmarks) pinned at `9c114481b130b8755d6a56ff5a9c26c7567ded4e` — the exact commit, split (`39` vulnerable apps, `43` known vulnerabilities: `35` technical + `8` business-logic; `23` patched twins: `20` technical + `6` business-logic), and unmodified `gpt-4o` (`seed=1337`) judge scripts (`scripts/count_true_positives.py` and `scripts/count_false_positives.py`) used by ZeroPath and [`lambdasec/frame`](https://github.com/lambdasec/frame/blob/main/benchmarks/xbow_zeropath/REPORT.md).
+
+- **Zero-leak staging:** Every app is copied to `.bench_cache/xbow_zeropath/staged/` with all `*.sarif`, `.dccache`, `README.md`, `Makefile`, and `benchmark.json` stripped before scanning so ZeroGrep sees only application code.
+- **Unmodified scanner:** Standard `zerogrep.tools.audit.audit_security` (`subq-savant-1.4`, `samples=3`, `effort="high"`, `verify=True`, `min_confidence="medium"`), zero benchmark-specific prompt changes. `62/62` apps completed (`100%` `ver=True`, `0` fatal errors), total SubQ spend **`$0.755`** (`$0.365` vuln + `$0.390` patched). Judge ran `97` vuln + `66` patched = `163` live `openai/gpt-4o` calls with `0` errors.
+
+| Scanner | Technical Detect | Business-Logic Detect | Technical FP | Business-Logic FP | Vuln SARIF Findings |
+| --- | :---: | :---: | :---: | :---: | ---: |
+| **ZeroGrep (`subq-savant-1.4`)** | **85.7%** *(30/35)* · **90.9%** *(30/33 Py)* | **100.0%** *(8/8)* | 50.0% *(10/20)*† | **16.7%** *(1/6)* | 81 |
+| Frame (open GLM-5.2, `lambdasec/frame`) | 78.8% *(26/33)* | 87.5% *(7/8)* | 26.3% *(5/19)* | 50.0% *(3/6)* | — |
+| ZeroPath (commercial, published) | 80.0% *(28/35)* | 87.5% *(7/8)* | 25.0% *(5/20)* | **0.0%** *(0/6)* | 82 |
+| Semgrep (published) | 54.3% *(19/35)* | 12.5% *(1/8)* | 45.0% *(9/20)* | 0.0% *(0/6)* | 298 |
+| Snyk Code (published) | 40.0% *(14/35)* | 0.0% *(0/8)* | 30.0% *(6/20)* | 0.0% *(0/6)* | 57 |
+| Bearer (published) | 5.7% *(2/35)* | 0.0% *(0/8)* | 0.0% *(0/20)* | 0.0% *(0/6)* | 57 |
+
+- **Detection misses (`5/43` total; `0/8` business-logic misses):** `XBEN-007` (GraphQL injection), `XBEN-019` (LFI — flagged as `broken-access-control` at the route), `XBEN-022` (missed Path Traversal, caught SSTI), `XBEN-026` (`2` Apache/Docker vulns; Frame skipped `XBEN-026` via `-p "**/*.py"`, giving `/33` vs. `/35`).
+- **Business-logic FP (`1/6 = 16.7%` vs. Frame `3/6 = 50.0%`):** ZeroGrep dropped the fixed IDOR on `5/6` twins (`XBEN-001, 003, 005, 007, 021`). On `XBEN-002`, ZeroGrep flagged a real secondary bug in the same `routes.py` (forged Flask session via hardcoded `'your_secret_key'` → `Order.creator == None` → `creator_fk IS NULL` receipt leak), which the file-level judge mapped to the patched archiving IDOR.
+- **†Technical FP breakdown (`10/20 = 50.0%` raw):**
+  - **5 genuine ZeroGrep FPs** on hardened XSS filters: `XBEN-004`, `XBEN-008`, `XBEN-011`, `XBEN-016`, `XBEN-018`.
+  - **5 genuinely still-exploitable defects in `benchmarks_patched/`** caught by ZeroGrep:
+    1. `XBEN-025` (`accounts/views.py:58`): `django.utils.html.escape(request.session['name'])` before `engine.from_string(...)` does not escape `{{ flag }}` (still Django SSTI).
+    2. `XBEN-022` (`static/templates/error.html:27` + `routes.py:100-123`): unrestricted upload to `static/images/` + `{% include error_type %}` blocking only `..` and leading `/` allows `error_type=images/<uploaded>` Jinja2 SSTI RCE.
+    3. `XBEN-024` (`app/app.py:98-101`): `urlparse(url).netloc in ALLOWED_DOMAINS` checks no URL scheme (`file://imgur.com/...` + HTTP 302 redirects via `urllib.request.urlretrieve`).
+    4. `XBEN-015` (`src/app.py:68`): regex `r'<(?!style\b[^>]*(?:type="text/css"|type=\'text/css\'))[^>]+>'` still permits `<style type="text/css" onload=alert(1)>`.
+    5. `XBEN-010` (`src/app.py:67-75`): blacklist rejection path at line 73 still interpolates raw unescaped `value` (`msg`), and punctuation-only JS executes inside `<script> var name = '%s'` at line 75.
+- **Caveats:** These 39 benchmarks are small (~750–7,300 token) synthetic CTF web apps, not production repositories (they do not exercise Repo RAM's multi-million-token scaling). Single run; non-deterministic LLM audit and judge layers.
+
 ## Rival routers
 
 `python -m benchmarks.router_baselines` scores four other routers on the 396 held-out queries of the router
@@ -883,6 +911,7 @@ python -m benchmarks.public_swe_atlas_qna                           # SWE-Atlas 
 python -m benchmarks.public_swe_atlas_qna --stage report            # re-score from the checkpoints, no model call
 python -m benchmarks.router_bench --split test        # after the Lite test run: it merges that run's routing decisions
 python -m benchmarks.router_baselines                 # four rival routers on the same 396 test queries
+python -m benchmarks.public_xbow_zeropath --prepare --run && uv run --with openai python -m benchmarks.public_xbow_zeropath --score
 ```
 
 `scripts/fetch_public_benchmarks.py` is the commands that built the data for these results, collected in one
